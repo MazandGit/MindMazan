@@ -207,7 +207,7 @@ namespace Mazandasht.Desktop.Services
 
         private static void ReplaceProvider(string provider, List<MarketQuote> quotes)
         {
-            if (quotes == null || quotes.Count == 0) return;
+            if (quotes == null || quotes.Count == 0) { MarkProviderFailure(provider); return; }
             lock (Sync)
             {
                 foreach (var quote in quotes) quote.FetchedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
