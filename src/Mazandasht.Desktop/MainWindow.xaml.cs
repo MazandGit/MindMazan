@@ -291,20 +291,15 @@ namespace Mazandasht.Desktop
             if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
             var dialog = new OpenFileDialog { Filter = "MAZANDASHT SQLite Backup (*.db)|*.db", CheckFileExists = true, Multiselect = false };
             if (dialog.ShowDialog(this) != true) return;
-            if (MessageBox.Show("دیتابیس جاری ابتدا Backup می‌شود و سپس با فایل انتخاب‌شده جایگزین خواهد شد. ادامه می‌دهید؟",
+            if (MessageBox.Show("دیتابیس جاری ابتدا Backup می‌شود و سپس با فایل انتخاب‌شده جایگزین خواهد شد. پس از بازیابی، برنامه برای ورود مجدد بسته می‌شود. ادامه می‌دهید؟",
                 "تأیید بازیابی", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
                 var before = BackupService.RestoreBackup(dialog.FileName);
-                LoadDashboard();
-                LoadParties();
-                LoadProducts();
-                LoadWeighTickets();
-                LoadBanks();
-                LoadOperations();
-                BackupStatusText.Text = "بازیابی موفق. نسخه قبل از بازیابی: " + before.FilePath;
-                MessageBox.Show("بازیابی انجام شد. نشست مدیر فعلی حفظ شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("بازیابی انجام شد. نسخه قبل از بازیابی در مسیر زیر محفوظ است:\n" + before.FilePath +
+                    "\n\nاکنون نرم‌افزار بسته می‌شود؛ برای ورود مجدد از اطلاعات حساب موجود در نسخه بازیابی‌شده استفاده کنید.",
+                    "بازیابی موفق", MessageBoxButton.OK, MessageBoxImage.Information);
+                Application.Current.Shutdown();
             }
             catch (Exception ex) { BackupStatusText.Text = "بازیابی ناموفق: " + ex.Message; }
         }
