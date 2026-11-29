@@ -187,6 +187,30 @@
      </Border>
     </StackPanel>
 
+    <StackPanel x:Name="WeighPanel" Visibility="Collapsed">
+     <DockPanel Margin="0,0,0,16">
+      <StackPanel><TextBlock Text="دفتر باسکول" FontSize="23" FontWeight="Bold"/><TextBlock Text="ثبت قبض، کنترل ناخالص/تار/خالص و صف تأیید مدیر" Foreground="#91A399" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+       <Button Content="↻ تازه‌سازی" Margin="0,0,8,0" Click="RefreshWeigh_Click"/>
+       <Button Content="+ قبض جدید" Background="#087A43" Click="NewWeighTicket_Click"/>
+      </StackPanel>
+     </DockPanel>
+     <DataGrid x:Name="WeighTicketsGrid" IsReadOnly="True" MinHeight="440">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="شماره قبض" Binding="{Binding DocumentNo}" Width="180"/>
+       <DataGridTextColumn Header="تاریخ" Binding="{Binding DocumentDate}" Width="2*"/>
+       <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
+       <DataGridTextColumn Header="خودرو" Binding="{Binding VehicleNo}" Width="120"/>
+       <DataGridTextColumn Header="راننده" Binding="{Binding DriverName}" Width="120"/>
+       <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" Width="140"/>
+       <DataGridTextColumn Header="ناخالص kg" Binding="{Binding GrossKg}" Width="110"/>
+       <DataGridTextColumn Header="تار kg" Binding="{Binding TareKg}" Width="100"/>
+       <DataGridTextColumn Header="خالص kg" Binding="{Binding NetKg}" Width="110"/>
+       <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
+      </DataGrid.Columns>
+     </DataGrid>
+    </StackPanel>
+
     <StackPanel x:Name="ProductsPanel" Visibility="Collapsed">
      <DockPanel Margin="0,0,0,16">
       <StackPanel><TextBlock Text="محصولات و گروه‌های محصول" FontSize="23" FontWeight="Bold"/><TextBlock Text="ساختار سلسله‌مراتبی گروه ← محصول؛ کد داخلی پایدار و نام نمایشی قابل ویرایش" Foreground="#91A399" Margin="0,5,0,0"/></StackPanel>
