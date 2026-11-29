@@ -60,9 +60,9 @@ namespace Mazandasht.Desktop.Services
                 if (factoryReset)
                 {
                     ExecuteDelete(c, tx, "DELETE FROM Products");
-                    ExecuteDelete(c, tx, "DELETE FROM ProductGroups WHERE IsSystemDefault=0");
-                    ExecuteDelete(c, tx, "DELETE FROM Banks WHERE IsSystemDefault=0");
-                    ExecuteDelete(c, tx, "DELETE FROM OperationTypes WHERE IsSystemDefault=0");
+                    using (var cmd = new SQLiteCommand("UPDATE ProductGroups SET IsActive=0 WHERE IsSystemDefault=0", c, tx)) cmd.ExecuteNonQuery();
+                    using (var cmd = new SQLiteCommand("UPDATE Banks SET IsActive=0 WHERE IsSystemDefault=0", c, tx)) cmd.ExecuteNonQuery();
+                    using (var cmd = new SQLiteCommand("UPDATE OperationTypes SET IsActive=0 WHERE IsSystemDefault=0", c, tx)) cmd.ExecuteNonQuery();
                     using (var cmd = new SQLiteCommand("UPDATE UserKeys SET RevokedAt=@t WHERE UserId<>@admin AND RevokedAt IS NULL", c, tx))
                     { cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture)); cmd.Parameters.AddWithValue("@admin", Session.UserId); cmd.ExecuteNonQuery(); }
                     using (var cmd = new SQLiteCommand("UPDATE AppUsers SET IsActive=0 WHERE Id<>@admin", c, tx))
