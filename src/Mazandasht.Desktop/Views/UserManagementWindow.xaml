@@ -1,0 +1,28 @@
+<Window x:Class="Mazandasht.Desktop.Views.UserManagementWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="مدیریت کاربران" Width="920" Height="610" WindowStartupLocation="CenterOwner"
+ ResizeMode="CanResize" MinWidth="800" MinHeight="500"
+ Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="22">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="0,0,0,14">
+   <StackPanel><TextBlock Text="مدیریت کاربران و کلیدهای خصوصی" FontSize="22" FontWeight="Bold"/><TextBlock Text="کلید خام فقط هنگام صدور یا چرخش نمایش داده می‌شود؛ در پایگاه داده فقط Hash نگهداری می‌شود." Foreground="#91A399" Margin="0,5,0,0"/></StackPanel>
+   <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+    <Button Content="↻ تازه‌سازی" Margin="0,0,8,0" Click="Refresh_Click"/>
+    <Button Content="صدور کلید جدید" Margin="0,0,8,0" Click="Rotate_Click"/>
+    <Button Content="+ کاربر جدید" Background="#087A43" Click="NewUser_Click"/>
+   </StackPanel>
+  </DockPanel>
+  <DataGrid x:Name="UsersGrid" Grid.Row="1" IsReadOnly="True">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="شناسه" Binding="{Binding Id}" Width="80"/>
+    <DataGridTextColumn Header="نام کاربری" Binding="{Binding Username}" Width="150"/>
+    <DataGridTextColumn Header="نام نمایشی" Binding="{Binding DisplayName}" Width="2*"/>
+    <DataGridTextColumn Header="نقش" Binding="{Binding Role}" Width="140"/>
+    <DataGridTextColumn Header="پیشوند کلید" Binding="{Binding KeyPrefix}" Width="130"/>
+    <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
+   </DataGrid.Columns>
+  </DataGrid>
+ </Grid>
+</Window>
