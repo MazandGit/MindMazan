@@ -438,7 +438,13 @@ namespace Mazandasht.Desktop.Views
                     WindowState = WindowState.Normal;
                     Width = 1280;
                     Height = 720;
-                    WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                    var primary = DisplayTopologyService.GetPrimaryScreen();
+                    if (primary != null)
+                    {
+                        var bounds = primary.WorkingArea;
+                        Left = bounds.Left + Math.Max(0, (bounds.Width - Width) / 2);
+                        Top = bounds.Top + Math.Max(0, (bounds.Height - Height) / 2);
+                    }
                     StatusText.Text = "SECOND DISPLAY DISCONNECTED  •  PREVIEW MODE";
                 }
             }));
