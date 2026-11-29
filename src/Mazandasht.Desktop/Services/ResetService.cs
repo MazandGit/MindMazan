@@ -63,8 +63,10 @@ namespace Mazandasht.Desktop.Services
                     ExecuteDelete(c, tx, "DELETE FROM ProductGroups WHERE IsSystemDefault=0");
                     ExecuteDelete(c, tx, "DELETE FROM Banks WHERE IsSystemDefault=0");
                     ExecuteDelete(c, tx, "DELETE FROM OperationTypes WHERE IsSystemDefault=0");
-                    ExecuteDelete(c, tx, "DELETE FROM UserKeys WHERE UserId<>@admin", Session.UserId);
-                    ExecuteDelete(c, tx, "DELETE FROM AppUsers WHERE Id<>@admin", Session.UserId);
+                    using (var cmd = new SQLiteCommand("UPDATE UserKeys SET RevokedAt=@t WHERE UserId<>@admin AND RevokedAt IS NULL", c, tx))
+                    { cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture)); cmd.Parameters.AddWithValue("@admin", Session.UserId); cmd.ExecuteNonQuery(); }
+                    using (var cmd = new SQLiteCommand("UPDATE AppUsers SET IsActive=0 WHERE Id<>@admin", c, tx))
+                    { cmd.Parameters.AddWithValue("@admin", Session.UserId); cmd.ExecuteNonQuery(); }
                     ExecuteDelete(c, tx, "DELETE FROM NumberSequences");
                 }
 
