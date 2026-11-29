@@ -430,7 +430,6 @@ namespace Mazandasht.Desktop.Views
                 var secondary = DisplayTopologyService.GetSecondaryScreen();
                 if (secondary != null)
                 {
-                    WindowStyle = WindowStyle.None;
                     Topmost = true;
                     DisplayTopologyService.PlaceOnScreen(this, secondary);
                     StatusText.Text = "SECOND DISPLAY CONNECTED  •  READ ONLY";
@@ -438,7 +437,6 @@ namespace Mazandasht.Desktop.Views
                 else
                 {
                     Topmost = false;
-                    WindowStyle = WindowStyle.SingleBorderWindow;
                     WindowState = WindowState.Normal;
                     Width = 1280;
                     Height = 720;
