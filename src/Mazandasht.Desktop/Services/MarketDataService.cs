@@ -77,6 +77,7 @@ namespace Mazandasht.Desktop.Services
                     string id = GetString(item, "id");
                     if (!wanted.Contains(id)) continue;
                     var name = AsDictionary(GetValue(item, "name"));
+                    var page = AsDictionary(GetValue(item, "page"));
                     decimal price;
                     if (!TryDecimal(GetValue(item, "price"), out price)) continue;
                     quotes.Add(new MarketQuote
@@ -89,7 +90,7 @@ namespace Mazandasht.Desktop.Services
                         UpdatedAt = GetString(item, "updated_utc") ?? "",
                         Stale = GetBoolean(item, "stale"),
                         FreshnessKnown = true,
-                        SourceUrl = "https://nerkhara.com/en/api/"
+                        SourceUrl = GetString(page, "fa") ?? GetString(page, "en") ?? "https://nerkhara.com/en/api/"
                     });
                 }
                 ReplaceProvider("NerkhAra", quotes);
