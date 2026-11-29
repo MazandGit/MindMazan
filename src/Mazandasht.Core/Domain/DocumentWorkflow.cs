@@ -25,6 +25,7 @@ namespace Mazandasht.Core.Domain
             return DocumentStatus.Rejected;
         }
 
+        /// <summary>Returns whether an approved document may enter a module-specific posting use case.</summary>
         public static bool IsEligibleForPosting(DocumentStatus status)
         {
             return status == DocumentStatus.Approved;
