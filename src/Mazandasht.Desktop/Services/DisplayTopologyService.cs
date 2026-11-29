@@ -28,13 +28,14 @@ namespace Mazandasht.Desktop.Services
             if (window == null) throw new ArgumentNullException(nameof(window));
             if (screen == null) throw new ArgumentNullException(nameof(screen));
 
-            var bounds = screen.WorkingArea;
+            var bounds = screen.Bounds;
             window.WindowStartupLocation = WindowStartupLocation.Manual;
             window.Left = bounds.Left;
             window.Top = bounds.Top;
-            window.Width = Math.Max(800, bounds.Width);
-            window.Height = Math.Max(600, bounds.Height);
-            if (maximize) window.WindowState = WindowState.Maximized;
+            window.Width = bounds.Width;
+            window.Height = bounds.Height;
+            // Borderless exact monitor bounds cover the taskbar as a true TV-wall surface.
+            window.WindowState = WindowState.Normal;
         }
 
         public static string DescribeScreens()
