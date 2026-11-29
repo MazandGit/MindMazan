@@ -22,6 +22,7 @@ namespace Mazandasht.Desktop.Services
         public string Unit { get; set; }
         public string UpdatedAt { get; set; }
         public bool Stale { get; set; }
+        public bool FreshnessKnown { get; set; }
         public string SourceUrl { get; set; }
     }
 
@@ -86,6 +87,7 @@ namespace Mazandasht.Desktop.Services
                         Unit = GetString(item, "unit") ?? "",
                         UpdatedAt = GetString(item, "updated_utc") ?? "",
                         Stale = GetBoolean(item, "stale"),
+                        FreshnessKnown = true,
                         SourceUrl = "https://nerkhara.com/en/api/"
                     });
                 }
@@ -121,6 +123,7 @@ namespace Mazandasht.Desktop.Services
                         Unit = GetString(item, "currency") ?? "",
                         UpdatedAt = GetString(item, "timestamp_tehran") ?? GetString(item, "checked_at") ?? "",
                         Stale = GetBoolean(item, "stale"),
+                        FreshnessKnown = true,
                         SourceUrl = "https://github.com/hidevs/tabloo"
                     });
                 }
@@ -418,7 +421,7 @@ namespace Mazandasht.Desktop.Services
             return new MarketQuote
             {
                 Provider = quote.Provider, Symbol = quote.Symbol, Name = quote.Name, Price = quote.Price,
-                Unit = quote.Unit, UpdatedAt = quote.UpdatedAt, Stale = quote.Stale, SourceUrl = quote.SourceUrl
+                Unit = quote.Unit, UpdatedAt = quote.UpdatedAt, Stale = quote.Stale, FreshnessKnown = quote.FreshnessKnown, SourceUrl = quote.SourceUrl
             };
         }
     }
