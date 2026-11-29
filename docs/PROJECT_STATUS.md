@@ -79,8 +79,13 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - اعتبارسنجی DNS/SSRF مستقل و تست امنیتی تخصصی Custom Provider.
 - تست کامپایل این شاخه و آزمون نصب/اجرا روی Windows 8.1 واقعی.
 
-### شواهد
-تا زمان اجرای CI روی PR و آزمون Windows 8.1، وضعیت Build/Test این شاخه را باید NOT VERIFIED در نظر گرفت. وجود کد یا سند به‌تنهایی اثبات اجرای موفق نیست.
+### شواهد Build و Test
+- GitHub Actions Run #113: PASS روی Windows Server 2022، commit ce51948a102dfe5ed9f1c80ded7e4f7ef735a092.
+- Restore: PASS.
+- تست‌های موجود دامنه: 9/9 PASS.
+- Build دسکتاپ WPF x64: PASS.
+- Artifact: mazandasht-foundation-win-x64، ID=15326142537، SHA-256=6afdfb7307f11c039c2ccbe2ab731b5839ae1e39fffbfccce938605771a98dd9، اعتبار تا 2026-12-13.
+- این شواهد فقط Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرا روی Windows 8.1 Update x64 و دو مانیتور واقعی هنوز انجام نشده است.
 
 ## هشدار استفاده
 این نسخه Foundation Alpha برای ارزیابی نصب، ورود، اطلاعات پایه، باسکول اولیه، Backup، Restore و Reset است؛ برای عملیات مالی/بازرگانی واقعی استفاده نشود. تأیید سند در این نسخه فقط وضعیت را تغییر می‌دهد و Posting ایجاد نمی‌کند.
