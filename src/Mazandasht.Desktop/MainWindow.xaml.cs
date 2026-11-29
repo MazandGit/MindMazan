@@ -330,7 +330,7 @@ namespace Mazandasht.Desktop
             var secondary = DisplayTopologyService.GetSecondaryScreen();
             if (secondary != null)
             {
-                DisplayTopologyService.PlaceOnScreen(window, secondary, true);
+                DisplayTopologyService.PlaceOnScreen(window, secondary);
             }
             else
             {
