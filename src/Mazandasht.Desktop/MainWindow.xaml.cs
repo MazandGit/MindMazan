@@ -21,6 +21,7 @@ namespace Mazandasht.Desktop
             ApproveSelectedButton.IsEnabled = Session.IsAdministrator || Session.Role == "MANAGER";
             ApproveSelectedButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
             UserManagementButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
+            ResetDatabaseButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private static string PersianToday()
@@ -244,6 +245,23 @@ namespace Mazandasht.Desktop
         private void CurrencyToggle_Unchecked(object sender, RoutedEventArgs e)
         {
             CurrencyToggle.Content = "نمایش تومان";
+        }
+
+        private void ResetDatabase_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
+            var dialog = new Views.ResetPreviewWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadDashboard();
+                LoadParties();
+                LoadProducts();
+                LoadWeighTickets();
+                LoadBanks();
+                LoadOperations();
+                MessageBox.Show("پاکسازی با موفقیت انجام شد؛ Backup قبل از عملیات ذخیره شده است.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void UserManagement_Click(object sender, RoutedEventArgs e)
