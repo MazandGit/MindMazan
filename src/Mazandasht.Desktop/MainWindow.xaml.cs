@@ -14,6 +14,9 @@ namespace Mazandasht.Desktop
             UserNameText.Text = Session.DisplayName + "  ·  " + Session.Role;
             SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
             DatabasePathText.Text = Database.DatabasePath;
+            BackupFolderBox.Text = BackupService.GetBackupFolder();
+            KeepPerMonthBox.Text = BackupService.GetKeepPerMonth().ToString(CultureInfo.InvariantCulture);
+            MaxCopiesBox.Text = BackupService.GetMaxCopies().ToString(CultureInfo.InvariantCulture);
             TodayText.Text = PersianToday();
             ApproveSelectedButton.IsEnabled = Session.IsAdministrator || Session.Role == "MANAGER";
             ApproveSelectedButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
@@ -240,6 +243,30 @@ namespace Mazandasht.Desktop
         private void CurrencyToggle_Unchecked(object sender, RoutedEventArgs e)
         {
             CurrencyToggle.Content = "نمایش تومان";
+        }
+
+        private void SaveBackupSettings_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                int perMonth, maxCopies;
+                if (!int.TryParse(KeepPerMonthBox.Text, out perMonth) || !int.TryParse(MaxCopiesBox.Text, out maxCopies))
+                    throw new ArgumentException("تعداد نسخه‌ها باید عدد صحیح باشد.");
+                BackupService.SetBackupFolder(BackupFolderBox.Text);
+                BackupService.SetRetention(perMonth, maxCopies);
+                BackupStatusText.Text = "تنظیمات پشتیبان‌گیری ذخیره شد.";
+            }
+            catch (Exception ex) { BackupStatusText.Text = "خطا: " + ex.Message; }
+        }
+
+        private void BackupNow_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var result = BackupService.CreateBackup();
+                BackupStatusText.Text = "پشتیبان معتبر ایجاد شد: " + result.FilePath + " | SHA-256: " + result.Sha256;
+            }
+            catch (Exception ex) { BackupStatusText.Text = "پشتیبان‌گیری ناموفق: " + ex.Message; }
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
