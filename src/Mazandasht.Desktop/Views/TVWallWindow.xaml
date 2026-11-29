@@ -11,7 +11,7 @@
    <RowDefinition Height="*"/>
    <RowDefinition Height="42"/>
   </Grid.RowDefinitions>
-  <Border Grid.Row="0" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="16" Padding="22,12">
+  <Border Grid.Row="0" Background="#CC111A22" BorderBrush="#664D606D" BorderThickness="1" CornerRadius="16" Padding="22,12">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel VerticalAlignment="Center">
