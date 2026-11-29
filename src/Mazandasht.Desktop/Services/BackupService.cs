@@ -85,6 +85,8 @@ namespace Mazandasht.Desktop.Services
                 throw new InvalidOperationException("فایل دیتابیس جاری را نمی‌توان به‌عنوان نسخه پشتیبان بازیابی کرد.");
             if (!VerifyDatabase(sourceFull) || !HasRequiredSchema(sourceFull))
                 throw new InvalidDataException("فایل انتخاب‌شده سالم یا متعلق به ساختار مازندشت نیست.");
+            if (!HasAdministrator(sourceFull, Session.Username))
+                throw new InvalidDataException("این نسخه پشتیبان حساب مدیر فعلی را ندارد؛ برای جلوگیری از قفل‌شدن دسترسی، بازیابی متوقف شد.");
 
             var before = CreateBackup();
             string temp = Database.DatabasePath + ".restore.tmp";
@@ -102,18 +104,31 @@ namespace Mazandasht.Desktop.Services
                 {
                     Database.Initialize();
                     using (var c = Database.Open())
-                    using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+                    {
+                        using (var userCmd = new SQLiteCommand("SELECT Id FROM AppUsers WHERE Username=@name AND Role='ADMIN' AND IsActive=1", c))
+                        {
+                            userCmd.Parameters.AddWithValue("@name", Session.Username);
+                            var restoredUserId = userCmd.ExecuteScalar();
+                            if (restoredUserId == null || restoredUserId == DBNull.Value)
+                                throw new InvalidDataException("حساب مدیر فعلی در نسخه بازیابی‌شده پیدا نشد.");
+                            Session.UserId = Convert.ToInt32(restoredUserId, CultureInfo.InvariantCulture);
+                            Session.Role = "ADMIN";
+                        }
+                        using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
 VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
                     {
                         cmd.Parameters.AddWithValue("@u", Session.UserId);
                         cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
                         cmd.Parameters.AddWithValue("@d", "Restored from " + sourceFull + "; pre-restore backup " + before.FilePath);
                         cmd.ExecuteNonQuery();
+                        }
                     }
                 }
                 catch
                 {
                     SQLiteConnection.ClearAllPools();
+                    DeleteSidecar(Database.DatabasePath + "-wal");
+                    DeleteSidecar(Database.DatabasePath + "-shm");
                     File.Copy(before.FilePath, Database.DatabasePath, true);
                     throw;
                 }
