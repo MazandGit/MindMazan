@@ -1,0 +1,17 @@
+<Window x:Class="Mazandasht.Desktop.Views.QuickActionsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="مرکز ثبت سریع" Width="470" Height="390" WindowStartupLocation="CenterOwner"
+ ResizeMode="NoResize" Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="22">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="18" Padding="22">
+   <StackPanel>
+    <TextBlock Text="مرکز ثبت سریع +" FontSize="22" FontWeight="Bold"/>
+    <TextBlock Text="نوع عملیات موردنظر را انتخاب کنید." Foreground="#91A399" Margin="0,6,0,18"/>
+    <Button Content="＋  تعریف سریع طرف حساب" Height="46" Margin="0,0,0,9" Click="Party_Click"/>
+    <Button Content="▤  ثبت سند برای بررسی مدیر" Height="46" Margin="0,0,0,9" Click="Document_Click"/>
+    <TextBlock Text="سایر عملیات مانند باسکول، خرید، فروش، سورتینگ و بانک پس از تکمیل گردش تخصصی در همین مرکز فعال می‌شوند." Foreground="#D7B77A" TextWrapping="Wrap" Margin="0,10,0,0"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>
