@@ -115,6 +115,25 @@
        </StackPanel>
       </Border>
      </Grid>
+     <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,16,0,0">
+      <DockPanel>
+       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+        <TextBlock Text="اسناد در انتظار تأیید مدیر" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button x:Name="ApproveSelectedButton" Content="تأیید سند انتخاب‌شده" Background="#087A43" Margin="12,0,0,0" Padding="12,6" Click="ApproveSelected_Click"/>
+        <Button Content="تازه‌سازی صف" Margin="8,0,0,0" Padding="12,6" Click="Refresh_Click"/>
+       </StackPanel>
+       <DataGrid x:Name="PendingDocumentsGrid" IsReadOnly="True" MinHeight="190" MaxHeight="260">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="شماره سند" Binding="{Binding DocumentNo}" Width="180"/>
+         <DataGridTextColumn Header="نوع" Binding="{Binding DocumentType}" Width="100"/>
+         <DataGridTextColumn Header="تاریخ" Binding="{Binding DocumentDate}" Width="2*"/>
+         <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
+         <DataGridTextColumn Header="مبلغ (ریال)" Binding="{Binding AmountRial}" Width="140"/>
+         <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
+        </DataGrid.Columns>
+       </DataGrid>
+      </DockPanel>
+     </Border>
      <Border Background="#1C2B23" BorderBrush="#73572B" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,16,0,0">
       <TextBlock Text="توجه: این نسخه زیرساخت اولیه، ورود مدیر و اطلاعات پایه را فراهم می‌کند. ماژول‌های باسکول، خرید/فروش، سورتینگ، بانک و حسابداری تا زمان تکمیل منطق و آزمون، در حالت توسعه هستند." Foreground="#EACB8C" TextWrapping="Wrap"/>
      </Border>
