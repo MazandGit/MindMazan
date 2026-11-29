@@ -173,8 +173,9 @@ namespace Mazandasht.Desktop.Views
             {
                 string value = quote.Price.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
                 string unit = string.IsNullOrWhiteSpace(quote.Unit) ? "واحد اعلام نشده" : quote.Unit;
-                string freshness = quote.Stale ? "آخرین داده دریافتی • قدیمی" : "وضعیت تازه طبق منبع";
-                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + quote.Provider + "  •  " + freshness, quote.Stale ? "#D8B36C" : "#83CFA6");
+                string freshness = quote.Stale ? "آخرین داده دریافتی • قدیمی" : "وضعیت تازگی طبق منبع";
+                string sourceTime = string.IsNullOrWhiteSpace(quote.UpdatedAt) ? "زمان منبع اعلام نشده" : "زمان منبع: " + quote.UpdatedAt;
+                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + quote.Provider + "  •  " + freshness + "  •  " + sourceTime, quote.Stale ? "#D8B36C" : "#83CFA6");
                 card.Margin = new Thickness(0, 0, 12, 12);
                 grid.Children.Add(card);
             }
