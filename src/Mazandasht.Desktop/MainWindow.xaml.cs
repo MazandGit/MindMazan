@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using Microsoft.Win32;
 using System.Windows.Controls;
 using Mazandasht.Desktop.Services;
 
@@ -283,6 +284,29 @@ namespace Mazandasht.Desktop
                 BackupStatusText.Text = "تنظیمات پشتیبان‌گیری ذخیره شد.";
             }
             catch (Exception ex) { BackupStatusText.Text = "خطا: " + ex.Message; }
+        }
+
+        private void RestoreBackup_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
+            var dialog = new OpenFileDialog { Filter = "MAZANDASHT SQLite Backup (*.db)|*.db", CheckFileExists = true, Multiselect = false };
+            if (dialog.ShowDialog(this) != true) return;
+            if (MessageBox.Show("دیتابیس جاری ابتدا Backup می‌شود و سپس با فایل انتخاب‌شده جایگزین خواهد شد. ادامه می‌دهید؟",
+                "تأیید بازیابی", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                var before = BackupService.RestoreBackup(dialog.FileName);
+                LoadDashboard();
+                LoadParties();
+                LoadProducts();
+                LoadWeighTickets();
+                LoadBanks();
+                LoadOperations();
+                BackupStatusText.Text = "بازیابی موفق. نسخه قبل از بازیابی: " + before.FilePath;
+                MessageBox.Show("بازیابی انجام شد. نشست مدیر فعلی حفظ شد.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) { BackupStatusText.Text = "بازیابی ناموفق: " + ex.Message; }
         }
 
         private void BackupNow_Click(object sender, RoutedEventArgs e)
