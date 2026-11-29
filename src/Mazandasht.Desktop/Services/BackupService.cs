@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace Mazandasht.Desktop.Services
 {
@@ -61,7 +60,7 @@ namespace Mazandasht.Desktop.Services
                     source.BackupDatabase(destination, "main", "main", -1, null, 1000);
                 }
 
-                VerifyDatabase(tempPath);
+                if (!VerifyDatabase(tempPath)) throw new InvalidDataException("Backup integrity_check failed.");
                 string hash = ComputeSha256(tempPath);
                 File.Move(tempPath, finalPath);
                 var result = new BackupResult { FilePath = finalPath, Sha256 = hash, SizeBytes = new FileInfo(finalPath).Length };
