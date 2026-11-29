@@ -21,7 +21,9 @@ namespace Mazandasht.Desktop.Views
             { ErrorText.Text = "تکرار گذرواژه یکسان نیست."; return; }
             try
             {
-                Database.CreateAdministrator(username, display, password);
+                var created = UserService.CreateInitialAdministrator(username, display, password);
+                var keyWindow = new KeyDisplayWindow(created.Username, created.PrivateKey) { Owner = this };
+                keyWindow.ShowDialog();
                 DialogResult = true;
             }
             catch (Exception ex) { ErrorText.Text = "ایجاد مدیر ناموفق بود: " + ex.Message; }
