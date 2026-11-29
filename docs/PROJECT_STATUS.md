@@ -61,7 +61,7 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 
 ### پیاده‌سازی افزوده‌شده در این شاخه
 - TVWallWindow مستقل WPF و فقط‌خواندنی.
-- تشخیص نمایشگر ثانویه با Windows Forms Screen API و Preview تک‌نمایشگر.
+- تشخیص نمایشگر ثانویه با Windows Forms Screen API، بازشدن خودکار TV Wall در صورت اتصال نمایشگر دوم، Preview تک‌نمایشگر و مدیریت قطع/اتصال مجدد نمایشگر.
 - صفحات 9گانه مصوب؛ فقط صفحه عملیات از شاخص‌های موجود DB استفاده می‌کند؛ صفحات فاقد موتور عملیاتی به‌صراحت وضعیت عدم اتصال را نمایش می‌دهند.
 - پروفایل PUBLIC پیش‌فرض و پروفایل MANAGEMENT با محدودیت نقش مدیر.
 - تنظیمات ذخیره‌شونده صفحات، زمان چرخش و Providerها.
@@ -80,11 +80,11 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - تست کامپایل این شاخه و آزمون نصب/اجرا روی Windows 8.1 واقعی.
 
 ### شواهد Build و Test
-- GitHub Actions Run #113: PASS روی Windows Server 2022، commit ce51948a102dfe5ed9f1c80ded7e4f7ef735a092.
+- GitHub Actions Run #127: PASS روی Windows Server 2022، کد commit e52d4bd1d7f5ee9c8b854a0bc4acf1b76588612f.
 - Restore: PASS.
 - تست‌های موجود دامنه: 9/9 PASS.
 - Build دسکتاپ WPF x64: PASS.
-- Artifact: mazandasht-foundation-win-x64، ID=15326142537، SHA-256=6afdfb7307f11c039c2ccbe2ab731b5839ae1e39fffbfccce938605771a98dd9، اعتبار تا 2026-12-13.
+- Artifact: mazandasht-foundation-win-x64، ID=15326965217، SHA-256=99e3893436beff7c65bf7b0be9cdd199cfddcb68ecabbfa28b61afcb35c7a7c1، اعتبار تا 2026-12-13.
 - این شواهد فقط Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرا روی Windows 8.1 Update x64 و دو مانیتور واقعی هنوز انجام نشده است.
 
 ## هشدار استفاده
