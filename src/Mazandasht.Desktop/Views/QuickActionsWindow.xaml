@@ -10,6 +10,7 @@
     <TextBlock Text="نوع عملیات موردنظر را انتخاب کنید." Foreground="#91A399" Margin="0,6,0,18"/>
     <Button Content="＋  تعریف سریع طرف حساب" Height="46" Margin="0,0,0,9" Click="Party_Click"/>
     <Button Content="◈  تعریف سریع محصول" Height="46" Margin="0,0,0,9" Click="Product_Click"/>
+    <Button Content="⚖  ثبت قبض باسکول" Height="46" Margin="0,0,0,9" Click="Weigh_Click"/>
     <Button Content="▤  ثبت سند برای بررسی مدیر" Height="46" Margin="0,0,0,9" Click="Document_Click"/>
     <TextBlock Text="سایر عملیات مانند باسکول، خرید، فروش، سورتینگ و بانک پس از تکمیل گردش تخصصی در همین مرکز فعال می‌شوند." Foreground="#D7B77A" TextWrapping="Wrap" Margin="0,10,0,0"/>
    </StackPanel>
