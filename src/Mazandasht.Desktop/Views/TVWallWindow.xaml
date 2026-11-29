@@ -1,0 +1,47 @@
+<Window x:Class="Mazandasht.Desktop.Views.TVWallWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="MAZANDASHT | Executive TV Wall"
+ WindowStyle="None" ResizeMode="NoResize" WindowState="Maximized" Topmost="True"
+ Background="#090E13" Foreground="#EAF0F2" FlowDirection="RightToLeft"
+ FontFamily="Tahoma" KeyDown="Window_KeyDown" Loaded="Window_Loaded">
+ <Grid Margin="28">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="76"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="42"/>
+  </Grid.RowDefinitions>
+  <Border Grid.Row="0" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="16" Padding="22,12">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock Text="MAZANDASHT  /  EXECUTIVE INTELLIGENCE" Foreground="#C6D58C" FontSize="12" FontWeight="Bold"/>
+     <TextBlock x:Name="PageTitle" Text="مرکز فرماندهی مدیریتی" FontSize="23" FontWeight="SemiBold" Margin="0,4,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+     <Border Background="#17242D" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,10,0">
+      <StackPanel>
+       <TextBlock Text="زمان محلی" Foreground="#91A1AB" FontSize="9"/>
+       <TextBlock x:Name="CurrentDateText" Text="—" FontSize="12" FontWeight="SemiBold"/>
+      </StackPanel>
+     </Border>
+     <Button Content="◀ قبلی" Click="PreviousPage_Click" Margin="0,0,6,0"/>
+     <Button Content="بعدی ▶" Click="NextPage_Click" Margin="0,0,6,0"/>
+     <Button x:Name="PauseButton" Content="Ⅱ توقف" Click="PauseRotation_Click" Margin="0,0,6,0"/>
+     <Button x:Name="PrivacyButton" Content="◉ عمومی" Click="TogglePrivacy_Click" Margin="0,0,6,0"/>
+     <Button Content="⚙ تنظیم نمایش" Click="Settings_Click" Margin="0,0,6,0"/>
+     <Button Content="✕ خروج" Background="#402C32" Click="Close_Click"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <ContentControl x:Name="PageHost" Grid.Row="1" Margin="0,18,0,14"/>
+  <Border Grid.Row="2" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="14,7">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock x:Name="StatusText" Text="LOCAL DATA  •  READ ONLY" Foreground="#91A1AB" FontSize="10" VerticalAlignment="Center"/>
+    <TextBlock x:Name="PageCounterText" Grid.Column="1" Text="۱ / ۹" Foreground="#C6D58C" FontWeight="SemiBold" Margin="0,0,24,0" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="2" Text="MAZANDASHT EXECUTIVE  |  OFFLINE FIRST" Foreground="#657681" FontSize="9" VerticalAlignment="Center"/>
+   </Grid>
+  </Border>
+ </Grid>
+</Window>
