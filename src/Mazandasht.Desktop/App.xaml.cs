@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Threading;
 using System.Windows;
 using Mazandasht.Desktop.Services;
 using Mazandasht.Desktop.Views;
@@ -10,6 +12,9 @@ namespace Mazandasht.Desktop
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            var fa = CultureInfo.GetCultureInfo("fa-IR");
+            Thread.CurrentThread.CurrentCulture = fa;
+            Thread.CurrentThread.CurrentUICulture = fa;
             try
             {
                 Database.Initialize();
