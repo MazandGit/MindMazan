@@ -5,13 +5,13 @@
  <Application.Resources>
   <SolidColorBrush x:Key="Forest" Color="#0B1015"/>
   <SolidColorBrush x:Key="Panel" Color="#121B22"/>
-  <SolidColorBrush x:Key="PanelLight" Color="#1A2931"/>
+  <SolidColorBrush x:Key="PanelLight" Color="#CC1A2931"/>
   <SolidColorBrush x:Key="Emerald" Color="#16865A"/>
   <SolidColorBrush x:Key="Citrus" Color="#D89B4A"/>
   <SolidColorBrush x:Key="Lime" Color="#B4D76D"/>
   <SolidColorBrush x:Key="TextMain" Color="#EAF0F2"/>
   <SolidColorBrush x:Key="TextMuted" Color="#94A2AC"/>
-  <SolidColorBrush x:Key="Line" Color="#293740"/>
+  <SolidColorBrush x:Key="Line" Color="#664D606D"/>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="Background" Value="{StaticResource PanelLight}"/>
@@ -28,7 +28,7 @@
        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#214D3B"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#DD214D3B"/></Trigger>
        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.78"/></Trigger>
        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
       </ControlTemplate.Triggers>
@@ -37,7 +37,7 @@
    </Setter>
   </Style>
   <Style TargetType="TextBox">
-   <Setter Property="Background" Value="#0B141B"/>
+   <Setter Property="Background" Value="#CC0B141B"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
@@ -46,10 +46,10 @@
    <Setter Property="FontSize" Value="13"/>
   </Style>
   <Style TargetType="DataGrid">
-   <Setter Property="Background" Value="#121B22"/>
+   <Setter Property="Background" Value="#CC121B22"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="RowBackground" Value="#121B22"/>
-   <Setter Property="AlternatingRowBackground" Value="#17232B"/>
+   <Setter Property="AlternatingRowBackground" Value="#D017232B"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
    <Setter Property="HeadersVisibility" Value="Column"/>
