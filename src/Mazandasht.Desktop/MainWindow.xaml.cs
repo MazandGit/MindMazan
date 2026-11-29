@@ -338,7 +338,6 @@ namespace Mazandasht.Desktop
                     "نمایشگر دوم", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
                     return;
                 window.Topmost = false;
-                window.WindowStyle = WindowStyle.SingleBorderWindow;
                 window.WindowState = WindowState.Normal;
                 window.Width = 1280;
                 window.Height = 720;
