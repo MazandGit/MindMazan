@@ -14,3 +14,13 @@
 - Added 9 automated domain tests; Windows Server 2022 CI Build and tests passed.
 - Added Inno Setup Foundation Alpha installer with .NET Framework 4.8 offline prerequisite.
 - Production modules still pending: purchase, sales, sorting, inventory, basket custody, banking, cheques, settlements, double-entry accounting and Excel/CSV import/export.
+
+
+## [Unreleased] — Executive Command Center
+- Added native WPF dual-display TV Wall foundation.
+- Added 9-page read-only TV Wall with public and manager-gated management profiles.
+- Added persisted TV Wall rotation/page/provider settings.
+- Added optional NerkhAra, Tabloo and Frankfurter v2 market data readers with local cache.
+- Added anonymous HTTPS JSON custom-provider adapter with URL validation.
+- Applied Executive Dark palette and main-window TV Wall entry point.
+- Full Grid+Pixel editor, threshold approval, developer key recovery and full operational report modules remain pending.
