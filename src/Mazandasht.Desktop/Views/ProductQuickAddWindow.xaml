@@ -1,0 +1,32 @@
+<Window x:Class="Mazandasht.Desktop.Views.ProductQuickAddWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="تعریف سریع محصول" Width="540" Height="500" WindowStartupLocation="CenterOwner"
+ ResizeMode="NoResize" Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="22">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="18" Padding="22">
+   <StackPanel>
+    <TextBlock Text="محصول جدید" FontSize="21" FontWeight="Bold"/>
+    <TextBlock Text="گروه محصول را انتخاب کنید؛ اگر وجود ندارد، همان‌جا گروه جدید بسازید." Foreground="#91A399" TextWrapping="Wrap" Margin="0,5,0,17"/>
+    <TextBlock Text="گروه محصول *"/>
+    <DockPanel Margin="0,5,0,14">
+     <Button DockPanel.Dock="Left" Content="+ گروه" Padding="12,8" Margin="8,0,0,0" Click="AddGroup_Click"/>
+     <ComboBox x:Name="GroupBox" DisplayMemberPath="Name" SelectedValuePath="Id" Padding="9" Background="#0F1E18" Foreground="#E8F0EA"/>
+    </DockPanel>
+    <TextBlock Text="نام محصول *"/>
+    <TextBox x:Name="NameBox" Margin="0,5,0,14"/>
+    <TextBlock Text="واحد پایه"/>
+    <ComboBox x:Name="UnitBox" Margin="0,5,0,18" Padding="9" Background="#0F1E18" Foreground="#E8F0EA">
+     <ComboBoxItem Content="کیلوگرم" Tag="kg"/>
+     <ComboBoxItem Content="عدد" Tag="piece"/>
+     <ComboBoxItem Content="کیسه" Tag="bag"/>
+     <ComboBoxItem Content="سبد" Tag="basket"/>
+     <ComboBoxItem Content="بسته" Tag="pack"/>
+     <ComboBoxItem Content="تن" Tag="ton"/>
+    </ComboBox>
+    <Button Content="ثبت محصول" Background="#087A43" Height="44" Click="Save_Click"/>
+    <TextBlock x:Name="ErrorText" Foreground="#FF8B83" Margin="0,10,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>
