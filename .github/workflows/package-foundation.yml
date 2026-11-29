@@ -50,4 +50,4 @@ jobs:
           name: mazandasht-foundation-installer-x64
           path: installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
