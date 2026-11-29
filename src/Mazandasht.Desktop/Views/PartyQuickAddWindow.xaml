@@ -1,0 +1,25 @@
+<Window x:Class="Mazandasht.Desktop.Views.PartyQuickAddWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="تعریف سریع طرف حساب" Width="520" Height="540"
+ WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+ Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="24">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="18" Padding="24">
+   <StackPanel>
+    <TextBlock Text="تعریف سریع طرف حساب" FontSize="21" FontWeight="SemiBold"/>
+    <TextBlock Text="اطلاعات تکمیلی بعداً از بخش اطلاعات پایه قابل ویرایش است." Foreground="#91A399" Margin="0,6,0,18"/>
+    <TextBlock Text="نام و نام خانوادگی / عنوان شخص *"/>
+    <TextBox x:Name="NameBox" Margin="0,5,0,13"/>
+    <TextBlock Text="کد ملی"/>
+    <TextBox x:Name="NationalIdBox" Margin="0,5,0,13"/>
+    <TextBlock Text="شماره تماس"/>
+    <TextBox x:Name="PhoneBox" Margin="0,5,0,13"/>
+    <TextBlock Text="آدرس"/>
+    <TextBox x:Name="AddressBox" Margin="0,5,0,18" Height="65" TextWrapping="Wrap" AcceptsReturn="True"/>
+    <Button Content="ثبت طرف حساب" Background="#087A43" Height="44" Click="Save_Click"/>
+    <TextBlock x:Name="ErrorText" Foreground="#FF8B83" Margin="0,10,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>
