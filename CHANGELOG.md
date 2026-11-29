@@ -9,6 +9,7 @@
 - Added weigh-ticket intake with gross/tare/net validation and REVIEW status.
 - Added manager review queue; approval changes status only, no financial/inventory posting yet.
 - Added SQLite online backup, integrity verification, SHA-256, retention and backup on exit.
+- Added administrator-only restore with backup-before-restore and schema/admin compatibility checks.
 - Added administrator-only reset with preview, exact confirmation, pre-reset backup and audit event.
 - Added 9 automated domain tests; Windows Server 2022 CI Build and tests passed.
 - Added Inno Setup Foundation Alpha installer with .NET Framework 4.8 offline prerequisite.
