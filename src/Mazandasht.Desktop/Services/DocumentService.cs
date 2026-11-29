@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
-using System.Globalization;
-using System.Security;
 using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Services
