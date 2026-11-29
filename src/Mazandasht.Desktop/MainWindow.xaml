@@ -47,6 +47,7 @@
      <Button Content="▦   داشبورد" HorizontalContentAlignment="Right" Background="#1B4935" Margin="0,2" Click="NavDashboard_Click"/>
      <Button Content="＋   مرکز ثبت سریع" HorizontalContentAlignment="Right" Margin="0,2" Click="QuickAdd_Click"/>
      <TextBlock Text="عملیات" Foreground="#91A399" FontSize="11" Margin="10,18,0,8"/>
+     <Button Content="◈   محصولات و گروه‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavProducts_Click"/>
      <Button Content="⚖   باسکول" HorizontalContentAlignment="Right" Margin="0,2" Click="NavWeigh_Click"/>
      <Button Content="↙   خرید" HorizontalContentAlignment="Right" Margin="0,2" Click="NavPurchase_Click"/>
      <Button Content="↗   فروش و فاکتور" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSales_Click"/>
@@ -184,6 +185,31 @@
        <TextBlock Text="تا زمان تکمیل منطق، ذخیره‌سازی، گردش تأیید و تست، ثبت عملیاتی در این بخش فعال نیست." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,14,0,0"/>
       </StackPanel>
      </Border>
+    </StackPanel>
+
+    <StackPanel x:Name="ProductsPanel" Visibility="Collapsed">
+     <DockPanel Margin="0,0,0,16">
+      <StackPanel><TextBlock Text="محصولات و گروه‌های محصول" FontSize="23" FontWeight="Bold"/><TextBlock Text="ساختار سلسله‌مراتبی گروه ← محصول؛ کد داخلی پایدار و نام نمایشی قابل ویرایش" Foreground="#91A399" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+       <Button Content="+ گروه محصول" Margin="0,0,8,0" Click="NewProductGroup_Click"/>
+       <Button Content="+ محصول" Background="#087A43" Click="NewProduct_Click"/>
+      </StackPanel>
+     </DockPanel>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,10,0">
+       <TextBlock Text="گروه‌ها" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+       <DataGrid x:Name="ProductGroupsGrid" IsReadOnly="True" MinHeight="360">
+        <DataGrid.Columns><DataGridTextColumn Header="کد" Binding="{Binding Code}" Width="120"/><DataGridTextColumn Header="عنوان گروه" Binding="{Binding Name}" Width="2*"/><DataGridTextColumn Header="والد" Binding="{Binding Category}" Width="140"/></DataGrid.Columns>
+       </DataGrid>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="10,0,0,0">
+       <TextBlock Text="محصولات" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+       <DataGrid x:Name="ProductsGrid" IsReadOnly="True" MinHeight="360">
+        <DataGrid.Columns><DataGridTextColumn Header="کد" Binding="{Binding Code}" Width="120"/><DataGridTextColumn Header="نام محصول" Binding="{Binding Name}" Width="2*"/><DataGridTextColumn Header="گروه" Binding="{Binding Category}" Width="140"/></DataGrid.Columns>
+       </DataGrid>
+      </StackPanel>
+     </Grid>
     </StackPanel>
 
     <StackPanel x:Name="SettingsPanel" Visibility="Collapsed">
