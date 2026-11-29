@@ -106,14 +106,16 @@ namespace Mazandasht.Desktop.Services
                     Database.Initialize();
                     using (var c = Database.Open())
                     {
-                        using (var userCmd = new SQLiteCommand("SELECT Id FROM AppUsers WHERE Username=@name AND Role='ADMIN' AND IsActive=1", c))
+                        using (var userCmd = new SQLiteCommand("SELECT Id,DisplayName FROM AppUsers WHERE Username=@name AND Role='ADMIN' AND IsActive=1", c))
                         {
                             userCmd.Parameters.AddWithValue("@name", Session.Username);
-                            var restoredUserId = userCmd.ExecuteScalar();
-                            if (restoredUserId == null || restoredUserId == DBNull.Value)
-                                throw new InvalidDataException("حساب مدیر فعلی در نسخه بازیابی‌شده پیدا نشد.");
-                            Session.UserId = Convert.ToInt32(restoredUserId, CultureInfo.InvariantCulture);
-                            Session.Role = "ADMIN";
+                            using (var userReader = userCmd.ExecuteReader())
+                            {
+                                if (!userReader.Read()) throw new InvalidDataException("حساب مدیر فعلی در نسخه بازیابی‌شده پیدا نشد.");
+                                Session.UserId = userReader.GetInt32(0);
+                                Session.DisplayName = userReader.GetString(1);
+                                Session.Role = "ADMIN";
+                            }
                         }
                         using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
 VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
