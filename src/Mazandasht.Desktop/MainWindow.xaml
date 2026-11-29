@@ -245,6 +245,7 @@
        <TextBlock x:Name="SettingsUserText" FontSize="15" Margin="0,3,0,14"/>
        <TextBlock Text="مسیر پایگاه داده" Foreground="#91A399"/>
        <TextBlock x:Name="DatabasePathText" TextWrapping="Wrap" Margin="0,3,0,14"/>
+       <Button x:Name="UserManagementButton" Content="مدیریت کاربران و کلیدها" HorizontalAlignment="Right" Margin="0,0,0,16" Click="UserManagement_Click"/>
        <TextBlock Text="نسخه نرم‌افزار" Foreground="#91A399"/>
        <TextBlock Text="0.1.0-foundation · WPF · Offline" Margin="0,3,0,14"/>
        <Border Height="1" Background="#294238" Margin="0,4,0,14"/>
