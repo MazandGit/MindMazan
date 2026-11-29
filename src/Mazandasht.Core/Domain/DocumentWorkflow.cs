@@ -5,6 +5,7 @@ namespace Mazandasht.Core.Domain
     /// <summary>Enforces the manager approval gate for operational documents.</summary>
     public static class DocumentWorkflow
     {
+        /// <summary>Transitions a REVIEW document to APPROVED only for a manager.</summary>
         public static DocumentStatus Approve(DocumentStatus current, bool isManager)
         {
             if (!isManager) throw new UnauthorizedAccessException("Only a manager can approve a document.");
@@ -13,6 +14,7 @@ namespace Mazandasht.Core.Domain
             return DocumentStatus.Approved;
         }
 
+        /// <summary>Rejects a REVIEW document with an audit reason.</summary>
         public static DocumentStatus Reject(DocumentStatus current, bool isManager, string reason)
         {
             if (!isManager) throw new UnauthorizedAccessException("Only a manager can reject a document.");
@@ -23,7 +25,7 @@ namespace Mazandasht.Core.Domain
             return DocumentStatus.Rejected;
         }
 
-        public static bool HasPostingEffect(DocumentStatus status)
+        public static bool IsEligibleForPosting(DocumentStatus status)
         {
             return status == DocumentStatus.Approved;
         }
