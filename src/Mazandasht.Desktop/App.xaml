@@ -3,15 +3,15 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnMainWindowClose">
  <Application.Resources>
-  <SolidColorBrush x:Key="Forest" Color="#0B1713"/>
-  <SolidColorBrush x:Key="Panel" Color="#14251E"/>
-  <SolidColorBrush x:Key="PanelLight" Color="#1B3027"/>
-  <SolidColorBrush x:Key="Emerald" Color="#087A43"/>
-  <SolidColorBrush x:Key="Citrus" Color="#F07818"/>
-  <SolidColorBrush x:Key="Lime" Color="#78C82A"/>
-  <SolidColorBrush x:Key="TextMain" Color="#E8F0EA"/>
-  <SolidColorBrush x:Key="TextMuted" Color="#91A399"/>
-  <SolidColorBrush x:Key="Line" Color="#294238"/>
+  <SolidColorBrush x:Key="Forest" Color="#0B1015"/>
+  <SolidColorBrush x:Key="Panel" Color="#121B22"/>
+  <SolidColorBrush x:Key="PanelLight" Color="#1A2931"/>
+  <SolidColorBrush x:Key="Emerald" Color="#16865A"/>
+  <SolidColorBrush x:Key="Citrus" Color="#D89B4A"/>
+  <SolidColorBrush x:Key="Lime" Color="#B4D76D"/>
+  <SolidColorBrush x:Key="TextMain" Color="#EAF0F2"/>
+  <SolidColorBrush x:Key="TextMuted" Color="#94A2AC"/>
+  <SolidColorBrush x:Key="Line" Color="#293740"/>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="Background" Value="{StaticResource PanelLight}"/>
