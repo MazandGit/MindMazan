@@ -75,6 +75,72 @@ namespace Mazandasht.Desktop.Services
             }
         }
 
+        public static BackupResult RestoreBackup(string sourcePath)
+        {
+            if (!Session.IsAdministrator) throw new UnauthorizedAccessException("بازیابی دیتابیس فقط برای مدیر اصلی مجاز است.");
+            if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+                throw new FileNotFoundException("فایل پشتیبان پیدا نشد.", sourcePath);
+            string sourceFull = Path.GetFullPath(sourcePath);
+            if (string.Equals(sourceFull, Path.GetFullPath(Database.DatabasePath), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("فایل دیتابیس جاری را نمی‌توان به‌عنوان نسخه پشتیبان بازیابی کرد.");
+            if (!VerifyDatabase(sourceFull) || !HasRequiredSchema(sourceFull))
+                throw new InvalidDataException("فایل انتخاب‌شده سالم یا متعلق به ساختار مازندشت نیست.");
+
+            var before = CreateBackup();
+            string temp = Database.DatabasePath + ".restore.tmp";
+            try
+            {
+                File.Copy(sourceFull, temp, true);
+                if (!VerifyDatabase(temp) || !HasRequiredSchema(temp))
+                    throw new InvalidDataException("نسخه موقت بازیابی از آزمون سلامت عبور نکرد.");
+
+                SQLiteConnection.ClearAllPools();
+                DeleteSidecar(Database.DatabasePath + "-wal");
+                DeleteSidecar(Database.DatabasePath + "-shm");
+                File.Replace(temp, Database.DatabasePath, null);
+                try
+                {
+                    Database.Initialize();
+                    using (var c = Database.Open())
+                    using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
+                    {
+                        cmd.Parameters.AddWithValue("@u", Session.UserId);
+                        cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
+                        cmd.Parameters.AddWithValue("@d", "Restored from " + sourceFull + "; pre-restore backup " + before.FilePath);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                catch
+                {
+                    SQLiteConnection.ClearAllPools();
+                    File.Copy(before.FilePath, Database.DatabasePath, true);
+                    throw;
+                }
+                return before;
+            }
+            finally
+            {
+                if (File.Exists(temp)) try { File.Delete(temp); } catch { }
+            }
+        }
+
+        private static bool HasRequiredSchema(string path)
+        {
+            using (var c = new SQLiteConnection("Data Source=" + Path.GetFullPath(path) + ";Version=3;Read Only=True;Pooling=False;"))
+            {
+                c.Open();
+                using (var cmd = new SQLiteCommand(@"SELECT COUNT(*) FROM sqlite_master WHERE type='table'
+AND name IN ('AppUsers','Documents','WeighTickets','AppSettings','UserKeys')", c))
+                    return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 5;
+            }
+        }
+
+        private static void DeleteSidecar(string path)
+        {
+            if (File.Exists(path)) try { File.Delete(path); } catch { }
+        }
+
         public static bool VerifyDatabase(string path)
         {
             if (!File.Exists(path)) return false;
