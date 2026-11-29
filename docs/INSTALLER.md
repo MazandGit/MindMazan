@@ -1,8 +1,17 @@
 # راهنمای نصب Foundation Alpha
 
 ## دریافت
-Artifact با نام mazandasht-foundation-installer-x64 را از صفحه GitHub Actions دریافت و ZIP را Extract کنید. فایل داخل آن:
+Artifact با نام mazandasht-foundation-installer-x64 را از صفحه GitHub Actions دریافت و ZIP را Extract کنید.
+
+لینک آخرین بسته: https://github.com/MazandGit/Mazandasht/actions/runs/46274481586/artifacts/15315572633
+
+فایل داخل آن:
 MAZANDASHT-Setup-0.1.0-foundation-x64.exe
+
+SHA-256 فایل نصب:
+42E1C90197FB359FDB811C9E377A38ABDF414100BBD4FA38F5A923F5BC3FC2E3
+
+این Artifact تا 2027-02-27 نگهداری می‌شود.
 
 ## پیش‌نیازها
 - Windows 8.1 Update x64 یا Windows x64 جدیدتر.
