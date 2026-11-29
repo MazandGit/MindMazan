@@ -8,8 +8,6 @@ namespace Mazandasht.Desktop
 {
     public partial class MainWindow : Window
     {
-        private bool _showToman;
-
         public MainWindow()
         {
             InitializeComponent();
@@ -214,13 +212,11 @@ namespace Mazandasht.Desktop
 
         private void CurrencyToggle_Checked(object sender, RoutedEventArgs e)
         {
-            _showToman = true;
             CurrencyToggle.Content = "نمایش ریال";
         }
 
         private void CurrencyToggle_Unchecked(object sender, RoutedEventArgs e)
         {
-            _showToman = false;
             CurrencyToggle.Content = "نمایش تومان";
         }
 
