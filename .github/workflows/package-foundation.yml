@@ -1,0 +1,53 @@
+name: Package Foundation Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'installer/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'Mazandasht.sln'
+      - '.github/workflows/package-foundation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore Mazandasht.sln
+      - name: Test
+        run: dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release --no-restore
+      - name: Build x64
+        run: dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release --no-restore -p:PlatformTarget=x64
+      - name: Download .NET Framework 4.8 offline installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/prerequisites | Out-Null
+          Invoke-WebRequest -Uri "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe" -OutFile "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe"
+          Get-FileHash "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe" -Algorithm SHA256
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress --yes
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $pf86 = [Environment]::GetFolderPath("ProgramFilesX86")
+          $iscc = Join-Path $pf86 "Inno Setup 6\ISCC.exe"
+          & $iscc "/DAppVersion=0.1.0-foundation" "installer/Mazandasht.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
+          Get-FileHash "installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe" -Algorithm SHA256
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazandasht-foundation-installer-x64
+          path: installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe
+          if-no-files-found: error
+          retention-days: 14
