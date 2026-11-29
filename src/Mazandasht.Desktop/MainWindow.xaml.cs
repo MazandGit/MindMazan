@@ -33,6 +33,7 @@ namespace Mazandasht.Desktop
             LoadBanks();
             LoadOperations();
             LoadProducts();
+            LoadWeighTickets();
             LoadPendingDocuments();
         }
 
@@ -45,6 +46,7 @@ namespace Mazandasht.Desktop
             ComingSoonPanel.Visibility = Visibility.Collapsed;
             SettingsPanel.Visibility = Visibility.Collapsed;
             ProductsPanel.Visibility = Visibility.Collapsed;
+            WeighPanel.Visibility = Visibility.Collapsed;
         }
 
         private void ShowPage(string title, UIElement panel)
@@ -73,6 +75,7 @@ namespace Mazandasht.Desktop
             ProductGroupsGrid.ItemsSource = MasterDataService.GetProductGroups();
             ProductsGrid.ItemsSource = MasterDataService.GetProducts();
         }
+        private void LoadWeighTickets() { WeighTicketsGrid.ItemsSource = WeighbridgeService.GetRecentTickets(200); }
         private void LoadPendingDocuments() { PendingDocumentsGrid.ItemsSource = DocumentService.GetPending(); }
 
         private void NavDashboard_Click(object sender, RoutedEventArgs e)
@@ -115,7 +118,10 @@ namespace Mazandasht.Desktop
         }
 
         private void NavWeigh_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("باسکول", "ثبت ورود و خروج، وزن ناخالص، تار، وزن خالص، خودرو، راننده، محصول و اتصال به خرید/فروش در این ماژول پیاده‌سازی خواهد شد."); }
+        {
+            ShowPage("دفتر باسکول", WeighPanel);
+            LoadWeighTickets();
+        }
         private void NavPurchase_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
         private void NavSales_Click(object sender, RoutedEventArgs e)
@@ -139,8 +145,24 @@ namespace Mazandasht.Desktop
             if (actions.ShowDialog() != true) return;
             if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
             else if (actions.SelectedAction == "PRODUCT") OpenProductQuickAdd();
+            else if (actions.SelectedAction == "WEIGH") OpenWeighTicket();
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
         }
+
+        private void OpenWeighTicket()
+        {
+            var dialog = new Views.WeighTicketWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadWeighTickets();
+                LoadDashboard();
+                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }
+        private void RefreshWeigh_Click(object sender, RoutedEventArgs e) { LoadWeighTickets(); }
 
         private void OpenProductQuickAdd()
         {
