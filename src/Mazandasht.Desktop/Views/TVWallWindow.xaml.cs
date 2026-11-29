@@ -272,9 +272,13 @@ namespace Mazandasht.Desktop.Views
             {
                 string value = quote.Price.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
                 string unit = string.IsNullOrWhiteSpace(quote.Unit) ? "واحد اعلام نشده" : quote.Unit;
-                string freshness = quote.Stale ? "آخرین داده دریافتی • قدیمی" : "وضعیت تازگی طبق منبع";
+                if (string.Equals(quote.Unit, "IRT", StringComparison.OrdinalIgnoreCase)) unit = "تومان (IRT)";
+                else if (string.Equals(quote.Unit, "IRR", StringComparison.OrdinalIgnoreCase)) unit = "ریال (IRR)";
+                string freshness = !quote.FreshnessKnown ? "تازگی مستقیم در پاسخ اعلام نشده"
+                    : (quote.Stale ? "آخرین داده دریافتی • قدیمی" : "طبق پرچم منبع تازه");
                 string sourceTime = string.IsNullOrWhiteSpace(quote.UpdatedAt) ? "زمان منبع اعلام نشده" : "زمان منبع: " + quote.UpdatedAt;
-                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + quote.Provider + "  •  " + freshness + "  •  " + sourceTime, quote.Stale ? "#D8B36C" : "#83CFA6");
+                string source = string.IsNullOrWhiteSpace(quote.SourceUrl) ? quote.Provider : quote.Provider + " • " + quote.SourceUrl;
+                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + source + "  •  " + freshness + "  •  " + sourceTime, quote.Stale ? "#D8B36C" : "#83CFA6");
                 card.Margin = new Thickness(0, 0, 12, 12);
                 grid.Children.Add(card);
             }
