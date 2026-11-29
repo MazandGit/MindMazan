@@ -1,0 +1,156 @@
+using System;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using Mazandasht.Desktop.Services;
+
+namespace Mazandasht.Desktop
+{
+    public partial class MainWindow : Window
+    {
+        private bool _showToman;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            UserNameText.Text = Session.DisplayName + "  ·  " + Session.Role;
+            SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
+            DatabasePathText.Text = Database.DatabasePath;
+            TodayText.Text = PersianToday();
+        }
+
+        private static string PersianToday()
+        {
+            var pc = new PersianCalendar();
+            var now = DateTime.Now;
+            return string.Format(CultureInfo.GetCultureInfo("fa-IR"), "{0:0000}/{1:00}/{2:00}", pc.GetYear(now), pc.GetMonth(now), pc.GetDayOfMonth(now));
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadDashboard();
+            LoadParties();
+            LoadBanks();
+            LoadOperations();
+        }
+
+        private void HidePanels()
+        {
+            DashboardPanel.Visibility = Visibility.Collapsed;
+            PartiesPanel.Visibility = Visibility.Collapsed;
+            BanksPanel.Visibility = Visibility.Collapsed;
+            OperationsPanel.Visibility = Visibility.Collapsed;
+            ComingSoonPanel.Visibility = Visibility.Collapsed;
+            SettingsPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowPage(string title, UIElement panel)
+        {
+            HidePanels();
+            PageTitle.Text = title;
+            panel.Visibility = Visibility.Visible;
+        }
+
+        private void LoadDashboard()
+        {
+            var s = Database.GetDashboardStats();
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            PendingDocsText.Text = s.PendingDocuments.ToString("N0", culture);
+            TodayWeighText.Text = s.TodayWeighTickets.ToString("N0", culture);
+            TodayWeightText.Text = s.TodayNetKg.ToString("N2", culture) + " kg";
+            PartyCountText.Text = s.ActiveParties.ToString("N0", culture);
+        }
+
+        private void LoadParties() { PartiesGrid.ItemsSource = Database.GetParties(); }
+        private void LoadBanks() { BanksGrid.ItemsSource = Database.GetBanks(); }
+        private void LoadOperations() { OperationsGrid.ItemsSource = Database.GetOperationTypes(); }
+
+        private void NavDashboard_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage("داشبورد مدیریتی", DashboardPanel);
+            LoadDashboard();
+        }
+
+        private void NavParties_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage("اشخاص و طرف‌حساب‌ها", PartiesPanel);
+            LoadParties();
+        }
+
+        private void NavBanks_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage("بانک‌های پایه", BanksPanel);
+            LoadBanks();
+        }
+
+        private void NavOperations_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage("رجیستری انواع عملیات", OperationsPanel);
+            LoadOperations();
+        }
+
+        private void NavSettings_Click(object sender, RoutedEventArgs e) { ShowPage("تنظیمات", SettingsPanel); }
+
+        private void ShowComingSoon(string title, string description)
+        {
+            ComingSoonTitle.Text = title;
+            ComingSoonDescription.Text = description;
+            ShowPage(title, ComingSoonPanel);
+        }
+
+        private void NavWeigh_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("باسکول", "ثبت ورود و خروج، وزن ناخالص، تار، وزن خالص، خودرو، راننده، محصول و اتصال به خرید/فروش در این ماژول پیاده‌سازی خواهد شد."); }
+        private void NavPurchase_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
+        private void NavSales_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("فروش و فاکتور", "فاکتور فروش، اقلام و گریدها، قیمت، تخفیف، کرایه، کمیسیون، صافی و تسویه مشتری."); }
+        private void NavSorting_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
+        private void NavInventory_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("انبار", "دفتر گردش موجودی، ورود/خروج، انتقال، تعدیل مجاز و موجودی به تفکیک محصول و Batch."); }
+        private void NavBaskets_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
+        private void NavCheques_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("چک‌ها", "ثبت چک دریافتی/پرداختی، سررسید، واگذاری، وصول، پاس، برگشت و پیوند با تسویه."); }
+        private void NavAccounting_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
+        private void NavReports_Click(object sender, RoutedEventArgs e)
+        { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
+
+        private void QuickAdd_Click(object sender, RoutedEventArgs e) { OpenPartyQuickAdd(); }
+        private void NewParty_Click(object sender, RoutedEventArgs e) { OpenPartyQuickAdd(); }
+
+        private void OpenPartyQuickAdd()
+        {
+            var dialog = new Views.PartyQuickAddWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadParties();
+                LoadDashboard();
+                MessageBox.Show("طرف حساب با کد " + dialog.CreatedCode + " ثبت شد.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void RefreshParties_Click(object sender, RoutedEventArgs e) { LoadParties(); }
+        private void Refresh_Click(object sender, RoutedEventArgs e) { LoadDashboard(); }
+
+        private void CurrencyToggle_Checked(object sender, RoutedEventArgs e)
+        {
+            _showToman = true;
+            CurrencyToggle.Content = "نمایش ریال";
+        }
+
+        private void CurrencyToggle_Unchecked(object sender, RoutedEventArgs e)
+        {
+            _showToman = false;
+            CurrencyToggle.Content = "نمایش تومان";
+        }
+
+        private void Exit_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show("از نرم‌افزار خارج می‌شوید؟", "خروج", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                Application.Current.Shutdown();
+        }
+    }
+}
