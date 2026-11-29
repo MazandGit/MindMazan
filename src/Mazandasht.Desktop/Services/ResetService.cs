@@ -1,0 +1,100 @@
+using System;
+using System.Data.SQLite;
+using System.Globalization;
+
+namespace Mazandasht.Desktop.Services
+{
+    public sealed class ResetPreview
+    {
+        public int Documents { get; set; }
+        public int WeighTickets { get; set; }
+        public int Parties { get; set; }
+        public int Products { get; set; }
+        public int ProductGroups { get; set; }
+        public int Banks { get; set; }
+        public int OperationTypes { get; set; }
+        public int Users { get; set; }
+    }
+
+    /// <summary>Administrator-only reset with mandatory backup and exact confirmation phrase.</summary>
+    public static class ResetService
+    {
+        public static ResetPreview GetPreview()
+        {
+            var p = new ResetPreview();
+            using (var c = Database.Open())
+            {
+                p.Documents = Count(c, "Documents");
+                p.WeighTickets = Count(c, "WeighTickets");
+                p.Parties = Count(c, "Parties");
+                p.Products = Count(c, "Products");
+                p.ProductGroups = Count(c, "ProductGroups");
+                p.Banks = Count(c, "Banks");
+                p.OperationTypes = Count(c, "OperationTypes");
+                p.Users = Count(c, "AppUsers");
+            }
+            return p;
+        }
+
+        public static string RequiredPhrase(bool factoryReset)
+        {
+            return factoryReset ? "FACTORY RESET MAZANDASHT" : "CLEAR OPERATIONAL DATA";
+        }
+
+        public static BackupResult Execute(bool factoryReset, string confirmation)
+        {
+            if (!Session.IsAdministrator) throw new UnauthorizedAccessException("پاکسازی فقط برای مدیر اصلی مجاز است.");
+            string expected = RequiredPhrase(factoryReset);
+            if (!string.Equals(confirmation ?? "", expected, StringComparison.Ordinal))
+                throw new InvalidOperationException("عبارت تأیید دقیقاً مطابق متن نمایش‌داده‌شده نیست.");
+
+            // The current database is backed up and integrity-checked before any deletion.
+            var backup = BackupService.CreateBackup();
+            using (var c = Database.Open())
+            using (var tx = c.BeginTransaction())
+            {
+                ExecuteDelete(c, tx, "DELETE FROM WeighTickets");
+                ExecuteDelete(c, tx, "DELETE FROM Documents");
+                ExecuteDelete(c, tx, "DELETE FROM Parties");
+
+                if (factoryReset)
+                {
+                    ExecuteDelete(c, tx, "DELETE FROM Products");
+                    ExecuteDelete(c, tx, "DELETE FROM ProductGroups WHERE IsSystemDefault=0");
+                    ExecuteDelete(c, tx, "DELETE FROM Banks WHERE IsSystemDefault=0");
+                    ExecuteDelete(c, tx, "DELETE FROM OperationTypes WHERE IsSystemDefault=0");
+                    ExecuteDelete(c, tx, "DELETE FROM UserKeys WHERE UserId<>@admin", Session.UserId);
+                    ExecuteDelete(c, tx, "DELETE FROM AppUsers WHERE Id<>@admin", Session.UserId);
+                    ExecuteDelete(c, tx, "DELETE FROM NumberSequences");
+                }
+
+                using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+VALUES(@u,@a,'Database','RESET',@t,@d)", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@u", Session.UserId);
+                    cmd.Parameters.AddWithValue("@a", factoryReset ? "FACTORY_RESET" : "CLEAR_OPERATIONAL_DATA");
+                    cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@d", "Pre-reset backup: " + backup.FilePath + "; SHA256=" + backup.Sha256);
+                    cmd.ExecuteNonQuery();
+                }
+                tx.Commit();
+            }
+            return backup;
+        }
+
+        private static int Count(SQLiteConnection c, string table)
+        {
+            using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM " + table, c))
+                return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+
+        private static void ExecuteDelete(SQLiteConnection c, SQLiteTransaction tx, string sql, int? adminId = null)
+        {
+            using (var cmd = new SQLiteCommand(sql, c, tx))
+            {
+                if (adminId.HasValue) cmd.Parameters.AddWithValue("@admin", adminId.Value);
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+}
