@@ -21,6 +21,7 @@ namespace Mazandasht.Desktop.Services
         public decimal Price { get; set; }
         public string Unit { get; set; }
         public string UpdatedAt { get; set; }
+        public string FetchedAtUtc { get; set; }
         public bool Stale { get; set; }
         public bool FreshnessKnown { get; set; }
         public string SourceUrl { get; set; }
@@ -209,6 +210,7 @@ namespace Mazandasht.Desktop.Services
             if (quotes == null || quotes.Count == 0) return;
             lock (Sync)
             {
+                foreach (var quote in quotes) quote.FetchedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
                 _cache.RemoveAll(q => string.Equals(q.Provider, provider, StringComparison.OrdinalIgnoreCase));
                 _cache.AddRange(quotes);
                 SaveCacheUnsafe();
@@ -429,7 +431,7 @@ namespace Mazandasht.Desktop.Services
             return new MarketQuote
             {
                 Provider = quote.Provider, Symbol = quote.Symbol, Name = quote.Name, Price = quote.Price,
-                Unit = quote.Unit, UpdatedAt = quote.UpdatedAt, Stale = quote.Stale, FreshnessKnown = quote.FreshnessKnown, SourceUrl = quote.SourceUrl
+                Unit = quote.Unit, UpdatedAt = quote.UpdatedAt, FetchedAtUtc = quote.FetchedAtUtc, Stale = quote.Stale, FreshnessKnown = quote.FreshnessKnown, SourceUrl = quote.SourceUrl
             };
         }
     }
