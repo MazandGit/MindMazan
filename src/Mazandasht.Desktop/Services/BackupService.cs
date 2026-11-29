@@ -88,6 +88,7 @@ namespace Mazandasht.Desktop.Services
             if (!HasAdministrator(sourceFull, Session.Username))
                 throw new InvalidDataException("این نسخه پشتیبان حساب مدیر فعلی را ندارد؛ برای جلوگیری از قفل‌شدن دسترسی، بازیابی متوقف شد.");
 
+            int originalUserId = Session.UserId;
             var before = CreateBackup();
             string temp = Database.DatabasePath + ".restore.tmp";
             try
@@ -130,6 +131,8 @@ VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
                     DeleteSidecar(Database.DatabasePath + "-wal");
                     DeleteSidecar(Database.DatabasePath + "-shm");
                     File.Copy(before.FilePath, Database.DatabasePath, true);
+                    Session.UserId = originalUserId;
+                    Session.Role = "ADMIN";
                     throw;
                 }
                 return before;
@@ -137,6 +140,19 @@ VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
             finally
             {
                 if (File.Exists(temp)) try { File.Delete(temp); } catch { }
+            }
+        }
+
+        private static bool HasAdministrator(string path, string username)
+        {
+            using (var c = new SQLiteConnection("Data Source=" + Path.GetFullPath(path) + ";Version=3;Read Only=True;Pooling=False;"))
+            {
+                c.Open();
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM AppUsers WHERE Username=@u AND Role='ADMIN' AND IsActive=1", c))
+                {
+                    cmd.Parameters.AddWithValue("@u", username ?? "");
+                    return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+                }
             }
         }
 
