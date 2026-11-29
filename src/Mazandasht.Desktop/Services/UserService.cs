@@ -64,7 +64,14 @@ VALUES(@u,@d,'ADMIN',@s,@h,@i,@t)", c, tx))
                 using (var cmd = new SQLiteCommand("SELECT last_insert_rowid()", c, tx))
                     id = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 InsertKey(c, tx, id, keyHash, key.Substring(0, 8), id);
-                WriteAudit(c, tx, "CREATE_INITIAL_ADMIN", id, "Initial administrator and private key issued");
+                using (var audit = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+VALUES(@a,'CREATE_INITIAL_ADMIN','User',@id,@t,'Initial administrator and private key issued')", c, tx))
+                {
+                    audit.Parameters.AddWithValue("@a", id);
+                    audit.Parameters.AddWithValue("@id", id.ToString(CultureInfo.InvariantCulture));
+                    audit.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
+                    audit.ExecuteNonQuery();
+                }
                 tx.Commit();
                 return new NewUserResult { UserId=id, Username=username.Trim(), PrivateKey=key };
             }
