@@ -21,19 +21,8 @@ namespace Mazandasht.Desktop.Services
     {
         public static ResetPreview GetPreview()
         {
-            var p = new ResetPreview();
             using (var c = Database.Open())
-            {
-                p.Documents = Count(c, "Documents");
-                p.WeighTickets = Count(c, "WeighTickets");
-                p.Parties = Count(c, "Parties");
-                p.Products = Count(c, "Products");
-                p.ProductGroups = Count(c, "ProductGroups");
-                p.Banks = Count(c, "Banks");
-                p.OperationTypes = Count(c, "OperationTypes");
-                p.Users = Count(c, "AppUsers");
-            }
-            return p;
+                return GetPreview(c, null);
         }
 
         public static string RequiredPhrase(bool factoryReset)
