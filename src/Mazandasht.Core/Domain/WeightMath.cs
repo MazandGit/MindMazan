@@ -2,9 +2,10 @@ using System;
 
 namespace Mazandasht.Core.Domain
 {
-    /// <summary>Weight precision is independent of monetary precision.</summary>
+    /// <summary>Weight calculations with precision independent from currency.</summary>
     public static class WeightMath
     {
+        /// <summary>Computes net weight and rejects negative or impossible gross/tare values.</summary>
         public static decimal Net(decimal grossKg, decimal tareKg)
         {
             if (grossKg < 0m) throw new ArgumentOutOfRangeException(nameof(grossKg));
@@ -13,6 +14,7 @@ namespace Mazandasht.Core.Domain
             return grossKg - tareKg;
         }
 
+        /// <summary>Applies an explicit precision policy; when round is false, the original decimal is preserved.</summary>
         public static decimal ApplyPrecision(decimal value, int decimalPlaces, bool round)
         {
             if (decimalPlaces < 0 || decimalPlaces > 6)
