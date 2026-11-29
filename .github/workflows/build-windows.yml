@@ -1,4 +1,4 @@
-name: Windows Build
+name: Windows Build and Tests
 
 on:
   push:
@@ -6,30 +6,35 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'Mazandasht.sln'
       - '.github/workflows/build-windows.yml'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  build-and-test:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
-      - name: Setup NuGet
-        uses: NuGet/setup-nuget@v2
-      - name: Restore packages
-        run: nuget restore Mazandasht.sln
-      - name: Build Release x64
-        run: msbuild Mazandasht.sln /m /p:Configuration=Release /p:Platform=x64 /p:RestorePackages=false
-      - name: Upload build output
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore Mazandasht.sln
+      - name: Test domain library
+        run: dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj --configuration Release --no-restore
+      - name: Build desktop x64
+        run: dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj --configuration Release --no-restore -p:PlatformTarget=x64
+      - name: Upload desktop build
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: mazandasht-release-build
-          path: |
-            src/**/bin/Release/**
+          name: mazandasht-foundation-win-x64
+          path: src/Mazandasht.Desktop/bin/Release/net48/**
           if-no-files-found: error
           retention-days: 14
