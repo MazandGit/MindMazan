@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Mazandasht.Desktop.Services;
 
@@ -175,12 +176,13 @@ namespace Mazandasht.Desktop.Views
             var culture = CultureInfo.GetCultureInfo("fa-IR");
             var panel = new Border
             {
-                Background = Brush("#111A22"),
-                BorderBrush = Brush("#34434E"),
+                Background = Brush("#CC111A22"),
+                BorderBrush = Brush("#664D606D"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(15),
                 Padding = new Thickness(18),
-                Margin = new Thickness(0, 16, 0, 0)
+                Margin = new Thickness(0, 16, 0, 0),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 2, Opacity = 0.18 }
             };
             var content = new Grid();
             content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -299,6 +301,7 @@ namespace Mazandasht.Desktop.Views
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(20),
                 Padding = new Thickness(34),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 26, ShadowDepth = 3, Opacity = 0.20 },
                 Margin = new Thickness(4, 10, 4, 10)
             };
             var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -317,12 +320,13 @@ namespace Mazandasht.Desktop.Views
             content.Children.Add(new TextBlock { Text = caption, FontSize = 10, Foreground = Brush("#758691"), TextWrapping = TextWrapping.Wrap });
             return new Border
             {
-                Background = Brush("#141F27"),
-                BorderBrush = Brush("#34434E"),
+                Background = Brush("#CC141F27"),
+                BorderBrush = Brush("#664D606D"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(22),
                 Margin = new Thickness(0, 0, 12, 0),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 2, Opacity = 0.22 },
                 Child = content
             };
         }
