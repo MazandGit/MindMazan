@@ -66,7 +66,7 @@
      <Border Height="1" Background="#293740" Margin="4,10"/>
      <Button Content="⚙   تنظیمات و اطلاعات پایه" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSettings_Click"/>
      <Button Content="خروج از نرم‌افزار" HorizontalContentAlignment="Right" Margin="0,2" Click="Exit_Click"/>
-     <TextBlock Text="نسخه توسعه اولیه · Offline" Foreground="#71857A" FontSize="10" Margin="8,14,0,0"/>
+     <TextBlock Text="نسخه توسعه اولیه · Offline" Foreground="#73818B" FontSize="10" Margin="8,14,0,0"/>
     </StackPanel>
    </DockPanel>
   </Border>
@@ -81,16 +81,16 @@
      </StackPanel>
      <UniformGrid Columns="4" Rows="1" Margin="0,0,0,16">
       <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
-       <StackPanel><TextBlock Text="اسناد در انتظار بررسی" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PendingDocsText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#F0B94B" Margin="0,8,0,3"/><TextBlock Text="نیازمند تأیید مدیر" Foreground="#71857A" FontSize="10"/></StackPanel>
+       <StackPanel><TextBlock Text="اسناد در انتظار بررسی" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PendingDocsText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#D8B36C" Margin="0,8,0,3"/><TextBlock Text="نیازمند تأیید مدیر" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
       <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
-       <StackPanel><TextBlock Text="قبض باسکول امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeighText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#B4D76D" Margin="0,8,0,3"/><TextBlock Text="بر اساس تاریخ محلی سیستم" Foreground="#71857A" FontSize="10"/></StackPanel>
+       <StackPanel><TextBlock Text="قبض باسکول امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeighText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#B4D76D" Margin="0,8,0,3"/><TextBlock Text="بر اساس تاریخ محلی سیستم" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
       <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
-       <StackPanel><TextBlock Text="وزن خالص امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeightText" Text="۰ kg" FontSize="30" FontWeight="Bold" Foreground="#D89B4A" Margin="0,8,0,3"/><TextBlock Text="جمع وزن ثبت‌شده" Foreground="#71857A" FontSize="10"/></StackPanel>
+       <StackPanel><TextBlock Text="وزن خالص امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeightText" Text="۰ kg" FontSize="30" FontWeight="Bold" Foreground="#D89B4A" Margin="0,8,0,3"/><TextBlock Text="جمع وزن ثبت‌شده" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
       <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17">
-       <StackPanel><TextBlock Text="طرف‌حساب‌های فعال" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PartyCountText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#A7C7F5" Margin="0,8,0,3"/><TextBlock Text="دفتر اطلاعات پایه" Foreground="#71857A" FontSize="10"/></StackPanel>
+       <StackPanel><TextBlock Text="طرف‌حساب‌های فعال" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PartyCountText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#9CB8D4" Margin="0,8,0,3"/><TextBlock Text="دفتر اطلاعات پایه" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
      </UniformGrid>
      <Grid>
@@ -112,7 +112,7 @@
         <TextBlock Text="وضعیت سامانه" FontSize="17" FontWeight="SemiBold"/>
         <TextBlock Text="● پایگاه داده محلی فعال" Foreground="#B4D76D" Margin="0,14,0,8"/>
         <TextBlock Text="● اجرای آفلاین" Foreground="#B4D76D" Margin="0,0,0,8"/>
-        <TextBlock Text="● داده عملیاتی اولیه خالی" Foreground="#F0B94B" Margin="0,0,0,8"/>
+        <TextBlock Text="● داده عملیاتی اولیه خالی" Foreground="#D8B36C" Margin="0,0,0,8"/>
         <TextBlock Text="نسخه: 0.1.0-foundation" Foreground="#94A2AC" FontSize="10" Margin="0,10,0,0"/>
        </StackPanel>
       </Border>
@@ -136,8 +136,8 @@
        </DataGrid>
       </DockPanel>
      </Border>
-     <Border Background="#1C2B23" BorderBrush="#73572B" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,16,0,0">
-      <TextBlock Text="توجه: این نسخه زیرساخت اولیه، ورود مدیر و اطلاعات پایه را فراهم می‌کند. ماژول‌های باسکول، خرید/فروش، سورتینگ، بانک و حسابداری تا زمان تکمیل منطق و آزمون، در حالت توسعه هستند." Foreground="#EACB8C" TextWrapping="Wrap"/>
+     <Border Background="#17232B" BorderBrush="#6B4C28" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,16,0,0">
+      <TextBlock Text="توجه: این نسخه زیرساخت اولیه، ورود مدیر و اطلاعات پایه را فراهم می‌کند. ماژول‌های باسکول، خرید/فروش، سورتینگ، بانک و حسابداری تا زمان تکمیل منطق و آزمون، در حالت توسعه هستند." Foreground="#D8B36C" TextWrapping="Wrap"/>
      </Border>
     </StackPanel>
 
@@ -183,7 +183,7 @@
       <StackPanel>
        <TextBlock Text="این بخش در نقشه محصول تعریف شده است." FontSize="17" FontWeight="SemiBold"/>
        <TextBlock x:Name="ComingSoonDescription" TextWrapping="Wrap" Foreground="#94A2AC" Margin="0,10,0,0"/>
-       <TextBlock Text="تا زمان تکمیل منطق، ذخیره‌سازی، گردش تأیید و تست، ثبت عملیاتی در این بخش فعال نیست." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,14,0,0"/>
+       <TextBlock Text="تا زمان تکمیل منطق، ذخیره‌سازی، گردش تأیید و تست، ثبت عملیاتی در این بخش فعال نیست." Foreground="#D8B36C" TextWrapping="Wrap" Margin="0,14,0,0"/>
       </StackPanel>
      </Border>
     </StackPanel>
