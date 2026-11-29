@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using Microsoft.Win32;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -53,7 +54,9 @@ namespace Mazandasht.Desktop.Views
             UpdatePrivacyButton();
             RenderCurrentPage();
             UpdateClock();
+            PauseButton.IsEnabled = _settings.AutoRotate;
             if (_settings.AutoRotate) _rotationTimer.Start();
+            SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;
             RefreshMarketDataAsync();
         }
 
@@ -355,6 +358,7 @@ namespace Mazandasht.Desktop.Views
 
         private void PauseRotation_Click(object sender, RoutedEventArgs e)
         {
+            if (!_settings.AutoRotate) return;
             _paused = !_paused;
             PauseButton.Content = _paused ? "▶ ادامه" : "Ⅱ توقف";
         }
@@ -394,6 +398,8 @@ namespace Mazandasht.Desktop.Views
             if (dialog.ShowDialog() == true)
             {
                 _settings = DashboardProfileService.Load();
+                _paused = false;
+                PauseButton.IsEnabled = _settings.AutoRotate;
                 _pageIndex = 0;
                 _rotationTimer.Interval = TimeSpan.FromSeconds(_settings.RotationSeconds);
                 if (_settings.AutoRotate && !_paused) _rotationTimer.Start();
@@ -413,8 +419,34 @@ namespace Mazandasht.Desktop.Views
             else if (e.Key == Key.Space) PauseRotation_Click(this, new RoutedEventArgs());
         }
 
+        private void SystemEvents_DisplaySettingsChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(delegate
+            {
+                var secondary = DisplayTopologyService.GetSecondaryScreen();
+                if (secondary != null)
+                {
+                    WindowStyle = WindowStyle.None;
+                    Topmost = true;
+                    DisplayTopologyService.PlaceOnScreen(this, secondary, false);
+                    StatusText.Text = "SECOND DISPLAY CONNECTED  •  READ ONLY";
+                }
+                else
+                {
+                    Topmost = false;
+                    WindowStyle = WindowStyle.SingleBorderWindow;
+                    WindowState = WindowState.Normal;
+                    Width = 1280;
+                    Height = 720;
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                    StatusText.Text = "SECOND DISPLAY DISCONNECTED  •  PREVIEW MODE";
+                }
+            }));
+        }
+
         protected override void OnClosed(EventArgs e)
         {
+            SystemEvents.DisplaySettingsChanged -= SystemEvents_DisplaySettingsChanged;
             _rotationTimer.Stop();
             base.OnClosed(e);
         }
