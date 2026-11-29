@@ -34,6 +34,7 @@ namespace Mazandasht.Desktop
             LoadParties();
             LoadBanks();
             LoadOperations();
+            LoadProducts();
             LoadPendingDocuments();
         }
 
@@ -45,6 +46,7 @@ namespace Mazandasht.Desktop
             OperationsPanel.Visibility = Visibility.Collapsed;
             ComingSoonPanel.Visibility = Visibility.Collapsed;
             SettingsPanel.Visibility = Visibility.Collapsed;
+            ProductsPanel.Visibility = Visibility.Collapsed;
         }
 
         private void ShowPage(string title, UIElement panel)
@@ -68,6 +70,11 @@ namespace Mazandasht.Desktop
         private void LoadParties() { PartiesGrid.ItemsSource = Database.GetParties(); }
         private void LoadBanks() { BanksGrid.ItemsSource = Database.GetBanks(); }
         private void LoadOperations() { OperationsGrid.ItemsSource = Database.GetOperationTypes(); }
+        private void LoadProducts()
+        {
+            ProductGroupsGrid.ItemsSource = MasterDataService.GetProductGroups();
+            ProductsGrid.ItemsSource = MasterDataService.GetProducts();
+        }
         private void LoadPendingDocuments() { PendingDocumentsGrid.ItemsSource = DocumentService.GetPending(); }
 
         private void NavDashboard_Click(object sender, RoutedEventArgs e)
@@ -92,6 +99,12 @@ namespace Mazandasht.Desktop
         {
             ShowPage("رجیستری انواع عملیات", OperationsPanel);
             LoadOperations();
+        }
+
+        private void NavProducts_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage("محصولات و گروه‌ها", ProductsPanel);
+            LoadProducts();
         }
 
         private void NavSettings_Click(object sender, RoutedEventArgs e) { ShowPage("تنظیمات", SettingsPanel); }
@@ -127,7 +140,32 @@ namespace Mazandasht.Desktop
             var actions = new Views.QuickActionsWindow { Owner = this };
             if (actions.ShowDialog() != true) return;
             if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
+            else if (actions.SelectedAction == "PRODUCT") OpenProductQuickAdd();
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
+        }
+
+        private void OpenProductQuickAdd()
+        {
+            var dialog = new Views.ProductQuickAddWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadProducts();
+                MessageBox.Show("محصول با کد " + dialog.CreatedCode + " تعریف شد.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void NewProduct_Click(object sender, RoutedEventArgs e) { OpenProductQuickAdd(); }
+
+        private void NewProductGroup_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Views.ProductGroupQuickAddWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadProducts();
+                MessageBox.Show("گروه محصول با کد " + dialog.CreatedCode + " تعریف شد.", "مازندشت",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void OpenQuickDocument()
