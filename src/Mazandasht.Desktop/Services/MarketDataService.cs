@@ -313,6 +313,7 @@ namespace Mazandasht.Desktop.Services
 
         private static string DownloadJson(string url)
         {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
             request.Accept = "application/json";
@@ -327,11 +328,18 @@ namespace Mazandasht.Desktop.Services
                 if (response.StatusCode != HttpStatusCode.OK)
                     throw new WebException("Provider returned HTTP " + (int)response.StatusCode);
                 using (var stream = response.GetResponseStream())
-                using (var reader = new StreamReader(stream, Encoding.UTF8))
+                using (var reader = new StreamReader(stream, Encoding.UTF8, true))
                 {
-                    string json = reader.ReadToEnd();
-                    if (json.Length > MaxResponseChars) throw new InvalidDataException("Provider response exceeds the 2 MB limit.");
-                    return json;
+                    var builder = new StringBuilder();
+                    var buffer = new char[8192];
+                    int read;
+                    while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
+                    {
+                        if (builder.Length + read > MaxResponseChars)
+                            throw new InvalidDataException("Provider response exceeds the 2 MB limit.");
+                        builder.Append(buffer, 0, read);
+                    }
+                    return builder.ToString();
                 }
             }
         }
