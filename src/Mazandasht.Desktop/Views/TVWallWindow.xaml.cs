@@ -1,0 +1,315 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Mazandasht.Desktop.Services;
+
+namespace Mazandasht.Desktop.Views
+{
+    public partial class TVWallWindow : Window
+    {
+        private readonly DispatcherTimer _rotationTimer;
+        private DashboardProfileSettings _settings;
+        private int _pageIndex;
+        private bool _paused;
+        private bool _refreshingMarket;
+        private string _privacyProfile = "PUBLIC";
+
+        private static readonly Dictionary<string, string> PageNames = new Dictionary<string, string>
+        {
+            { "ops", "عملیات زنده و باسکول" },
+            { "sorting", "سورتینگ و راندمان" },
+            { "partner", "فروش و عملکرد همکاران" },
+            { "finance", "نبض مالی و نقدینگی" },
+            { "inventory", "انبار و گردش سبد" },
+            { "cheques", "چک‌ها و سررسیدها" },
+            { "workforce", "کارکنان و دستمزد" },
+            { "rice", "گردش شالی و تبدیل برنج" },
+            { "market", "بازار و نرخ‌های بیرونی" }
+        };
+
+        public TVWallWindow()
+        {
+            InitializeComponent();
+            _settings = DashboardProfileService.Load();
+            if (_settings.EnabledPages == null || _settings.EnabledPages.Count == 0)
+                _settings.EnabledPages = DashboardProfileSettings.Defaults().EnabledPages;
+
+            _rotationTimer = new DispatcherTimer();
+            _rotationTimer.Interval = TimeSpan.FromSeconds(_settings.RotationSeconds);
+            _rotationTimer.Tick += RotationTimer_Tick;
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            _privacyProfile = "PUBLIC";
+            UpdatePrivacyButton();
+            RenderCurrentPage();
+            UpdateClock();
+            if (_settings.AutoRotate) _rotationTimer.Start();
+            RefreshMarketDataAsync();
+        }
+
+        private void RotationTimer_Tick(object sender, EventArgs e)
+        {
+            UpdateClock();
+            if (!_paused) MovePage(1);
+            if (_settings.EnabledPages.Contains("market")) RefreshMarketDataAsync();
+        }
+
+        private void UpdateClock()
+        {
+            var now = DateTime.Now;
+            var calendar = new PersianCalendar();
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            CurrentDateText.Text = string.Format(culture, "{0:0000}/{1:00}/{2:00}  •  {3:00}:{4:00}:{5:00}",
+                calendar.GetYear(now), calendar.GetMonth(now), calendar.GetDayOfMonth(now),
+                now.Hour, now.Minute, now.Second);
+        }
+
+        private void RenderCurrentPage()
+        {
+            if (_settings.EnabledPages.Count == 0)
+            {
+                PageTitle.Text = "صفحه‌ای انتخاب نشده است";
+                PageHost.Content = BuildUnavailable("تنظیمات نمایش", "برای TV Wall حداقل یک صفحه در تنظیمات انتخاب کنید.");
+                PageCounterText.Text = "۰ / ۰";
+                return;
+            }
+
+            if (_pageIndex >= _settings.EnabledPages.Count) _pageIndex = 0;
+            if (_pageIndex < 0) _pageIndex = _settings.EnabledPages.Count - 1;
+            string page = _settings.EnabledPages[_pageIndex];
+            PageTitle.Text = PageNames.ContainsKey(page) ? PageNames[page] : page;
+            PageCounterText.Text = ( _pageIndex + 1).ToString("00", CultureInfo.InvariantCulture)
+                + " / " + _settings.EnabledPages.Count.ToString("00", CultureInfo.InvariantCulture);
+            StatusText.Text = "LOCAL SQLITE  •  READ ONLY  •  PROFILE: " + _privacyProfile;
+
+            switch (page)
+            {
+                case "ops": PageHost.Content = BuildOperationsPage(); break;
+                case "market": PageHost.Content = BuildMarketPage(); break;
+                case "sorting": PageHost.Content = BuildUnavailable("سورتینگ و راندمان", "موتور Batch، خروجی گرید، ضایعات و تراز جرمی هنوز به دیتابیس عملیاتی متصل نشده است. هیچ عدد نمونه‌ای نمایش داده نمی‌شود."); break;
+                case "partner": PageHost.Content = BuildUnavailable("فروش و همکاران", "فایل‌های Excel مرتبط ممیزی شده‌اند، اما هنوز Import و تطبیق آن‌ها تأیید نشده است. گزارش عملکرد و تسویه پس از اتصال Ledger نمایش داده خواهد شد."); break;
+                case "finance": PageHost.Content = BuildUnavailable("نبض مالی و نقدینگی", "دفتر کل، بانک و تسویه هنوز Posting عملیاتی کامل ندارند. تا آن زمان مانده مالی یا سود و زیان تخمینی نمایش داده نمی‌شود."); break;
+                case "inventory": PageHost.Content = BuildUnavailable("انبار و گردش سبد", "Ledger موجودی، انتقال انبار و گردش امانی سبد هنوز پیاده‌سازی نشده‌اند."); break;
+                case "cheques": PageHost.Content = BuildUnavailable("چک‌ها و سررسیدها", "چرخه چک، رویدادهای وصول/برگشت و اتصال به بانک هنوز به موتور عملیاتی متصل نشده است."); break;
+                case "workforce": PageHost.Content = BuildUnavailable("کارکنان و دستمزد", "محاسبه دستمزد فردی/گروهی و تسهیم هنوز Ledger قطعی ندارد."); break;
+                case "rice": PageHost.Content = BuildUnavailable("گردش شالی و تبدیل برنج", "منبع RiseWeight ممیزی شده، اما Import تأیید نشده و موتور تبدیل شالی به برنج هنوز عملیاتی نیست."); break;
+                default: PageHost.Content = BuildUnavailable("صفحه ناشناخته", "شناسه این صفحه در رجیستری فعلی وجود ندارد."); break;
+            }
+        }
+
+        private UIElement BuildOperationsPage()
+        {
+            var stats = Database.GetDashboardStats();
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            var root = new Grid();
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            var heading = new StackPanel { Margin = new Thickness(4, 8, 4, 22) };
+            heading.Children.Add(new TextBlock { Text = "نمای لحظه‌ای از داده‌های ثبت‌شده در پایگاه داده محلی", FontSize = 17, Foreground = Brush("#A7B5BE") });
+            heading.Children.Add(new TextBlock { Text = "شاخص وزن ثبت‌شده شامل اسناد در وضعیت بررسی نیز می‌شود و معادل موجودی قطعی یا وزن تأییدشده نیست.", FontSize = 11, Foreground = Brush("#758691"), Margin = new Thickness(0, 8, 0, 0) });
+            Grid.SetRow(heading, 0);
+            root.Children.Add(heading);
+
+            var grid = new UniformGrid { Columns = 4, Rows = 1, VerticalAlignment = VerticalAlignment.Top };
+            grid.Children.Add(CreateKpiCard("اسناد منتظر بررسی", stats.PendingDocuments.ToString("N0", culture), "سند • وضعیت REVIEW", "#D8B36C"));
+            grid.Children.Add(CreateKpiCard("قبض باسکول امروز", stats.TodayWeighTickets.ToString("N0", culture), "قبض ثبت‌شده در تاریخ امروز", "#83CFA6"));
+            grid.Children.Add(CreateKpiCard("وزن خالص ثبت‌شده امروز", stats.TodayNetKg.ToString("N2", culture), "کیلوگرم • شامل اسناد REVIEW", "#E2A46B"));
+            grid.Children.Add(CreateKpiCard("طرف‌حساب‌های فعال", stats.ActiveParties.ToString("N0", culture), "اطلاعات پایه محلی", "#9CB8D4"));
+
+            if (_privacyProfile == "MANAGEMENT")
+            {
+                var panel = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
+                panel.Children.Add(new TextBlock { Text = "جزئیات محرمانه صف بررسی", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), Margin = new Thickness(0, 0, 0, 10) });
+                var rows = DocumentService.GetPending().Take(6).ToList();
+                if (rows.Count == 0)
+                    panel.Children.Add(new TextBlock { Text = "در حال حاضر سندی در صف بررسی وجود ندارد.", Foreground = Brush("#A7B5BE"), FontSize = 13 });
+                else
+                {
+                    var list = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = true, Height = 220, Background = Brush("#121B22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"), RowHeight = 32 };
+                    list.Columns.Add(new DataGridTextColumn { Header = "شماره سند", Binding = new System.Windows.Data.Binding("DocumentNo"), Width = 180 });
+                    list.Columns.Add(new DataGridTextColumn { Header = "نوع", Binding = new System.Windows.Data.Binding("DocumentType"), Width = 120 });
+                    list.Columns.Add(new DataGridTextColumn { Header = "طرف حساب", Binding = new System.Windows.Data.Binding("PartyName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+                    panel.Children.Add(list);
+                }
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                Grid.SetRow(panel, 1);
+                root.Children.Add(panel);
+            }
+            else
+            {
+                var note = new Border { Background = Brush("#111A22"), BorderBrush = Brush("#34434E"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0, 22, 0, 0) };
+                note.Child = new TextBlock { Text = "پروفایل عمومی فعال است؛ اطلاعات اشخاص و جزئیات اسناد در این نمایشگر پنهان شده‌اند.", FontSize = 13, Foreground = Brush("#A7B5BE") };
+                Grid.SetRow(note, 1);
+                root.Children.Add(note);
+            }
+            return root;
+        }
+
+        private UIElement BuildMarketPage()
+        {
+            var quotes = MarketDataService.GetCachedQuotes();
+            var root = new StackPanel { Margin = new Thickness(4, 10, 4, 10) };
+            root.Children.Add(new TextBlock { Text = "داده‌های بیرونی صرفاً اطلاع‌رسانی هستند و در عملیات مالی یا قیمت‌گذاری داخلی دخالت ندارند.", FontSize = 13, Foreground = Brush("#A7B5BE"), Margin = new Thickness(0, 0, 0, 18) });
+            if (quotes.Count == 0)
+            {
+                root.Children.Add(BuildUnavailable("داده بازار در دسترس نیست", "در اولین دریافت، اتصال اینترنت لازم است. پس از دریافت موفق، آخرین داده در دیتابیس محلی Cache می‌شود."));
+                return root;
+            }
+
+            var grid = new UniformGrid { Columns = 3 };
+            foreach (var quote in quotes.OrderBy(q => q.Provider).ThenBy(q => q.Symbol).Take(12))
+            {
+                string value = quote.Price.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"));
+                string unit = string.IsNullOrWhiteSpace(quote.Unit) ? "واحد اعلام نشده" : quote.Unit;
+                string freshness = quote.Stale ? "آخرین داده دریافتی • قدیمی" : "وضعیت تازه طبق منبع";
+                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + quote.Provider + "  •  " + freshness, quote.Stale ? "#D8B36C" : "#83CFA6");
+                card.Margin = new Thickness(0, 0, 12, 12);
+                grid.Children.Add(card);
+            }
+            root.Children.Add(grid);
+            root.Children.Add(new TextBlock { Text = "منابع: NerkhAra، Tabloo و Frankfurter • زمان هر نرخ طبق داده ارائه‌دهنده نگهداری می‌شود.", FontSize = 10, Foreground = Brush("#758691"), Margin = new Thickness(0, 10, 0, 0) });
+            return new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        }
+
+        private UIElement BuildUnavailable(string title, string message)
+        {
+            var panel = new Border
+            {
+                Background = Brush("#111A22"),
+                BorderBrush = Brush("#34434E"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(20),
+                Padding = new Thickness(34),
+                Margin = new Thickness(4, 10, 4, 10)
+            };
+            var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            content.Children.Add(new TextBlock { Text = title, FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
+            content.Children.Add(new TextBlock { Text = message, FontSize = 15, Foreground = Brush("#A7B5BE"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0), MaxWidth = 1050 });
+            content.Children.Add(new TextBlock { Text = "وضعیت: منبع داده عملیاتی هنوز تأیید/متصل نشده است.", FontSize = 11, Foreground = Brush("#D8B36C"), Margin = new Thickness(0, 22, 0, 0) });
+            panel.Child = content;
+            return panel;
+        }
+
+        private Border CreateKpiCard(string title, string value, string caption, string accent)
+        {
+            var content = new StackPanel();
+            content.Children.Add(new TextBlock { Text = title, FontSize = 13, Foreground = Brush("#A7B5BE"), TextWrapping = TextWrapping.Wrap });
+            content.Children.Add(new TextBlock { Text = value, FontSize = 34, FontWeight = FontWeights.Bold, Foreground = Brush(accent), Margin = new Thickness(0, 14, 0, 8) });
+            content.Children.Add(new TextBlock { Text = caption, FontSize = 10, Foreground = Brush("#758691"), TextWrapping = TextWrapping.Wrap });
+            return new Border
+            {
+                Background = Brush("#141F27"),
+                BorderBrush = Brush("#34434E"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(22),
+                Margin = new Thickness(0, 0, 12, 0),
+                Child = content
+            };
+        }
+
+        private static SolidColorBrush Brush(string color)
+        {
+            return new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+        }
+
+        private async void RefreshMarketDataAsync()
+        {
+            if (_refreshingMarket) return;
+            _refreshingMarket = true;
+            try
+            {
+                await MarketDataService.RefreshAsync(_settings);
+                if (_settings.EnabledPages.Count > 0 && _settings.EnabledPages[_pageIndex] == "market")
+                    Dispatcher.Invoke(RenderCurrentPage);
+            }
+            catch { /* Market feeds are optional and must never interrupt the local application. */ }
+            finally { _refreshingMarket = false; }
+        }
+
+        private void MovePage(int direction)
+        {
+            if (_settings.EnabledPages.Count == 0) return;
+            _pageIndex = (_pageIndex + direction + _settings.EnabledPages.Count) % _settings.EnabledPages.Count;
+            RenderCurrentPage();
+        }
+
+        private void PreviousPage_Click(object sender, RoutedEventArgs e) { MovePage(-1); }
+        private void NextPage_Click(object sender, RoutedEventArgs e) { MovePage(1); }
+
+        private void PauseRotation_Click(object sender, RoutedEventArgs e)
+        {
+            _paused = !_paused;
+            PauseButton.Content = _paused ? "▶ ادامه" : "Ⅱ توقف";
+        }
+
+        private void TogglePrivacy_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            {
+                MessageBox.Show("فعال‌سازی پروفایل محرمانه فقط برای مدیر مجاز است.", "کنترل دسترسی", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (_privacyProfile == "PUBLIC")
+            {
+                if (MessageBox.Show("اطلاعات جزئی اسناد و اشخاص روی نمایشگر دوم قابل مشاهده خواهد شد. فقط در محیط کنترل‌شده ادامه دهید؟",
+                    "فعال‌سازی پروفایل محرمانه", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                _privacyProfile = "MANAGEMENT";
+            }
+            else _privacyProfile = "PUBLIC";
+            UpdatePrivacyButton();
+            RenderCurrentPage();
+        }
+
+        private void UpdatePrivacyButton()
+        {
+            PrivacyButton.Content = _privacyProfile == "PUBLIC" ? "◉ عمومی" : "◈ محرمانه";
+            PrivacyButton.Background = _privacyProfile == "PUBLIC" ? Brush("#1A2931") : Brush("#6B4C28");
+        }
+
+        private void Settings_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            {
+                MessageBox.Show("فقط مدیر مجاز به تغییر تنظیمات TV Wall است.");
+                return;
+            }
+            var dialog = new TVWallSettingsWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                _settings = DashboardProfileService.Load();
+                _pageIndex = 0;
+                _rotationTimer.Interval = TimeSpan.FromSeconds(_settings.RotationSeconds);
+                if (_settings.AutoRotate && !_paused) _rotationTimer.Start();
+                else _rotationTimer.Stop();
+                RenderCurrentPage();
+                RefreshMarketDataAsync();
+            }
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e) { Close(); }
+
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape) Close();
+            else if (e.Key == Key.Right) MovePage(-1);
+            else if (e.Key == Key.Left) MovePage(1);
+            else if (e.Key == Key.Space) PauseRotation_Click(this, new RoutedEventArgs());
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _rotationTimer.Stop();
+            base.OnClosed(e);
+        }
+    }
+}
