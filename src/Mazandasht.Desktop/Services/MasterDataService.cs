@@ -14,7 +14,8 @@ namespace Mazandasht.Desktop.Services
             long next;
             using (var cmd = new SQLiteCommand("SELECT COALESCE(MAX(Id),0)+1 FROM " + table, c, tx))
                 next = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-            return prefix + next.ToString("D6", CultureInfo.InvariantCulture);
+            int width = prefix == "PRD" ? 6 : 3;
+            return prefix + next.ToString("D" + width.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         }
 
         public static string CreateBank(string name)
