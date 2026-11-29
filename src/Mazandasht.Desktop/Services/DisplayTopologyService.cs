@@ -23,7 +23,7 @@ namespace Mazandasht.Desktop.Services
                 .FirstOrDefault();
         }
 
-        public static void PlaceOnScreen(Window window, Forms.Screen screen, bool maximize)
+        public static void PlaceOnScreen(Window window, Forms.Screen screen)
         {
             if (window == null) throw new ArgumentNullException(nameof(window));
             if (screen == null) throw new ArgumentNullException(nameof(screen));
