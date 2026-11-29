@@ -414,7 +414,7 @@ namespace Mazandasht.Desktop.Views
                 if (_settings.AutoRotate && !_paused) _rotationTimer.Start();
                 else _rotationTimer.Stop();
                 RenderCurrentPage();
-                RefreshMarketDataAsync();
+                if (_settings.EnabledPages.Contains("market")) RefreshMarketDataAsync();
             }
         }
 
