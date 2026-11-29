@@ -1,0 +1,39 @@
+# Build
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+artifacts/
+publish/
+
+# Local data / secrets
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+*.key
+*.pfx
+*.p12
+.env
+appsettings.local.json
+
+# Real workbooks and exports
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.rar
+*.zip
+!templates/**/*.csv
+!templates/**/*.xlsx
+
+# OS
+Thumbs.db
+.DS_Store
