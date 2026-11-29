@@ -9,6 +9,8 @@ namespace Mazandasht.Desktop
 {
     public partial class MainWindow : Window
     {
+        private Views.TVWallWindow _tvWallWindow;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -312,6 +314,38 @@ namespace Mazandasht.Desktop
                 BackupStatusText.Text = "پشتیبان معتبر ایجاد شد: " + result.FilePath + " | SHA-256: " + result.Sha256;
             }
             catch (Exception ex) { BackupStatusText.Text = "پشتیبان‌گیری ناموفق: " + ex.Message; }
+        }
+
+        private void OpenTvWall_Click(object sender, RoutedEventArgs e)
+        {
+            if (_tvWallWindow != null)
+            {
+                if (_tvWallWindow.IsVisible) { _tvWallWindow.Activate(); return; }
+                _tvWallWindow = null;
+            }
+
+            var window = new Views.TVWallWindow { Owner = this };
+            var secondary = DisplayTopologyService.GetSecondaryScreen();
+            if (secondary != null)
+            {
+                DisplayTopologyService.PlaceOnScreen(window, secondary, true);
+            }
+            else
+            {
+                if (MessageBox.Show("نمایشگر دوم شناسایی نشد. آیا پنجره پیش‌نمایش TV Wall روی نمایشگر اصلی باز شود؟",
+                    "نمایشگر دوم", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+                    return;
+                window.Topmost = false;
+                window.WindowStyle = WindowStyle.SingleBorderWindow;
+                window.WindowState = WindowState.Normal;
+                window.Width = 1280;
+                window.Height = 720;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
+            _tvWallWindow = window;
+            _tvWallWindow.Closed += delegate { _tvWallWindow = null; };
+            _tvWallWindow.Show();
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
