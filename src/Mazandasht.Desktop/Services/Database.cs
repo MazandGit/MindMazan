@@ -29,6 +29,10 @@ namespace Mazandasht.Desktop.Services
                 using (var pragma = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;", c)) pragma.ExecuteNonQuery();
                 var sql = @"
 CREATE TABLE IF NOT EXISTS NumberSequences(SequenceKey TEXT PRIMARY KEY, LastValue INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS AppSettings(SettingKey TEXT PRIMARY KEY, SettingValue TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS BackupHistory(
+ Id INTEGER PRIMARY KEY AUTOINCREMENT, BackupPath TEXT NOT NULL, Sha256 TEXT NOT NULL,
+ CreatedAt TEXT NOT NULL, Result TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS AppUsers(
  Id INTEGER PRIMARY KEY AUTOINCREMENT, Username TEXT NOT NULL COLLATE NOCASE UNIQUE,
  DisplayName TEXT NOT NULL, Role TEXT NOT NULL, PasswordSalt BLOB NOT NULL, PasswordHash BLOB NOT NULL,
