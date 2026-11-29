@@ -90,7 +90,7 @@ WHERE Id=@id AND Status='REVIEW'", c, tx))
 FROM Documents d LEFT JOIN Parties p ON p.Id=d.PartyId WHERE d.Status='REVIEW' ORDER BY d.CreatedAt", c))
             using (var r = cmd.ExecuteReader())
                 while (r.Read()) rows.Add(new PendingDocumentRow { Id=r.GetInt32(0), DocumentNo=r.GetString(1),
-                    DocumentType=r.GetString(2), DocumentDate=r.GetString(3), PartyName=r.GetString(4),
+                    DocumentType=r.GetString(2), DocumentDate=DateFormattingService.ToPersianDateTime(r.GetString(3)), PartyName=r.GetString(4),
                     AmountRial=r.GetInt64(5), Status=r.GetString(6) });
             return rows;
         }
