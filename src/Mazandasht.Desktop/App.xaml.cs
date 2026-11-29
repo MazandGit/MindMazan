@@ -38,5 +38,19 @@ namespace Mazandasht.Desktop
                 Shutdown();
             }
         }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            if (Session.UserId > 0)
+            {
+                try { BackupService.CreateBackup(); }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("پشتیبان‌گیری خودکار هنگام خروج ناموفق بود. مسیر و فضای مقصد را بررسی کنید.\n" + ex.Message,
+                        "هشدار پشتیبان‌گیری", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            base.OnExit(e);
+        }
     }
 }
