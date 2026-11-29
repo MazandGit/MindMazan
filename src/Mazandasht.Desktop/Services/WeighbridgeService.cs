@@ -105,7 +105,7 @@ ORDER BY d.Id DESC LIMIT @limit", c))
                     while (r.Read())
                     {
                         rows.Add(new WeighTicketRow {
-                            DocumentId=r.GetInt32(0), DocumentNo=r.GetString(1), DocumentDate=r.GetString(2),
+                            DocumentId=r.GetInt32(0), DocumentNo=r.GetString(1), DocumentDate=DateFormattingService.ToPersianDateTime(r.GetString(2)),
                             PartyName=r.GetString(3), VehicleNo=r.GetString(4), DriverName=r.GetString(5),
                             ProductName=r.GetString(6),
                             GrossKg=decimal.Parse(r.GetString(7), CultureInfo.InvariantCulture),
