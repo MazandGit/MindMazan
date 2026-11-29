@@ -41,7 +41,7 @@ namespace Mazandasht.Desktop.Services
             return factoryReset ? "FACTORY RESET MAZANDASHT" : "CLEAR OPERATIONAL DATA";
         }
 
-        public static BackupResult Execute(bool factoryReset, string confirmation)
+        public static BackupResult Execute(bool factoryReset, string confirmation, ResetPreview expectedPreview)
         {
             if (!Session.IsAdministrator) throw new UnauthorizedAccessException("پاکسازی فقط برای مدیر اصلی مجاز است.");
             string expected = RequiredPhrase(factoryReset);
@@ -53,6 +53,10 @@ namespace Mazandasht.Desktop.Services
             using (var c = Database.Open())
             using (var tx = c.BeginTransaction())
             {
+                var current = GetPreview(c, tx);
+                if (!SamePreview(current, expectedPreview))
+                    throw new InvalidOperationException("داده‌ها پس از پیش‌نمایش تغییر کرده‌اند. پیش‌نمایش را تازه‌سازی و دوباره تأیید کنید.");
+
                 ExecuteDelete(c, tx, "DELETE FROM WeighTickets");
                 ExecuteDelete(c, tx, "DELETE FROM Documents");
                 ExecuteDelete(c, tx, "DELETE FROM Parties");
@@ -84,9 +88,26 @@ VALUES(@u,@a,'Database','RESET',@t,@d)", c, tx))
             return backup;
         }
 
-        private static int Count(SQLiteConnection c, string table)
+        private static ResetPreview GetPreview(SQLiteConnection c, SQLiteTransaction tx)
         {
-            using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM " + table, c))
+            return new ResetPreview {
+                Documents=Count(c,tx,"Documents"), WeighTickets=Count(c,tx,"WeighTickets"),
+                Parties=Count(c,tx,"Parties"), Products=Count(c,tx,"Products"),
+                ProductGroups=Count(c,tx,"ProductGroups"), Banks=Count(c,tx,"Banks"),
+                OperationTypes=Count(c,tx,"OperationTypes"), Users=Count(c,tx,"AppUsers")
+            };
+        }
+
+        private static bool SamePreview(ResetPreview a, ResetPreview b)
+        {
+            return a != null && b != null && a.Documents==b.Documents && a.WeighTickets==b.WeighTickets &&
+                a.Parties==b.Parties && a.Products==b.Products && a.ProductGroups==b.ProductGroups &&
+                a.Banks==b.Banks && a.OperationTypes==b.OperationTypes && a.Users==b.Users;
+        }
+
+        private static int Count(SQLiteConnection c, SQLiteTransaction tx, string table)
+        {
+            using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM " + table, c, tx))
                 return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
 
