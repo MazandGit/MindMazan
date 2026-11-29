@@ -9,7 +9,7 @@
   <Grid.ColumnDefinitions><ColumnDefinition Width="242"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
   <!-- Fixed application header -->
-  <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#0E151C" BorderBrush="#293740" BorderThickness="0,0,0,1" Padding="22,10">
+  <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#0E151C" BorderBrush="#664D606D" BorderThickness="0,0,0,1" Padding="22,10">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -26,7 +26,7 @@
      <TextBlock x:Name="TodayText" Text="—" FontSize="11" Foreground="#94A2AC" Margin="0,3,0,0"/>
     </StackPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-     <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,10,0">
+     <Border Background="#CC121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,10,0">
       <TextBlock x:Name="DatabaseStatusText" Text="● پایگاه داده محلی" Foreground="#B4D76D" FontSize="11"/>
      </Border>
      <ToggleButton x:Name="CurrencyToggle" Content="نمایش تومان" Foreground="#EAF0F2" Background="#1A2931" BorderBrush="#293740" Padding="12,8" Margin="0,0,10,0" Checked="CurrencyToggle_Checked" Unchecked="CurrencyToggle_Unchecked"/>
