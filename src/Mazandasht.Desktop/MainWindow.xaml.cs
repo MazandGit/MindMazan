@@ -20,6 +20,7 @@ namespace Mazandasht.Desktop
             TodayText.Text = PersianToday();
             ApproveSelectedButton.IsEnabled = Session.IsAdministrator || Session.Role == "MANAGER";
             ApproveSelectedButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
+            UserManagementButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private static string PersianToday()
@@ -243,6 +244,13 @@ namespace Mazandasht.Desktop
         private void CurrencyToggle_Unchecked(object sender, RoutedEventArgs e)
         {
             CurrencyToggle.Content = "نمایش تومان";
+        }
+
+        private void UserManagement_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
+            var dialog = new Views.UserManagementWindow { Owner = this };
+            dialog.ShowDialog();
         }
 
         private void SaveBackupSettings_Click(object sender, RoutedEventArgs e)
