@@ -53,5 +53,34 @@
 ## طراحی میز کار و TV Wall
 طرح اولیه معماری سه محیط User Workspace، Management Cockpit و TV Wall در docs/DASHBOARD_TV_WALL_DESIGN_BRIEF.md ثبت شده است. این طرح در انتظار انتخاب‌های مالک است و هنوز UI/Widget Builder/HTML Sandbox پیاده‌سازی نشده‌اند.
 
+## Executive Command Center — شاخه توسعه
+Branch: feature/executive-command-center
+
+### تصمیمات مصوب
+Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، پروفایل عمومی/محرمانه، Windows 8.1 native WPF، Threshold Approval، نقش معاون با نقش‌های آماده، احراز هویت نامتقارن و Providerهای NerkhAra/Frankfurter/Tabloo/Custom.
+
+### پیاده‌سازی افزوده‌شده در این شاخه
+- TVWallWindow مستقل WPF و فقط‌خواندنی.
+- تشخیص نمایشگر ثانویه با Windows Forms Screen API و Preview تک‌نمایشگر.
+- صفحات 9گانه مصوب؛ فقط صفحه عملیات از شاخص‌های موجود DB استفاده می‌کند؛ صفحات فاقد موتور عملیاتی به‌صراحت وضعیت عدم اتصال را نمایش می‌دهند.
+- پروفایل PUBLIC پیش‌فرض و پروفایل MANAGEMENT با محدودیت نقش مدیر.
+- تنظیمات ذخیره‌شونده صفحات، زمان چرخش و Providerها.
+- خواندن اختیاری NerkhAra، Tabloo و Frankfurter v2 و Cache محلی.
+- Adapter اولیه Custom HTTPS JSON با مسیرهای قیمت/زمان؛ بدون پشتیبانی از API Key/Headers.
+- تغییر پالت اصلی به Executive Dark و دکمه ورود به TV Wall.
+
+### هنوز پیاده‌سازی نشده یا نیازمند تکمیل
+- Widget Designer واقعی با Drag/Resize و Grid + Pixel.
+- نمودارهای تحلیلی متصل به Ledgerهای عملیاتی.
+- موتور خرید/فروش، Sorting, Inventory, Basket, Cheque, Banking و Accounting Posting.
+- Threshold Approval Engine و ماتریس کامل نقش/تأیید.
+- Developer RSA challenge-response و فرآیند Recovery/Export امن کلید خصوصی.
+- Secret Store برای API Keyهای اختصاصی.
+- اعتبارسنجی DNS/SSRF مستقل و تست امنیتی تخصصی Custom Provider.
+- تست کامپایل این شاخه و آزمون نصب/اجرا روی Windows 8.1 واقعی.
+
+### شواهد
+تا زمان اجرای CI روی PR و آزمون Windows 8.1، وضعیت Build/Test این شاخه را باید NOT VERIFIED در نظر گرفت. وجود کد یا سند به‌تنهایی اثبات اجرای موفق نیست.
+
 ## هشدار استفاده
 این نسخه Foundation Alpha برای ارزیابی نصب، ورود، اطلاعات پایه، باسکول اولیه، Backup، Restore و Reset است؛ برای عملیات مالی/بازرگانی واقعی استفاده نشود. تأیید سند در این نسخه فقط وضعیت را تغییر می‌دهد و Posting ایجاد نمی‌کند.
