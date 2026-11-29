@@ -17,6 +17,8 @@ namespace Mazandasht.Desktop
             SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
             DatabasePathText.Text = Database.DatabasePath;
             TodayText.Text = PersianToday();
+            ApproveSelectedButton.IsEnabled = Session.IsAdministrator || Session.Role == "MANAGER";
+            ApproveSelectedButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private static string PersianToday()
@@ -32,6 +34,7 @@ namespace Mazandasht.Desktop
             LoadParties();
             LoadBanks();
             LoadOperations();
+            LoadPendingDocuments();
         }
 
         private void HidePanels()
@@ -59,11 +62,13 @@ namespace Mazandasht.Desktop
             TodayWeighText.Text = s.TodayWeighTickets.ToString("N0", culture);
             TodayWeightText.Text = s.TodayNetKg.ToString("N2", culture) + " kg";
             PartyCountText.Text = s.ActiveParties.ToString("N0", culture);
+            LoadPendingDocuments();
         }
 
         private void LoadParties() { PartiesGrid.ItemsSource = Database.GetParties(); }
         private void LoadBanks() { BanksGrid.ItemsSource = Database.GetBanks(); }
         private void LoadOperations() { OperationsGrid.ItemsSource = Database.GetOperationTypes(); }
+        private void LoadPendingDocuments() { PendingDocumentsGrid.ItemsSource = DocumentService.GetPending(); }
 
         private void NavDashboard_Click(object sender, RoutedEventArgs e)
         {
@@ -117,7 +122,41 @@ namespace Mazandasht.Desktop
         private void NavReports_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
 
-        private void QuickAdd_Click(object sender, RoutedEventArgs e) { OpenPartyQuickAdd(); }
+        private void QuickAdd_Click(object sender, RoutedEventArgs e)
+        {
+            var actions = new Views.QuickActionsWindow { Owner = this };
+            if (actions.ShowDialog() != true) return;
+            if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
+            else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
+        }
+
+        private void OpenQuickDocument()
+        {
+            var dialog = new Views.QuickDocumentWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                LoadDashboard();
+                MessageBox.Show("سند با شناسه داخلی " + dialog.CreatedDocumentId + " در صف بررسی مدیر ثبت شد. هیچ اثر قطعی مالی/انباری هنوز ایجاد نشده است.",
+                    "مازندشت", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void ApproveSelected_Click(object sender, RoutedEventArgs e)
+        {
+            var row = PendingDocumentsGrid.SelectedItem as PendingDocumentRow;
+            if (row == null) { MessageBox.Show("ابتدا یک سند از صف بررسی انتخاب کنید."); return; }
+            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            { MessageBox.Show("مجوز تأیید سند را ندارید."); return; }
+            if (MessageBox.Show("سند " + row.DocumentNo + " تأیید شود؟", "تأیید مدیر", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            try
+            {
+                DocumentService.Approve(row.Id);
+                LoadDashboard();
+                MessageBox.Show("وضعیت سند تأیید شد. ثبت آثار مالی و انباری هر ماژول تا تکمیل Posting Engine جداگانه کنترل می‌شود.",
+                    "مازندشت", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "خطا", MessageBoxButton.OK, MessageBoxImage.Error); }
+        }
         private void NewParty_Click(object sender, RoutedEventArgs e) { OpenPartyQuickAdd(); }
 
         private void OpenPartyQuickAdd()
