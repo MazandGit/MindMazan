@@ -112,10 +112,12 @@ namespace Mazandasht.Desktop.Views
             var culture = CultureInfo.GetCultureInfo("fa-IR");
             var root = new Grid();
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            var heading = new StackPanel { Margin = new Thickness(4, 8, 4, 22) };
+
+            var heading = new StackPanel { Margin = new Thickness(4, 8, 4, 18) };
             heading.Children.Add(new TextBlock { Text = "نمای لحظه‌ای از داده‌های ثبت‌شده در پایگاه داده محلی", FontSize = 17, Foreground = Brush("#A7B5BE") });
-            heading.Children.Add(new TextBlock { Text = "شاخص وزن ثبت‌شده شامل اسناد در وضعیت بررسی نیز می‌شود و معادل موجودی قطعی یا وزن تأییدشده نیست.", FontSize = 11, Foreground = Brush("#758691"), Margin = new Thickness(0, 8, 0, 0) });
+            heading.Children.Add(new TextBlock { Text = "وزن ثبت‌شده شامل اسناد در وضعیت بررسی نیز می‌شود و معادل موجودی قطعی یا وزن تأییدشده نیست.", FontSize = 11, Foreground = Brush("#758691"), Margin = new Thickness(0, 8, 0, 0) });
             Grid.SetRow(heading, 0);
             root.Children.Add(heading);
 
@@ -124,6 +126,8 @@ namespace Mazandasht.Desktop.Views
             grid.Children.Add(CreateKpiCard("قبض باسکول امروز", stats.TodayWeighTickets.ToString("N0", culture), "قبض ثبت‌شده در تاریخ امروز", "#83CFA6"));
             grid.Children.Add(CreateKpiCard("وزن خالص ثبت‌شده امروز", stats.TodayNetKg.ToString("N2", culture), "کیلوگرم • شامل اسناد REVIEW", "#E2A46B"));
             grid.Children.Add(CreateKpiCard("طرف‌حساب‌های فعال", stats.ActiveParties.ToString("N0", culture), "اطلاعات پایه محلی", "#9CB8D4"));
+            Grid.SetRow(grid, 1);
+            root.Children.Add(grid);
 
             if (_privacyProfile == "MANAGEMENT")
             {
@@ -134,21 +138,20 @@ namespace Mazandasht.Desktop.Views
                     panel.Children.Add(new TextBlock { Text = "در حال حاضر سندی در صف بررسی وجود ندارد.", Foreground = Brush("#A7B5BE"), FontSize = 13 });
                 else
                 {
-                    var list = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = true, Height = 220, Background = Brush("#121B22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"), RowHeight = 32 };
+                    var list = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = true, Height = 190, Background = Brush("#121B22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"), RowHeight = 30 };
                     list.Columns.Add(new DataGridTextColumn { Header = "شماره سند", Binding = new System.Windows.Data.Binding("DocumentNo"), Width = 180 });
                     list.Columns.Add(new DataGridTextColumn { Header = "نوع", Binding = new System.Windows.Data.Binding("DocumentType"), Width = 120 });
                     list.Columns.Add(new DataGridTextColumn { Header = "طرف حساب", Binding = new System.Windows.Data.Binding("PartyName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
                     panel.Children.Add(list);
                 }
-                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                Grid.SetRow(panel, 1);
+                Grid.SetRow(panel, 2);
                 root.Children.Add(panel);
             }
             else
             {
                 var note = new Border { Background = Brush("#111A22"), BorderBrush = Brush("#34434E"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0, 22, 0, 0) };
                 note.Child = new TextBlock { Text = "پروفایل عمومی فعال است؛ اطلاعات اشخاص و جزئیات اسناد در این نمایشگر پنهان شده‌اند.", FontSize = 13, Foreground = Brush("#A7B5BE") };
-                Grid.SetRow(note, 1);
+                Grid.SetRow(note, 2);
                 root.Children.Add(note);
             }
             return root;
