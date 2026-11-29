@@ -1,0 +1,22 @@
+<Window x:Class="Mazandasht.Desktop.Views.LoginWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ورود به مازندشت" Width="500" Height="450"
+ WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+ Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="26">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="20" Padding="28">
+   <StackPanel>
+    <TextBlock Text="MAZANDASHT" FontSize="25" FontWeight="Bold" Foreground="#78C82A"/>
+    <TextBlock Text="ورود به محیط مدیریت" FontSize="21" FontWeight="SemiBold" Margin="0,18,0,4"/>
+    <TextBlock Text="برای ادامه، مشخصات حساب کاربری را وارد کنید." Foreground="#91A399" Margin="0,0,0,22"/>
+    <TextBlock Text="نام کاربری"/>
+    <TextBox x:Name="UsernameBox" Margin="0,6,0,16"/>
+    <TextBlock Text="گذرواژه"/>
+    <PasswordBox x:Name="PasswordBox" Margin="0,6,0,20" Padding="10"/>
+    <Button Content="ورود" Background="#087A43" Height="46" Click="Login_Click"/>
+    <TextBlock x:Name="ErrorText" Foreground="#FF8B83" Margin="0,12,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>
