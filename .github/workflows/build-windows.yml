@@ -1,0 +1,35 @@
+name: Windows Build
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/build-windows.yml'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+      - name: Restore packages
+        run: nuget restore Mazandasht.sln
+      - name: Build Release x64
+        run: msbuild Mazandasht.sln /m /p:Configuration=Release /p:Platform=x64 /p:RestorePackages=false
+      - name: Upload build output
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazandasht-release-build
+          path: |
+            src/**/bin/Release/**
+          if-no-files-found: error
+          retention-days: 14
