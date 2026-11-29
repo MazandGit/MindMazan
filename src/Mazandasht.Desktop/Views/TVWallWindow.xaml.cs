@@ -131,8 +131,9 @@ namespace Mazandasht.Desktop.Views
             Grid.SetRow(grid, 1);
             root.Children.Add(grid);
 
-            Grid.SetRow(BuildWeighTrendChart(), 2);
-            root.Children.Add(BuildWeighTrendChart());
+            var trendChart = BuildWeighTrendChart();
+            Grid.SetRow(trendChart, 2);
+            root.Children.Add(trendChart);
 
             if (_privacyProfile == "MANAGEMENT")
             {
