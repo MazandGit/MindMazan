@@ -282,8 +282,9 @@ namespace Mazandasht.Desktop.Views
                 string freshness = !quote.FreshnessKnown ? "تازگی مستقیم در پاسخ اعلام نشده"
                     : (quote.Stale ? "آخرین داده دریافتی • قدیمی" : "طبق پرچم منبع تازه");
                 string sourceTime = string.IsNullOrWhiteSpace(quote.UpdatedAt) ? "زمان منبع اعلام نشده" : "زمان منبع: " + quote.UpdatedAt;
+                string fetchedTime = string.IsNullOrWhiteSpace(quote.FetchedAtUtc) ? "زمان دریافت محلی نامشخص" : "دریافت UTC: " + quote.FetchedAtUtc;
                 string source = string.IsNullOrWhiteSpace(quote.SourceUrl) ? quote.Provider : quote.Provider + " • " + quote.SourceUrl;
-                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + source + "  •  " + freshness + "  •  " + sourceTime, quote.Stale ? "#D8B36C" : "#83CFA6");
+                var card = CreateKpiCard(quote.Name, value, unit + "  •  " + source + "  •  " + freshness + "  •  " + sourceTime + "  •  " + fetchedTime, quote.Stale ? "#D8B36C" : "#83CFA6");
                 card.Margin = new Thickness(0, 0, 12, 12);
                 grid.Children.Add(card);
             }
