@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -167,7 +168,7 @@ namespace Mazandasht.Desktop.Services
             if (!ShouldAttempt("Custom", TimeSpan.FromMinutes(5))) return;
             try
             {
-                string json = await Task.Run(() => DownloadJson(settings.CustomEndpoint)).ConfigureAwait(false);
+                string json = await Task.Run(() => DownloadCustomJson(settings.CustomEndpoint)).ConfigureAwait(false);
                 var root = Parse(json);
                 object priceValue = GetPath(root, settings.CustomPricePath);
                 decimal price;
@@ -262,12 +263,58 @@ namespace Mazandasht.Desktop.Services
             catch { /* A failed cache write must not break the application. */ }
         }
 
+        private static string DownloadCustomJson(string url)
+        {
+            Uri uri;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out uri)
+                || uri.Scheme != Uri.UriSchemeHttps
+                || !string.IsNullOrEmpty(uri.UserInfo)
+                || string.IsNullOrWhiteSpace(uri.Host))
+                throw new InvalidDataException("Custom provider requires an absolute HTTPS URL without embedded credentials.");
+
+            if (uri.IsLoopback || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Local and loopback endpoints are not allowed.");
+
+            IPAddress literal;
+            if (IPAddress.TryParse(uri.Host, out literal))
+            {
+                if (IsPrivateOrReserved(literal)) throw new InvalidDataException("Private or reserved IP endpoints are not allowed.");
+            }
+            else
+            {
+                IPAddress[] addresses = Dns.GetHostAddresses(uri.DnsSafeHost);
+                if (addresses.Length == 0 || addresses.Any(IsPrivateOrReserved))
+                    throw new InvalidDataException("Custom provider host resolves to a private or reserved address.");
+            }
+            return DownloadJson(uri.AbsoluteUri);
+        }
+
+        private static bool IsPrivateOrReserved(IPAddress address)
+        {
+            if (address == null || IPAddress.IsLoopback(address)) return true;
+            if (address.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast) return true;
+                if (address.IsIPv4MappedToIPv6) return IsPrivateOrReserved(address.MapToIPv4());
+                return false;
+            }
+            if (address.AddressFamily != AddressFamily.InterNetwork) return true;
+            byte[] b = address.GetAddressBytes();
+            return b[0] == 0 || b[0] == 10 || b[0] == 127 || b[0] >= 224
+                || (b[0] == 169 && b[1] == 254)
+                || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
+                || (b[0] == 192 && b[1] == 168)
+                || (b[0] == 100 && b[1] >= 64 && b[1] <= 127);
+        }
+
         private static string DownloadJson(string url)
         {
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
             request.Accept = "application/json";
             request.UserAgent = "MAZANDASHT-Desktop/0.2";
+            request.AllowAutoRedirect = false;
             request.Timeout = 10000;
             request.ReadWriteTimeout = 10000;
             request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
