@@ -28,7 +28,7 @@
        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#24533D"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#214D3B"/></Trigger>
        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.78"/></Trigger>
        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
       </ControlTemplate.Triggers>
@@ -37,7 +37,7 @@
    </Setter>
   </Style>
   <Style TargetType="TextBox">
-   <Setter Property="Background" Value="#0F1E18"/>
+   <Setter Property="Background" Value="#0B141B"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
@@ -46,10 +46,10 @@
    <Setter Property="FontSize" Value="13"/>
   </Style>
   <Style TargetType="DataGrid">
-   <Setter Property="Background" Value="#14251E"/>
+   <Setter Property="Background" Value="#121B22"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-   <Setter Property="RowBackground" Value="#14251E"/>
-   <Setter Property="AlternatingRowBackground" Value="#192D24"/>
+   <Setter Property="RowBackground" Value="#121B22"/>
+   <Setter Property="AlternatingRowBackground" Value="#17232B"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
    <Setter Property="HeadersVisibility" Value="Column"/>
