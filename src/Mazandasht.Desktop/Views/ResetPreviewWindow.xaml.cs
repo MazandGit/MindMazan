@@ -25,7 +25,7 @@ namespace Mazandasht.Desktop.Views
             UpdatePhrase();
         }
 
-        private bool IsFactory { get { return FactoryRadio.IsChecked == true; } }
+        private bool IsFactory { get { return FactoryRadio != null && FactoryRadio.IsChecked == true; } }
         private void Mode_Checked(object sender, RoutedEventArgs e) { UpdatePhrase(); }
         private void UpdatePhrase() { if (PhraseText != null) PhraseText.Text = ResetService.RequiredPhrase(IsFactory); }
 
