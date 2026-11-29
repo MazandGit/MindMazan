@@ -36,7 +36,7 @@ namespace Mazandasht.Desktop.Views
                 "تأیید نهایی", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try
             {
-                var backup = ResetService.Execute(IsFactory, ConfirmationBox.Text);
+                var backup = ResetService.Execute(IsFactory, ConfirmationBox.Text, _preview);
                 StatusText.Text = "پاکسازی انجام شد. Backup قبل از عملیات: " + backup.FilePath + " | SHA-256: " + backup.Sha256;
                 DialogResult = true;
             }
