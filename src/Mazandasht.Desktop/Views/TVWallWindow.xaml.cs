@@ -115,10 +115,11 @@ namespace Mazandasht.Desktop.Views
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            var heading = new StackPanel { Margin = new Thickness(4, 8, 4, 18) };
+            var heading = new StackPanel { Margin = new Thickness(4, 8, 4, 16) };
             heading.Children.Add(new TextBlock { Text = "نمای لحظه‌ای از داده‌های ثبت‌شده در پایگاه داده محلی", FontSize = 17, Foreground = Brush("#A7B5BE") });
-            heading.Children.Add(new TextBlock { Text = "وزن ثبت‌شده شامل اسناد در وضعیت بررسی نیز می‌شود و معادل موجودی قطعی یا وزن تأییدشده نیست.", FontSize = 11, Foreground = Brush("#758691"), Margin = new Thickness(0, 8, 0, 0) });
+            heading.Children.Add(new TextBlock { Text = "وزن ثبت‌شده شامل اسناد در وضعیت بررسی نیز می‌شود و معادل موجودی قطعی یا وزن تأییدشده نیست.", FontSize = 11, Foreground = Brush("#758691"), Margin = new Thickness(0, 7, 0, 0) });
             Grid.SetRow(heading, 0);
             root.Children.Add(heading);
 
@@ -130,32 +131,128 @@ namespace Mazandasht.Desktop.Views
             Grid.SetRow(grid, 1);
             root.Children.Add(grid);
 
+            Grid.SetRow(BuildWeighTrendChart(), 2);
+            root.Children.Add(BuildWeighTrendChart());
+
             if (_privacyProfile == "MANAGEMENT")
             {
-                var panel = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
-                panel.Children.Add(new TextBlock { Text = "جزئیات محرمانه صف بررسی", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), Margin = new Thickness(0, 0, 0, 10) });
+                var panel = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
+                panel.Children.Add(new TextBlock { Text = "جزئیات محرمانه صف بررسی", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), Margin = new Thickness(0, 0, 0, 8) });
                 var rows = DocumentService.GetPending().Take(6).ToList();
                 if (rows.Count == 0)
-                    panel.Children.Add(new TextBlock { Text = "در حال حاضر سندی در صف بررسی وجود ندارد.", Foreground = Brush("#A7B5BE"), FontSize = 13 });
+                    panel.Children.Add(new TextBlock { Text = "در حال حاضر سندی در صف بررسی وجود ندارد.", Foreground = Brush("#A7B5BE"), FontSize = 12 });
                 else
                 {
-                    var list = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = true, Height = 190, Background = Brush("#121B22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"), RowHeight = 30 };
+                    var list = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = true, Height = 150, Background = Brush("#121B22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"), RowHeight = 26 };
                     list.Columns.Add(new DataGridTextColumn { Header = "شماره سند", Binding = new System.Windows.Data.Binding("DocumentNo"), Width = 180 });
                     list.Columns.Add(new DataGridTextColumn { Header = "نوع", Binding = new System.Windows.Data.Binding("DocumentType"), Width = 120 });
                     list.Columns.Add(new DataGridTextColumn { Header = "طرف حساب", Binding = new System.Windows.Data.Binding("PartyName"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
                     panel.Children.Add(list);
                 }
-                Grid.SetRow(panel, 2);
+                Grid.SetRow(panel, 3);
                 root.Children.Add(panel);
             }
             else
             {
-                var note = new Border { Background = Brush("#111A22"), BorderBrush = Brush("#34434E"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0, 22, 0, 0) };
-                note.Child = new TextBlock { Text = "پروفایل عمومی فعال است؛ اطلاعات اشخاص و جزئیات اسناد در این نمایشگر پنهان شده‌اند.", FontSize = 13, Foreground = Brush("#A7B5BE") };
-                Grid.SetRow(note, 2);
+                var note = new Border { Background = Brush("#111A22"), BorderBrush = Brush("#34434E"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14), Margin = new Thickness(0, 12, 0, 0) };
+                note.Child = new TextBlock { Text = "پروفایل عمومی فعال است؛ اطلاعات اشخاص و جزئیات اسناد در این نمایشگر پنهان شده‌اند.", FontSize = 12, Foreground = Brush("#A7B5BE") };
+                Grid.SetRow(note, 3);
                 root.Children.Add(note);
             }
             return root;
+        }
+
+        private UIElement BuildWeighTrendChart()
+        {
+            var points = DashboardQueryService.GetLastSevenDaysWeighSummary();
+            decimal maximum = points.Count == 0 ? 0m : points.Max(p => p.NetKg);
+            decimal total = points.Sum(p => p.NetKg);
+            int tickets = points.Sum(p => p.TicketCount);
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            var panel = new Border
+            {
+                Background = Brush("#111A22"),
+                BorderBrush = Brush("#34434E"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(15),
+                Padding = new Thickness(18),
+                Margin = new Thickness(0, 16, 0, 0)
+            };
+            var content = new Grid();
+            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var title = new StackPanel();
+            title.Children.Add(new TextBlock { Text = "روند وزن خالص ثبت‌شده • ۷ روز اخیر", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
+            title.Children.Add(new TextBlock { Text = "جمع دوره: " + total.ToString("N2", culture) + " کیلوگرم  •  تعداد قبض: " + tickets.ToString("N0", culture), FontSize = 10, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 5, 0, 0) });
+            Grid.SetRow(title, 0);
+            content.Children.Add(title);
+
+            var columns = new UniformGrid { Columns = 7, Margin = new Thickness(4, 10, 4, 4) };
+            var calendar = new PersianCalendar();
+            foreach (var point in points)
+            {
+                var column = new Grid { Margin = new Thickness(4, 0, 4, 0), MinWidth = 48 };
+                column.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                column.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                column.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                var value = new TextBlock
+                {
+                    Text = point.NetKg.ToString("N0", culture),
+                    FontSize = 10,
+                    Foreground = Brush("#B9D98B"),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Margin = new Thickness(0, 0, 0, 5)
+                };
+                Grid.SetRow(value, 0);
+                column.Children.Add(value);
+
+                var barArea = new Grid { Height = 104, VerticalAlignment = VerticalAlignment.Bottom };
+                double barHeight = maximum <= 0m ? 0d : Math.Max(3d, (double)(point.NetKg / maximum) * 94d);
+                if (barHeight > 0)
+                {
+                    var bar = new Border
+                    {
+                        Width = 26,
+                        Height = barHeight,
+                        Background = Brush("#238B65"),
+                        CornerRadius = new CornerRadius(6, 6, 2, 2),
+                        VerticalAlignment = VerticalAlignment.Bottom,
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    };
+                    barArea.Children.Add(bar);
+                }
+                else
+                {
+                    barArea.Children.Add(new Border { Height = 1, Background = Brush("#34434E"), VerticalAlignment = VerticalAlignment.Bottom });
+                }
+                Grid.SetRow(barArea, 1);
+                column.Children.Add(barArea);
+
+                string dateLabel = calendar.GetDayOfMonth(point.LocalDate).ToString("00", culture)
+                    + "/" + calendar.GetMonth(point.LocalDate).ToString("00", culture);
+                var date = new TextBlock { Text = dateLabel, FontSize = 10, Foreground = Brush("#A7B5BE"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
+                Grid.SetRow(date, 2);
+                column.Children.Add(date);
+                columns.Children.Add(column);
+            }
+            Grid.SetRow(columns, 1);
+            content.Children.Add(columns);
+
+            var foot = new TextBlock
+            {
+                Text = maximum <= 0m
+                    ? "در این بازه قبض باسکول دارای وزن ثبت‌شده وجود ندارد."
+                    : "مبنای نمودار: قبض‌های ثبت‌شده در دفتر باسکول، شامل اسناد REVIEW؛ نه موجودی قطعی انبار.",
+                FontSize = 10,
+                Foreground = Brush("#758691"),
+                Margin = new Thickness(0, 6, 0, 0)
+            };
+            Grid.SetRow(foot, 2);
+            content.Children.Add(foot);
+            panel.Child = content;
+            return panel;
         }
 
         private UIElement BuildMarketPage()
