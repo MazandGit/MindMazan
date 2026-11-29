@@ -1,14 +1,15 @@
 # Changelog
 
 ## 0.1.0-foundation — 2026-11-29
-- Initialized product repository and engineering documentation.
-- Added WPF/.NET Framework 4.8 solution targeting x64.
-- Added SQLite local database, first-run administrator setup and login.
-- Added per-user private-key issuance and rotation (stored as SHA-256 hash).
-- Added party quick-add, product-group/product quick-add and base catalogs.
+- Initialized private product repository and engineering documentation.
+- Added WPF/.NET Framework 4.8 x64 solution and local SQLite database.
+- Added first-run administrator setup and login.
+- Added PBKDF2 password hashing and per-user private-key issuance/rotation (SHA-256 hash stored).
+- Added party quick-add, product-group/product quick-add, base bank and operation catalogs.
 - Added weigh-ticket intake with gross/tare/net validation and REVIEW status.
-- Added manager approval queue for generic review documents.
-- Added local SQLite backup, integrity verification, SHA-256 and retention settings.
-- Added 9 automated domain tests and Windows CI workflow.
-- Added Foundation Alpha installer packaging workflow; installer result pending.
-- Not a production release; purchasing, sales, sorting, inventory, basket, banking, cheques and double-entry accounting remain incomplete.
+- Added manager review queue; approval changes status only, no financial/inventory posting yet.
+- Added SQLite online backup, integrity verification, SHA-256, retention and backup on exit.
+- Added administrator-only reset with preview, exact confirmation, pre-reset backup and audit event.
+- Added 9 automated domain tests; Windows Server 2022 CI Build and tests passed.
+- Added Inno Setup Foundation Alpha installer with .NET Framework 4.8 offline prerequisite.
+- Production modules still pending: purchase, sales, sorting, inventory, basket custody, banking, cheques, settlements, double-entry accounting and Excel/CSV import/export.
