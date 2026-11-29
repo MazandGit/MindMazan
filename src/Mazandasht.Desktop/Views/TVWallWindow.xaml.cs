@@ -58,7 +58,7 @@ namespace Mazandasht.Desktop.Views
             PauseButton.IsEnabled = _settings.AutoRotate;
             if (_settings.AutoRotate) _rotationTimer.Start();
             SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;
-            RefreshMarketDataAsync();
+            if (_settings.EnabledPages.Contains("market")) RefreshMarketDataAsync();
         }
 
         private void RotationTimer_Tick(object sender, EventArgs e)
@@ -263,7 +263,11 @@ namespace Mazandasht.Desktop.Views
 
         private UIElement BuildMarketPage()
         {
-            var quotes = MarketDataService.GetCachedQuotes();
+            var quotes = MarketDataService.GetCachedQuotes().Where(q =>
+                (q.Provider == "NerkhAra" && _settings.EnableNerkhAra)
+                || (q.Provider == "Tabloo" && _settings.EnableTabloo)
+                || (q.Provider == "Frankfurter" && _settings.EnableFrankfurter)
+                || (q.Provider == "Custom" && _settings.EnableCustom)).ToList();
             var root = new StackPanel { Margin = new Thickness(4, 10, 4, 10) };
             root.Children.Add(new TextBlock { Text = "داده‌های بیرونی صرفاً اطلاع‌رسانی هستند و در عملیات مالی یا قیمت‌گذاری داخلی دخالت ندارند.", FontSize = 13, Foreground = Brush("#A7B5BE"), Margin = new Thickness(0, 0, 0, 18) });
             if (quotes.Count == 0)
