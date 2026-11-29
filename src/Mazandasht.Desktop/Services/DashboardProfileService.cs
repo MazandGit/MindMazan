@@ -129,8 +129,9 @@ VALUES(@u,'UPDATE_TVWALL_PROFILE','DashboardProfile','EXECUTIVE',@t,@d)", c, tx)
         private static void Validate(DashboardProfileSettings settings)
         {
             if (settings.EnabledPages.Count == 0) throw new ArgumentException("حداقل یک صفحه باید برای TV Wall انتخاب شود.");
-            if (settings.EnableCustom && !string.IsNullOrWhiteSpace(settings.CustomEndpoint))
+            if (settings.EnableCustom)
             {
+                if (string.IsNullOrWhiteSpace(settings.CustomEndpoint)) throw new ArgumentException("برای فعال‌کردن منبع اختصاصی، آدرس HTTPS الزامی است.");
                 Uri uri;
                 if (!Uri.TryCreate(settings.CustomEndpoint.Trim(), UriKind.Absolute, out uri)
                     || uri.Scheme != Uri.UriSchemeHttps || string.IsNullOrWhiteSpace(uri.Host)
