@@ -32,6 +32,16 @@ namespace Mazandasht.Desktop.Models
         public string Category { get; set; }
     }
 
+    public sealed class UserRow
+    {
+        public int Id { get; set; }
+        public string Username { get; set; }
+        public string DisplayName { get; set; }
+        public string Role { get; set; }
+        public string KeyPrefix { get; set; }
+        public string Status { get; set; }
+    }
+
     public sealed class DashboardStats
     {
         public int PendingDocuments { get; set; }
