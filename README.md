@@ -36,3 +36,15 @@ Workflow ساخت Installer در پوشه .github/workflows قرار دارد. �
 
 ## داده و امنیت
 هیچ داده عملیاتی واقعی در Seed قرار نگرفته است. فایل‌های Excel واقعی، رمزها، کلیدهای خصوصی و دیتابیس عملیاتی نباید وارد Git شوند.
+
+
+## Executive Command Center — implementation branch
+The branch `feature/executive-command-center` introduces the approved native-WPF dual-display foundation:
+- Independent read-only TV Wall window with 10-second default rotation.
+- Automatic secondary-screen detection and single-screen preview fallback.
+- PUBLIC and manager-gated MANAGEMENT display profiles.
+- Persisted page/provider settings in local SQLite.
+- Optional NerkhAra, Tabloo and Frankfurter v2 readers with local quote cache.
+- Anonymous HTTPS JSON custom-provider adapter.
+
+This is an incremental development build, not a completed production dashboard. The widget Grid+Pixel designer, full operational Ledger pages, custom API secret vault, developer asymmetric key recovery, threshold approval engine and real Windows 8.1 hardware acceptance remain pending. Do not treat unimplemented pages as operational financial reports.
