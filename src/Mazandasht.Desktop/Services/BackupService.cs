@@ -89,6 +89,7 @@ namespace Mazandasht.Desktop.Services
                 throw new InvalidDataException("این نسخه پشتیبان حساب مدیر فعلی را ندارد؛ برای جلوگیری از قفل‌شدن دسترسی، بازیابی متوقف شد.");
 
             int originalUserId = Session.UserId;
+            string originalDisplayName = Session.DisplayName;
             var before = CreateBackup();
             string temp = Database.DatabasePath + ".restore.tmp";
             try
@@ -134,6 +135,7 @@ VALUES(@u,'RESTORE','Database','RESTORE',@t,@d)", c))
                     DeleteSidecar(Database.DatabasePath + "-shm");
                     File.Copy(before.FilePath, Database.DatabasePath, true);
                     Session.UserId = originalUserId;
+                    Session.DisplayName = originalDisplayName;
                     Session.Role = "ADMIN";
                     throw;
                 }
