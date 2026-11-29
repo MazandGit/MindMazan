@@ -9,10 +9,12 @@
 - GitHub Actions روی Windows Server 2022: Build موفق.
 - تست‌های خودکار: 9 از 9 موفق.
 - Installer Foundation Alpha با Inno Setup 6 ساخته و به‌صورت Artifact منتشر شده است.
-- Run: 46273904877
-- Installer Artifact ID: 15315123606
-- Installer SHA-256: A57C9996C04D6674F8B1EF21CFC3A38577F3B526375F8B68E5F88A364F564650
-- Artifact ZIP SHA-256: 61ced425d9f5c4835d12dfbd059a9cfe68fd18510385a0d3bf8aa10f4167f24c
+- Run: 46274481586
+- Commit: 4810771b814247c74be73670ae7d4bc965b0de25
+- Installer Artifact ID: 15315572633
+- Installer SHA-256: 42E1C90197FB359FDB811C9E377A38ABDF414100BBD4FA38F5A923F5BC3FC2E3
+- Artifact ZIP SHA-256: 39c71f4a4a9363a2702e78d1447f2c62575287ed7d2ecd434cc397b6905090de
+- Artifact retention تا 2027-02-27
 - این شواهد Build روی Windows Server 2022 هستند؛ تست Windows 8.1 واقعی هنوز انجام نشده است.
 
 ## پیاده‌سازی‌شده
@@ -29,6 +31,7 @@
 | قبض باسکول | ثبت اتمیک، محاسبه خالص، وضعیت REVIEW و فهرست |
 | صف بررسی مدیر | تأیید سند عمومی و باسکول؛ بدون Posting مالی/انباری |
 | Backup محلی | Online Backup API، Integrity Check، SHA-256، Retention و Backup هنگام خروج |
+| Restore | فقط مدیر؛ بررسی سلامت/ساختار و وجود همان حساب مدیر، Backup پیش از جایگزینی و خروج اجباری برای ورود مجدد |
 | پاکسازی دیتابیس | دو حالت، فقط مدیر، Preview تعداد رکورد، عبارت تأیید، Backup اجباری و کنترل تغییر تعداد رکورد |
 
 ## ماژول‌های ناقص/ساخته‌نشده
@@ -40,7 +43,6 @@
 - چرخه چک دریافتی/پرداختی و سررسید.
 - حسابداری دوطرفه عملیاتی، Posting Rules، دفتر کل/معین، تراز و سود و زیان.
 - Import/Export واقعی Excel/CSV با Preview، Mapping، Duplicate، Staging، Commit و Rollback.
-- Restore دیتابیس و Wizard بازیابی.
 - نمایشگر دوم، گزارش‌ساز، نمودارهای تحلیلی نهایی و چاپ فاکتور.
 - ماتریس دسترسی کامل و تست امنیت مستقل.
 - آزمون نصب و اجرای واقعی روی Windows 8.1 Update x64.
@@ -49,4 +51,4 @@
 نام برخی فایل‌های منبع شناخته شده است، اما ممیزی باینری Sheetها، Header Row، فرمول‌ها، Named Range، Data Validation، Conditional Formatting، رنگ‌ها و روابط هنوز تکمیل نشده است. هیچ Sheet یا Headerی حدس زده نشده و فایل واقعی به Git Commit نشده است.
 
 ## هشدار استفاده
-این نسخه Foundation Alpha برای ارزیابی نصب، ورود، اطلاعات پایه، باسکول اولیه، Backup و Reset است؛ برای عملیات مالی/بازرگانی واقعی استفاده نشود. تأیید سند در این نسخه فقط وضعیت را تغییر می‌دهد و Posting ایجاد نمی‌کند.
+این نسخه Foundation Alpha برای ارزیابی نصب، ورود، اطلاعات پایه، باسکول اولیه، Backup، Restore و Reset است؛ برای عملیات مالی/بازرگانی واقعی استفاده نشود. تأیید سند در این نسخه فقط وضعیت را تغییر می‌دهد و Posting ایجاد نمی‌کند.
