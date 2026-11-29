@@ -43,6 +43,8 @@ namespace Mazandasht.Desktop
             LoadProducts();
             LoadWeighTickets();
             LoadPendingDocuments();
+            if (DisplayTopologyService.GetSecondaryScreen() != null)
+                OpenTvWall_Click(this, new RoutedEventArgs());
         }
 
         private void HidePanels()
