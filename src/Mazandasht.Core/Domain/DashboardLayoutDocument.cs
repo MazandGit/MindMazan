@@ -78,7 +78,7 @@ namespace Mazandasht.Core.Domain
             {
                 int widgetWidth = ((widthPx - (2 * margin) - (3 * gap)) / 4 / 20) * 20;
                 widgetWidth = System.Math.Max(DashboardLayoutValidator.MinimumWidgetWidth, widgetWidth);
-                int widgetHeight = System.Math.Max(120, System.Math.Min(170, (heightPx - 3 * margin) / 5));
+                int widgetHeight = System.Math.Max(120, System.Math.Min(160, ((heightPx - 3 * margin) / 5 / 20) * 20));
                 int chartY = margin + widgetHeight + 40;
                 int chartHeight = heightPx - chartY - margin;
                 int[] x = { margin, margin + widgetWidth + gap, margin + 2 * (widgetWidth + gap), margin + 3 * (widgetWidth + gap) };
