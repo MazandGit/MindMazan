@@ -17,10 +17,15 @@ Branch: feature/executive-command-center
 
 ## گام 3 — پروفایل و چیدمان
 - ScreenProfile، PageProfile، WidgetInstance.
-- Grid + Pixel layout model.
-- ذخیره تنظیمات در SQLite.
+- مدل نسخه‌دار Grid + Pixel با مختصات مرجع پیکسلی.
+- طراح بومی WPF: کتابخانه Widget، Canvas، Drag/Resize، Property Inspector و Zoom.
+- Snap شبکه، سیاست هم‌پوشانی، Bounds، تکثیر/حذف و Undo/Redo.
+- Preview بدون داده عملیاتی، Save Draft، Publish نسخه‌دار و بازیابی نسخه قبلی.
+- ذخیره در SQLite و ثبت Audit؛ کنترل نقش در Service.
+- اتصال TV Wall به Layout منتشرشده با Read-only renderer.
 - تنظیم مدت چرخش و انتخاب صفحات.
 - پروفایل عمومی/محرمانه با بازگشت پیش‌فرض به PUBLIC.
+- آزمون DPI ترکیبی و Windows 8.1 واقعی همچنان نیازمند سخت‌افزار هدف است.
 
 ## گام 4 — Providerهای بازار
 - NerkhAra، Tabloo، Frankfurter v2.
