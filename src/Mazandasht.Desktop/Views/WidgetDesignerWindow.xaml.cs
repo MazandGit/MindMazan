@@ -36,6 +36,7 @@ namespace Mazandasht.Desktop.Views
         private bool _dragging;
         private bool _loading;
         private bool _dirty;
+        private bool _syncingLayerSelection;
         private double _zoom = 0.45;
         private Point _dragStart;
         private int _dragStartX;
@@ -50,6 +51,13 @@ namespace Mazandasht.Desktop.Views
         {
             public string Key { get; set; }
             public string Title { get; set; }
+        }
+
+        private sealed class LayerItem
+        {
+            public DashboardWidgetPlacement Widget { get; set; }
+            public string Title { get; set; }
+            public string Meta { get; set; }
         }
 
         public WidgetDesignerWindow()
@@ -88,9 +96,19 @@ namespace Mazandasht.Desktop.Views
             PrivacyBox.SelectedValuePath = "Key";
             ZoomBox.ItemsSource = new[] { "25%", "35%", "45%", "55%", "65%", "75%", "90%" };
             ZoomBox.SelectedItem = "45%";
+            PreviewResolutionBox.ItemsSource = new[]
+            {
+                new ChoiceItem { Key = "1920x1080", Title = "1920 × 1080" },
+                new ChoiceItem { Key = "2560x1440", Title = "2560 × 1440" },
+                new ChoiceItem { Key = "3840x2160", Title = "3840 × 2160" }
+            };
+            PreviewResolutionBox.DisplayMemberPath = "Title";
+            PreviewResolutionBox.SelectedValuePath = "Key";
+            PreviewResolutionBox.SelectedValue = "1920x1080";
             DisplayBox.SelectedValue = DisplayTopologyService.GetSecondaryScreen() == null ? "PRIMARY" : "SECONDARY";
             PageBox.SelectedValue = "ops";
             PrivacyBox.SelectedValue = "PUBLIC";
+            RefreshTemplates();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -140,6 +158,7 @@ namespace Mazandasht.Desktop.Views
                 _redo.Clear();
                 _dirty = false;
                 RefreshCatalog();
+                RefreshTemplates();
                 RenderCanvas();
                 int version = WidgetLayoutService.GetPublishedVersion(display, page, privacy);
                 VersionText.Text = version == 0 ? "پیش‌نویس محلی • هنوز نسخه منتشرشده ندارد"
@@ -168,7 +187,69 @@ namespace Mazandasht.Desktop.Views
 
         private void PageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (!_loading && CatalogList != null) RefreshCatalog();
+            if (!_loading && CatalogList != null)
+            {
+                RefreshCatalog();
+                RefreshTemplates();
+            }
+        }
+
+        private void PrivacyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_loading && CatalogList != null)
+            {
+                RefreshCatalog();
+                RefreshTemplates();
+            }
+        }
+
+        private void RefreshTemplates()
+        {
+            if (TemplateBox == null) return;
+            string page = Convert.ToString(PageBox.SelectedValue, CultureInfo.InvariantCulture);
+            string privacy = Convert.ToString(PrivacyBox.SelectedValue, CultureInfo.InvariantCulture);
+            var templates = new List<ChoiceItem>();
+            if (page == "ops")
+            {
+                templates.Add(new ChoiceItem { Key = "ops.operational", Title = "عملیاتی • نمودار ستونی" });
+                templates.Add(new ChoiceItem { Key = "ops.tvwall", Title = "TV Wall • نمای خطی" });
+                if (privacy == "MANAGEMENT")
+                    templates.Add(new ChoiceItem { Key = "ops.management", Title = "مدیریتی • تحلیل و جدول" });
+            }
+            else if (page == "market")
+                templates.Add(new ChoiceItem { Key = "market.tvwall", Title = "TV Wall • بازار" });
+
+            TemplateBox.ItemsSource = templates;
+            TemplateBox.SelectedIndex = templates.Count > 0 ? 0 : -1;
+        }
+
+        private void ApplyTemplate_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            string templateId = Convert.ToString(TemplateBox.SelectedValue, CultureInfo.InvariantCulture);
+            if (string.IsNullOrWhiteSpace(templateId))
+            {
+                MessageBox.Show("برای این صفحه و پروفایل قالب آماده‌ای وجود ندارد.");
+                return;
+            }
+            if (MessageBox.Show("قالب انتخاب‌شده جایگزین ویجت‌های پیش‌نویس فعلی می‌شود. نسخه منتشرشده تغییر نمی‌کند. ادامه می‌دهید؟",
+                "اعمال قالب آماده", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            try
+            {
+                PushUndo();
+                _layout = DashboardLayoutTemplateFactory.Create(templateId, _layout);
+                _selected = null;
+                ClearProperties();
+                UpdateMetaFields();
+                RefreshCatalog();
+                RenderCanvas();
+                MarkDirty("قالب آماده اعمال شد؛ برای فعال‌سازی باید پیش‌نویس را ذخیره و منتشر کنید.");
+            }
+            catch (Exception ex)
+            {
+                if (_undo.Count > 0) _undo.RemoveAt(_undo.Count - 1);
+                MessageBox.Show(ex.Message, "اعمال قالب", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void RefreshCatalog()
@@ -181,7 +262,12 @@ namespace Mazandasht.Desktop.Views
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTicketsToday, Title = "قبض باسکول امروز", Description = "تعداد قبض‌های ثبت‌شده امروز از SQLite", DefaultWidth = 340, DefaultHeight = 160 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.NetWeightToday, Title = "وزن خالص امروز", Description = "جمع وزن خالص ثبت‌شده؛ شامل اسناد REVIEW", DefaultWidth = 340, DefaultHeight = 160 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.ActiveParties, Title = "طرف‌حساب‌های فعال", Description = "تعداد طرف‌حساب‌های فعال در اطلاعات پایه", DefaultWidth = 340, DefaultHeight = 160 });
-                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTrendSevenDays, Title = "روند وزن هفت‌روزه", Description = "نمودار واقعی قبض‌های باسکول در هفت روز اخیر", DefaultWidth = 900, DefaultHeight = 480 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTrendSevenDays, Title = "نمودار ستونی وزن هفت‌روزه (قدیمی)", Description = "نمای سازگار با Layoutهای نسخه قبل؛ منبع واقعی باسکول", DefaultWidth = 900, DefaultHeight = 480 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTrendLineSevenDays, Title = "نمودار خطی وزن", Description = "روند روزانه وزن خالص ثبت‌شده در ۷ روز اخیر", DefaultWidth = 900, DefaultHeight = 360 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTrendColumnSevenDays, Title = "نمودار ستونی وزن", Description = "مقایسه وزن خالص روزانه در ۷ روز اخیر", DefaultWidth = 900, DefaultHeight = 360 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.DocumentStatusDonut, Title = "نمودار حلقوی وضعیت اسناد", Description = "توزیع واقعی وضعیت اسناد بدون نمایش اطلاعات اشخاص", DefaultWidth = 620, DefaultHeight = 360 });
+                if (string.Equals(Convert.ToString(PrivacyBox.SelectedValue, CultureInfo.InvariantCulture), "MANAGEMENT", StringComparison.OrdinalIgnoreCase))
+                    items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.RecentWeighTicketsTable, Title = "جدول تحلیلی قبض‌های اخیر", Description = "جدول فقط‌خواندنی شامل مشخصات طرف حساب؛ فقط پروفایل مدیریتی", DefaultWidth = 1200, DefaultHeight = 460 });
             }
             else if (page == "market")
             {
@@ -191,7 +277,7 @@ namespace Mazandasht.Desktop.Views
             CatalogList.ItemsSource = items;
             CatalogHintText.Text = items.Count == 0
                 ? "برای این صفحه هنوز منبع داده عملیاتی متصل نشده است؛ ویجت قابل افزودن نیست."
-                : "فقط ویجت‌های متصل به داده واقعی و مجاز";
+                : "KPI، نمودارها و جدول فقط از Queryهای واقعی SQLite تغذیه می‌شوند؛ جدول جزئیات فقط برای MANAGEMENT است.";
         }
 
         private bool EnsureTargetMatchesLayout()
@@ -274,7 +360,8 @@ namespace Mazandasht.Desktop.Views
             var copy = new DashboardWidgetPlacement
             {
                 Id = Guid.NewGuid().ToString("N"), Type = _selected.Type,
-                Width = _selected.Width, Height = _selected.Height, ZIndex = _layout.Widgets.Max(w => w.ZIndex) + 1
+                Width = _selected.Width, Height = _selected.Height, ZIndex = _layout.Widgets.Max(w => w.ZIndex) + 1,
+                IsVisible = true, IsLocked = false, GroupId = null
             };
             Point position;
             if (!FindFreePosition(copy, out position))
@@ -384,7 +471,7 @@ namespace Mazandasht.Desktop.Views
             CanvasSizeText.Text = _layout.WidthPx.ToString("N0", CultureInfo.InvariantCulture)
                 + " × " + _layout.HeightPx.ToString("N0", CultureInfo.InvariantCulture) + " px  •  " + (int)(_zoom * 100) + "%";
 
-            foreach (var widget in _layout.Widgets.OrderBy(w => w.ZIndex))
+            foreach (var widget in _layout.Widgets.Where(w => w.IsVisible).OrderBy(w => w.ZIndex))
             {
                 var card = CreateDesignCard(widget);
                 Canvas.SetLeft(card, widget.X);
@@ -392,6 +479,7 @@ namespace Mazandasht.Desktop.Views
                 Canvas.SetZIndex(card, widget.ZIndex);
                 DesignCanvas.Children.Add(card);
             }
+            RefreshLayers();
             if (_selected != null) SelectWidget(_selected);
         }
 
@@ -436,20 +524,25 @@ namespace Mazandasht.Desktop.Views
             card.MouseMove += Widget_MouseMove;
             card.MouseLeftButtonUp += Widget_MouseLeftButtonUp;
 
-            var grip = new Thumb
-            {
-                Width = 15, Height = 15, Cursor = Cursors.SizeNWSE,
-                Background = Brush("#B9D98B"), BorderBrush = Brush("#EAF0F2"),
-                BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Bottom, ToolTip = "برای تغییر اندازه بکشید"
-            };
-            grip.DragStarted += Resize_DragStarted;
-            grip.DragDelta += Resize_DragDelta;
-            grip.DragCompleted += Resize_DragCompleted;
-            grip.Tag = widget;
             var overlay = new Grid();
             overlay.Children.Add(content);
-            overlay.Children.Add(grip);
+            if (!widget.IsLocked)
+            {
+                var grip = new Thumb
+                {
+                    Width = 15, Height = 15, Cursor = Cursors.SizeNWSE,
+                    Background = Brush("#B9D98B"), BorderBrush = Brush("#EAF0F2"),
+                    BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Bottom, ToolTip = "برای تغییر اندازه بکشید"
+                };
+                grip.DragStarted += Resize_DragStarted;
+                grip.DragDelta += Resize_DragDelta;
+                grip.DragCompleted += Resize_DragCompleted;
+                grip.Tag = widget;
+                overlay.Children.Add(grip);
+            }
+            if (widget.IsLocked)
+                card.BorderBrush = Brush("#D8B36C");
             card.Child = overlay;
             return card;
         }
@@ -461,6 +554,7 @@ namespace Mazandasht.Desktop.Views
             var widget = card.Tag as DashboardWidgetPlacement;
             if (widget == null) return;
             SelectWidget(widget);
+            if (widget.IsLocked) { e.Handled = true; return; }
             PushUndo();
             _dragElement = card;
             _dragStart = e.GetPosition(DesignCanvas);
@@ -516,6 +610,7 @@ namespace Mazandasht.Desktop.Views
             var widget = thumb == null ? null : thumb.Tag as DashboardWidgetPlacement;
             if (widget == null) return;
             SelectWidget(widget);
+            if (widget.IsLocked) return;
             PushUndo();
             _resizingWidget = widget;
             _resizeStartWidth = widget.Width;
@@ -583,15 +678,166 @@ namespace Mazandasht.Desktop.Views
         private void SelectWidget(DashboardWidgetPlacement widget)
         {
             _selected = widget;
-            SelectedWidgetText.Text = widget == null ? "هیچ ویجتی انتخاب نشده است" : widget.Type;
+            SelectedWidgetText.Text = widget == null ? "هیچ ویجتی انتخاب نشده است"
+                : widget.Type + (widget.IsLocked ? " • قفل" : "") + (widget.GroupId == null ? "" : " • گروه‌بندی‌شده");
             UpdatePropertyFields();
+            if (LayerList != null && !_syncingLayerSelection)
+            {
+                _syncingLayerSelection = true;
+                LayerList.SelectedItems.Clear();
+                var layer = LayerList.Items.Cast<LayerItem>().FirstOrDefault(x => x.Widget.Id == (widget == null ? "" : widget.Id));
+                if (layer != null) LayerList.SelectedItems.Add(layer);
+                _syncingLayerSelection = false;
+            }
+            UpdateLayerBorders();
+        }
+
+        private void RefreshLayers()
+        {
+            if (LayerList == null || _layout == null) return;
+            _syncingLayerSelection = true;
+            LayerList.ItemsSource = _layout.Widgets.OrderByDescending(w => w.ZIndex).Select(w =>
+            {
+                var catalog = FindCatalogItem(w.Type);
+                string title = catalog == null ? w.Type : catalog.Title;
+                string state = (w.IsLocked ? "قفل" : "آزاد") + " • " + (w.IsVisible ? "نمایان" : "پنهان");
+                if (!string.IsNullOrWhiteSpace(w.GroupId)) state += " • گروه";
+                return new LayerItem { Widget = w, Title = title, Meta = "Z " + w.ZIndex.ToString(CultureInfo.InvariantCulture) + " • " + state };
+            }).ToList();
+            LayerList.SelectedItems.Clear();
+            if (_selected != null)
+            {
+                var item = LayerList.Items.Cast<LayerItem>().FirstOrDefault(x => x.Widget.Id == _selected.Id);
+                if (item != null) LayerList.SelectedItems.Add(item);
+            }
+            _syncingLayerSelection = false;
+            UpdateLayerBorders();
+        }
+
+        private void LayerList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_syncingLayerSelection) return;
+            if (LayerList.SelectedItems.Count == 1)
+                _selected = ((LayerItem)LayerList.SelectedItems[0]).Widget;
+            else _selected = null;
+            SelectedWidgetText.Text = _selected == null ? "انتخاب چندگانه لایه‌ها" : _selected.Type;
+            UpdatePropertyFields();
+            UpdateLayerBorders();
+        }
+
+        private void UpdateLayerBorders()
+        {
+            var selectedIds = new HashSet<string>();
+            if (LayerList != null)
+                foreach (LayerItem item in LayerList.SelectedItems) selectedIds.Add(item.Widget.Id);
             foreach (var card in DesignCanvas.Children.OfType<Border>())
             {
                 var item = card.Tag as DashboardWidgetPlacement;
-                bool selected = item != null && widget != null && item.Id == widget.Id;
-                card.BorderBrush = Brush(selected ? "#B9D98B" : "#52636F");
+                bool selected = item != null && selectedIds.Contains(item.Id);
+                card.BorderBrush = Brush(selected ? "#B9D98B" : (item != null && item.IsLocked ? "#D8B36C" : "#52636F"));
                 card.BorderThickness = new Thickness(selected ? 2 : 1);
             }
+        }
+
+        private List<DashboardWidgetPlacement> GetSelectedLayerWidgets()
+        {
+            var selected = LayerList.SelectedItems.Cast<object>().OfType<LayerItem>()
+                .Select(x => x.Widget).Distinct().ToList();
+            if (selected.Count == 0 && _selected != null) selected.Add(_selected);
+            return selected;
+        }
+
+        private void MoveSelectedLayer(int direction)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count != 1) { MessageBox.Show("برای جابه‌جایی ترتیب، دقیقاً یک لایه انتخاب کنید."); return; }
+            var ordered = _layout.Widgets.OrderBy(w => w.ZIndex).ToList();
+            int index = ordered.FindIndex(w => w.Id == selected[0].Id);
+            int next = index + direction;
+            if (index < 0 || next < 0 || next >= ordered.Count) return;
+            PushUndo();
+            int value = ordered[index].ZIndex;
+            ordered[index].ZIndex = ordered[next].ZIndex;
+            ordered[next].ZIndex = value;
+            NormalizeZIndexes();
+            MarkDirty("ترتیب لایه تغییر کرد.");
+            RenderCanvas();
+        }
+
+        private void BringForward_Click(object sender, RoutedEventArgs e) { MoveSelectedLayer(1); }
+        private void SendBackward_Click(object sender, RoutedEventArgs e) { MoveSelectedLayer(-1); }
+
+        private void BringToFront_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count != 1) { MessageBox.Show("برای تغییر ترتیب، دقیقاً یک لایه انتخاب کنید."); return; }
+            PushUndo();
+            selected[0].ZIndex = _layout.Widgets.Max(w => w.ZIndex) + 1;
+            NormalizeZIndexes(); MarkDirty("لایه به بالاترین سطح منتقل شد."); RenderCanvas();
+        }
+
+        private void SendToBack_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count != 1) { MessageBox.Show("برای تغییر ترتیب، دقیقاً یک لایه انتخاب کنید."); return; }
+            PushUndo();
+            selected[0].ZIndex = _layout.Widgets.Min(w => w.ZIndex) - 1;
+            NormalizeZIndexes(); MarkDirty("لایه به پایین‌ترین سطح منتقل شد."); RenderCanvas();
+        }
+
+        private void NormalizeZIndexes()
+        {
+            int z = 1;
+            foreach (var widget in _layout.Widgets.OrderBy(w => w.ZIndex)) widget.ZIndex = z++;
+        }
+
+        private void GroupLayers_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count < 2) { MessageBox.Show("برای گروه‌بندی حداقل دو لایه انتخاب کنید (Ctrl یا Shift)."); return; }
+            PushUndo();
+            string groupId = Guid.NewGuid().ToString("N");
+            foreach (var widget in selected) widget.GroupId = groupId;
+            MarkDirty("لایه‌ها گروه‌بندی شدند."); RefreshLayers();
+        }
+
+        private void UngroupLayers_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            var groups = new HashSet<string>(selected.Where(w => !string.IsNullOrWhiteSpace(w.GroupId)).Select(w => w.GroupId));
+            if (groups.Count == 0) { MessageBox.Show("لایه انتخاب‌شده عضو گروهی نیست."); return; }
+            PushUndo();
+            foreach (var widget in _layout.Widgets.Where(w => groups.Contains(w.GroupId))) widget.GroupId = null;
+            MarkDirty("گروه‌بندی لایه‌های انتخاب‌شده لغو شد."); RefreshLayers();
+        }
+
+        private void ToggleLayerLock_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count == 0) return;
+            PushUndo();
+            bool lockItems = selected.Any(w => !w.IsLocked);
+            foreach (var widget in selected) widget.IsLocked = lockItems;
+            MarkDirty(lockItems ? "لایه‌ها قفل شدند." : "قفل لایه‌ها برداشته شد.");
+            RenderCanvas();
+        }
+
+        private void ToggleLayerVisibility_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            var selected = GetSelectedLayerWidgets();
+            if (selected.Count == 0) return;
+            PushUndo();
+            bool showItems = selected.Any(w => !w.IsVisible);
+            foreach (var widget in selected) widget.IsVisible = showItems;
+            MarkDirty(showItems ? "لایه‌ها نمایش داده شدند." : "لایه‌ها پنهان شدند.");
+            RenderCanvas();
         }
 
         private void UpdatePropertyFields()
@@ -766,21 +1012,45 @@ namespace Mazandasht.Desktop.Views
             try { ApplyMetaControlsWithoutHistory(); }
             catch (Exception ex) { MessageBox.Show(ex.Message, "پیش‌نمایش", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
 
-            var canvas = new Canvas { Width = _layout.WidthPx, Height = _layout.HeightPx, Background = Brush("#101B24") };
-            foreach (var widget in _layout.Widgets.OrderBy(w => w.ZIndex))
+            int targetWidth = _layout.WidthPx;
+            int targetHeight = _layout.HeightPx;
+            string resolution = Convert.ToString(PreviewResolutionBox.SelectedValue, CultureInfo.InvariantCulture);
+            var parts = (resolution ?? "").Split('x');
+            if (parts.Length == 2)
+            {
+                int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out targetWidth);
+                int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out targetHeight);
+            }
+            if (targetWidth < DashboardLayoutValidator.MinimumWidth || targetHeight < DashboardLayoutValidator.MinimumHeight)
+            {
+                targetWidth = _layout.WidthPx; targetHeight = _layout.HeightPx;
+            }
+            double scaleX = (double)targetWidth / _layout.WidthPx;
+            double scaleY = (double)targetHeight / _layout.HeightPx;
+            var canvas = new Canvas { Width = targetWidth, Height = targetHeight, Background = Brush("#101B24"), ClipToBounds = true };
+            foreach (var widget in _layout.Widgets.Where(w => w.IsVisible).OrderBy(w => w.ZIndex))
             {
                 var item = FindCatalogItem(widget.Type);
+                double scale = Math.Min(scaleX, scaleY);
                 var content = new StackPanel();
-                content.Children.Add(new TextBlock { Text = item == null ? widget.Type : item.Title, FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), TextWrapping = TextWrapping.Wrap });
-                content.Children.Add(new TextBlock { Text = "پیش‌نمایش چیدمان • داده زنده در این پنجره بارگذاری نمی‌شود", FontSize = 11, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap });
-                var card = new Border { Width = widget.Width, Height = widget.Height, Padding = new Thickness(16), CornerRadius = new CornerRadius(12), Background = Brush("#D0182933"), BorderBrush = Brush("#52636F"), BorderThickness = new Thickness(1), Child = content };
-                Canvas.SetLeft(card, widget.X); Canvas.SetTop(card, widget.Y); Canvas.SetZIndex(card, widget.ZIndex);
+                content.Children.Add(new TextBlock { Text = item == null ? widget.Type : item.Title, FontSize = 18 * scale, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), TextWrapping = TextWrapping.Wrap });
+                content.Children.Add(new TextBlock { Text = "پیش‌نمایش چیدمان • داده زنده در این پنجره بارگذاری نمی‌شود", FontSize = 11 * scale, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 12 * scale, 0, 0), TextWrapping = TextWrapping.Wrap });
+                var card = new Border
+                {
+                    Width = widget.Width * scaleX, Height = widget.Height * scaleY,
+                    Padding = new Thickness(16 * scale), CornerRadius = new CornerRadius(12 * scale),
+                    Background = Brush("#D0182933"), BorderBrush = Brush("#52636F"), BorderThickness = new Thickness(1),
+                    Child = content
+                };
+                Canvas.SetLeft(card, widget.X * scaleX); Canvas.SetTop(card, widget.Y * scaleY); Canvas.SetZIndex(card, widget.ZIndex);
                 canvas.Children.Add(card);
             }
             var preview = new Window
             {
-                Title = "پیش‌نمایش طراحی • بدون داده عملیاتی",
-                Owner = this, Width = 1200, Height = 760, MinWidth = 700, MinHeight = 500,
+                Title = "پیش‌نمایش " + targetWidth.ToString(CultureInfo.InvariantCulture) + " × " + targetHeight.ToString(CultureInfo.InvariantCulture)
+                    + " • مختصات مرجع " + _layout.WidthPx.ToString(CultureInfo.InvariantCulture) + " × " + _layout.HeightPx.ToString(CultureInfo.InvariantCulture)
+                    + " • بدون داده عملیاتی",
+                Owner = this, Width = 1280, Height = 800, MinWidth = 700, MinHeight = 500,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Background = Brush("#0B1015"), Foreground = Brush("#EAF0F2"),
                 Content = new Viewbox { Stretch = Stretch.Uniform, Child = canvas, Margin = new Thickness(18) }
