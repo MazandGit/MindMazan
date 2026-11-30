@@ -567,7 +567,7 @@ namespace Mazandasht.Desktop.Views
             }
             PushUndo();
             _dragStartPositions = _dragGroupWidgets.ToDictionary(w => w.Id, w => new Point(w.X, w.Y));
-            _dragElement = widget;
+            _dragElement = card;
             _dragStart = e.GetPosition(DesignCanvas);
             _dragStartX = widget.X;
             _dragStartY = widget.Y;
@@ -614,11 +614,7 @@ namespace Mazandasht.Desktop.Views
         {
             if (!_dragging) return;
             _dragging = false;
-            if (_dragElement != null)
-            {
-                var card = FindCard(_dragElement.Id);
-                if (card != null) card.ReleaseMouseCapture();
-            }
+            if (_dragElement != null) _dragElement.ReleaseMouseCapture();
             _dragElement = null;
             var errors = DashboardLayoutValidator.Validate(_layout);
             if (errors.Count > 0)
