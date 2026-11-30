@@ -18,6 +18,11 @@ namespace Mazandasht.Desktop.Services
         public decimal GrossKg { get; set; }
         public decimal TareKg { get; set; }
         public decimal NetKg { get; set; }
+        public decimal NetBeforeRoundingKg { get; set; }
+        public string RoundingMode { get; set; }
+        public string RoundingDirection { get; set; }
+        public decimal RoundingStepKg { get; set; }
+        public int RoundingDecimalPlaces { get; set; }
         public string Status { get; set; }
     }
 
@@ -27,10 +32,19 @@ namespace Mazandasht.Desktop.Services
         public static string CreateTicket(int partyId, int productId, string vehicleNo, string driverName,
             decimal grossKg, decimal tareKg, DateTime ticketDate, string notes)
         {
+            return CreateTicket(partyId, productId, vehicleNo, driverName, grossKg, tareKg, ticketDate, notes,
+                WeightRoundingPolicy.NoRounding());
+        }
+
+        public static string CreateTicket(int partyId, int productId, string vehicleNo, string driverName,
+            decimal grossKg, decimal tareKg, DateTime ticketDate, string notes, WeightRoundingPolicy roundingPolicy)
+        {
             if (partyId <= 0) throw new ArgumentException("طرف حساب انتخاب نشده است.");
             if (productId <= 0) throw new ArgumentException("محصول انتخاب نشده است.");
             if (string.IsNullOrWhiteSpace(vehicleNo)) throw new ArgumentException("شماره خودرو الزامی است.");
-            decimal netKg = WeightMath.Net(grossKg, tareKg);
+            if (roundingPolicy == null) roundingPolicy = WeightRoundingPolicy.NoRounding();
+            decimal netBeforeRoundingKg = WeightMath.Net(grossKg, tareKg);
+            decimal netKg = WeightMath.ApplyRounding(netBeforeRoundingKg, roundingPolicy);
             using (var c = Database.Open())
             using (var tx = c.BeginTransaction())
             {
@@ -73,6 +87,17 @@ VALUES(@id,@vehicle,@driver,@product,@gross,@tare,@net)", c, tx))
                     cmd.Parameters.AddWithValue("@net", netKg.ToString(CultureInfo.InvariantCulture));
                     cmd.ExecuteNonQuery();
                 }
+                using (var cmd = new SQLiteCommand(@"INSERT INTO WeighTicketRounding(DocumentId,NetBeforeRoundingKg,RoundingMode,RoundingDirection,DecimalPlaces,StepKg)
+VALUES(@id,@raw,@mode,@direction,@places,@step)", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@id", documentId);
+                    cmd.Parameters.AddWithValue("@raw", netBeforeRoundingKg.ToString(CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@mode", roundingPolicy.Mode.ToString());
+                    cmd.Parameters.AddWithValue("@direction", roundingPolicy.Direction.ToString());
+                    cmd.Parameters.AddWithValue("@places", roundingPolicy.DecimalPlaces);
+                    cmd.Parameters.AddWithValue("@step", roundingPolicy.StepKg.ToString(CultureInfo.InvariantCulture));
+                    cmd.ExecuteNonQuery();
+                }
 
                 using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
 VALUES(@u,'CREATE_REVIEW','WeighTicket',@id,@t,@d)", c, tx))
@@ -93,11 +118,14 @@ VALUES(@u,'CREATE_REVIEW','WeighTicket',@id,@t,@d)", c, tx))
             if (limit < 1 || limit > 1000) limit = 200;
             var rows = new List<WeighTicketRow>();
             using (var c = Database.Open())
-            using (var cmd = new SQLiteCommand(@"SELECT d.Id,d.DocumentNo,d.DocumentDate,p.Name,w.VehicleNo,w.DriverName,pr.Name,w.GrossKg,w.TareKg,w.NetKg,d.Status
+            using (var cmd = new SQLiteCommand(@"SELECT d.Id,d.DocumentNo,d.DocumentDate,p.Name,w.VehicleNo,w.DriverName,pr.Name,w.GrossKg,w.TareKg,w.NetKg,
+COALESCE(r.NetBeforeRoundingKg,w.NetKg),COALESCE(r.RoundingMode,'None'),COALESCE(r.RoundingDirection,'Nearest'),
+COALESCE(r.StepKg,'1'),COALESCE(r.DecimalPlaces,3),d.Status
 FROM WeighTickets w
 JOIN Documents d ON d.Id=w.DocumentId
 JOIN Parties p ON p.Id=d.PartyId
 JOIN Products pr ON pr.Id=w.ProductId
+LEFT JOIN WeighTicketRounding r ON r.DocumentId=w.DocumentId
 ORDER BY d.Id DESC LIMIT @limit", c))
             {
                 cmd.Parameters.AddWithValue("@limit", limit);
@@ -110,7 +138,11 @@ ORDER BY d.Id DESC LIMIT @limit", c))
                             ProductName=r.GetString(6),
                             GrossKg=decimal.Parse(r.GetString(7), CultureInfo.InvariantCulture),
                             TareKg=decimal.Parse(r.GetString(8), CultureInfo.InvariantCulture),
-                            NetKg=decimal.Parse(r.GetString(9), CultureInfo.InvariantCulture), Status=r.GetString(10)
+                            NetKg=decimal.Parse(r.GetString(9), CultureInfo.InvariantCulture),
+                            NetBeforeRoundingKg=decimal.Parse(r.GetString(10), CultureInfo.InvariantCulture),
+                            RoundingMode=r.GetString(11), RoundingDirection=r.GetString(12),
+                            RoundingStepKg=decimal.Parse(r.GetString(13), CultureInfo.InvariantCulture),
+                            RoundingDecimalPlaces=r.GetInt32(14), Status=r.GetString(15)
                         });
                     }
             }
