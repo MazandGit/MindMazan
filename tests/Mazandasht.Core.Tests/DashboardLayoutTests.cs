@@ -126,14 +126,15 @@ namespace Mazandasht.Core.Tests
         public void AdvancedWidgetTypesRespectPageAndPrivacyRegistry()
         {
             var layout = CreateLayout();
+            layout.Widgets.Clear();
             layout.Widgets.Add(new DashboardWidgetPlacement {
                 Id = "donut", Type = DashboardWidgetTypes.DocumentStatusDonut,
-                X = 40, Y = 700, Width = 500, Height = 300, ZIndex = 8
+                X = 40, Y = 40, Width = 500, Height = 300, ZIndex = 8
             });
             Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
             layout.Widgets.Add(new DashboardWidgetPlacement {
                 Id = "private-table", Type = DashboardWidgetTypes.RecentWeighTicketsTable,
-                X = 560, Y = 700, Width = 900, Height = 300, ZIndex = 9
+                X = 560, Y = 40, Width = 900, Height = 300, ZIndex = 9
             });
             Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
             layout.PrivacyProfile = "MANAGEMENT";
