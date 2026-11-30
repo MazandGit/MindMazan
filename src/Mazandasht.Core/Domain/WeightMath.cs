@@ -100,9 +100,11 @@ namespace Mazandasht.Core.Domain
             switch (direction)
             {
                 case WeightRoundingDirection.Up:
-                    return decimal.Round(value, decimalPlaces, MidpointRounding.ToPositiveInfinity);
+                    decimal upFactor = (decimal)Math.Pow(10, decimalPlaces);
+                    return decimal.Ceiling(value * upFactor) / upFactor;
                 case WeightRoundingDirection.Down:
-                    return decimal.Round(value, decimalPlaces, MidpointRounding.ToNegativeInfinity);
+                    decimal downFactor = (decimal)Math.Pow(10, decimalPlaces);
+                    return decimal.Floor(value * downFactor) / downFactor;
                 case WeightRoundingDirection.Nearest:
                     return decimal.Round(value, decimalPlaces, MidpointRounding.AwayFromZero);
                 default:
