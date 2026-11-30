@@ -174,7 +174,7 @@ namespace Mazandasht.Desktop.Views
             var items = new List<WidgetCatalogItem>();
             if (page == "ops")
             {
-                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.PendingDocuments, Title = "اسناد در انتظار بررسی", Description = "تعداد اسناد دارای وضعیت REVIEW؛ فقط شمارش واقعی", DefaultWidth = 340, DefaultHeight = 150 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.PendingDocuments, Title = "اسناد در انتظار بررسی", Description = "تعداد اسناد دارای وضعیت REVIEW؛ فقط شمارش واقعی", DefaultWidth = 340, DefaultHeight = 160 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTicketsToday, Title = "قبض باسکول امروز", Description = "تعداد قبض‌های ثبت‌شده امروز از SQLite", DefaultWidth = 340, DefaultHeight = 150 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.NetWeightToday, Title = "وزن خالص امروز", Description = "جمع وزن خالص ثبت‌شده؛ شامل اسناد REVIEW", DefaultWidth = 340, DefaultHeight = 150 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.ActiveParties, Title = "طرف‌حساب‌های فعال", Description = "تعداد طرف‌حساب‌های فعال در اطلاعات پایه", DefaultWidth = 340, DefaultHeight = 150 });
@@ -665,6 +665,10 @@ namespace Mazandasht.Desktop.Views
                 || !TryReadInt(GridXBox.Text, out stepX) || !TryReadInt(GridYBox.Text, out stepY))
                 throw new ArgumentException("ابعاد بوم و گام شبکه باید اعداد صحیح باشند.");
             var previous = Deserialize(Serialize(_layout));
+            bool changed = previous.WidthPx != width || previous.HeightPx != height
+                || previous.GridStepX != stepX || previous.GridStepY != stepY
+                || previous.SnapEnabled != (SnapBox.IsChecked == true)
+                || previous.PreventOverlap != (PreventOverlapBox.IsChecked == true);
             _layout.WidthPx = width; _layout.HeightPx = height;
             _layout.GridStepX = stepX; _layout.GridStepY = stepY;
             _layout.SnapEnabled = SnapBox.IsChecked == true;
@@ -676,6 +680,7 @@ namespace Mazandasht.Desktop.Views
                 UpdateMetaFields();
                 throw new ArgumentException(string.Join(Environment.NewLine, errors));
             }
+            if (changed) MarkDirty("ابعاد بوم یا تنظیمات Grid تغییر کرد.");
         }
 
         private void SaveDraft_Click(object sender, RoutedEventArgs e) { SaveDraft(); }
@@ -702,6 +707,7 @@ namespace Mazandasht.Desktop.Views
 
         private void RestorePrevious_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             try
             {
                 var previous = WidgetLayoutService.LoadPreviousVersion(_layout.DisplayKey, _layout.PageId, _layout.PrivacyProfile);
@@ -724,6 +730,7 @@ namespace Mazandasht.Desktop.Views
 
         private void Preview_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             try { ApplyMetaControlsWithoutHistory(); }
             catch (Exception ex) { MessageBox.Show(ex.Message, "پیش‌نمایش", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
 
