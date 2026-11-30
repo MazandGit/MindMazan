@@ -21,7 +21,7 @@
     dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release
     dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release -p:PlatformTarget=x64
 
-GitHub Actions روی Windows Server 2022، 9 تست دامنه را PASS کرده و WPF x64 را Build کرده است. این نتیجه تست Windows 8.1 واقعی نیست.
+GitHub Actions روی Windows Server 2022، 22 تست دامنه را PASS کرده و WPF x64 را Build کرده است. این نتیجه تست Windows 8.1 واقعی نیست.
 
 ## Installer Foundation Alpha
 Workflow ساخت Installer در پوشه .github/workflows قرار دارد. آخرین Artifact و شواهد Build در docs/PROJECT_STATUS.md ثبت شده‌اند. Artifactهای GitHub Actions زمان‌دارند و جایگزین Release دائمی نیستند.
