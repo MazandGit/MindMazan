@@ -104,7 +104,9 @@ WHERE LayoutKey=@k AND VersionNo<@v ORDER BY VersionNo DESC LIMIT 1", c))
                 cmd.Parameters.AddWithValue("@v", current);
                 var value = cmd.ExecuteScalar();
                 if (value == null || value == DBNull.Value) return null;
-                return DashboardLayoutValidator.UpgradeSchema(Deserialize(Convert.ToString(value, CultureInfo.InvariantCulture)));
+                var previous = Deserialize(Convert.ToString(value, CultureInfo.InvariantCulture));
+                ValidateLoaded(previous, displayKey, pageId, privacyProfile);
+                return previous;
             }
         }
 
