@@ -69,19 +69,29 @@ namespace Mazandasht.Core.Domain
                 PreventOverlap = true
             };
 
+            if (widthPx < DashboardLayoutValidator.MinimumWidth || heightPx < DashboardLayoutValidator.MinimumHeight)
+                throw new System.ArgumentOutOfRangeException("widthPx", "ابعاد مرجع برای ایجاد چیدمان کافی نیست.");
+
+            int margin = 40;
+            int gap = 20;
             if (pageId == "ops")
             {
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "pending-documents", Type = DashboardWidgetTypes.PendingDocuments, X = 40, Y = 40, Width = 420, Height = 170, ZIndex = 1 });
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "weigh-tickets-today", Type = DashboardWidgetTypes.WeighTicketsToday, X = 510, Y = 40, Width = 420, Height = 170, ZIndex = 2 });
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "net-weight-today", Type = DashboardWidgetTypes.NetWeightToday, X = 980, Y = 40, Width = 420, Height = 170, ZIndex = 3 });
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "active-parties", Type = DashboardWidgetTypes.ActiveParties, X = 1450, Y = 40, Width = 420, Height = 170, ZIndex = 4 });
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "weigh-trend-7d", Type = DashboardWidgetTypes.WeighTrendSevenDays, X = 40, Y = 250, Width = 1830, Height = 780, ZIndex = 5 });
+                int widgetWidth = ((widthPx - (2 * margin) - (3 * gap)) / 4 / 20) * 20;
+                widgetWidth = System.Math.Max(DashboardLayoutValidator.MinimumWidgetWidth, widgetWidth);
+                int widgetHeight = System.Math.Max(120, System.Math.Min(170, (heightPx - 3 * margin) / 5));
+                int chartY = margin + widgetHeight + 40;
+                int chartHeight = heightPx - chartY - margin;
+                int[] x = { margin, margin + widgetWidth + gap, margin + 2 * (widgetWidth + gap), margin + 3 * (widgetWidth + gap) };
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "pending-documents", Type = DashboardWidgetTypes.PendingDocuments, X = x[0], Y = margin, Width = widgetWidth, Height = widgetHeight, ZIndex = 1 });
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "weigh-tickets-today", Type = DashboardWidgetTypes.WeighTicketsToday, X = x[1], Y = margin, Width = widgetWidth, Height = widgetHeight, ZIndex = 2 });
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "net-weight-today", Type = DashboardWidgetTypes.NetWeightToday, X = x[2], Y = margin, Width = widgetWidth, Height = widgetHeight, ZIndex = 3 });
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "active-parties", Type = DashboardWidgetTypes.ActiveParties, X = x[3], Y = margin, Width = widgetWidth, Height = widgetHeight, ZIndex = 4 });
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "weigh-trend-7d", Type = DashboardWidgetTypes.WeighTrendSevenDays, X = margin, Y = chartY, Width = widthPx - (2 * margin), Height = chartHeight, ZIndex = 5 });
             }
             else if (pageId == "market")
             {
-                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "market-quotes", Type = DashboardWidgetTypes.MarketQuotes, X = 40, Y = 40, Width = 1830, Height = 990, ZIndex = 1 });
+                layout.Widgets.Add(new DashboardWidgetPlacement { Id = "market-quotes", Type = DashboardWidgetTypes.MarketQuotes, X = margin, Y = margin, Width = widthPx - (2 * margin), Height = heightPx - (2 * margin), ZIndex = 1 });
             }
-
             return layout;
         }
     }
