@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+using Mazandasht.Core.Domain;
+using NUnit.Framework;
+
+namespace Mazandasht.Core.Tests
+{
+    [TestFixture]
+    public class DashboardLayoutTests
+    {
+        private static DashboardLayoutDocument CreateLayout()
+        {
+            return DashboardLayoutFactory.CreateDefault("SECONDARY", "ops", "PUBLIC", 1920, 1080);
+        }
+
+        [Test]
+        public void DefaultOperationsLayoutHasOnlyRegisteredRealWidgetTypes()
+        {
+            var layout = CreateLayout();
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+            Assert.That(layout.Widgets.Count, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void WidgetOutsideCanvasIsRejected()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[0].X = 1800;
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+        }
+
+        [Test]
+        public void OverlapIsRejectedWhenPreventOverlapIsEnabled()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[1].X = layout.Widgets[0].X + 40;
+            Assert.That(DashboardLayoutValidator.FindOverlaps(layout).Count, Is.GreaterThan(0));
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+        }
+
+        [Test]
+        public void OverlapCanBeAllowedExplicitly()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[1].X = layout.Widgets[0].X + 40;
+            layout.PreventOverlap = false;
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+        }
+
+        [Test]
+        public void SnapToGridRoundsToNearestStep()
+        {
+            Assert.That(DashboardLayoutValidator.SnapToGrid(29, 20), Is.EqualTo(20));
+            Assert.That(DashboardLayoutValidator.SnapToGrid(31, 20), Is.EqualTo(40));
+            Assert.That(DashboardLayoutValidator.SnapToGrid(-11, 20), Is.EqualTo(-20));
+        }
+
+        [Test]
+        public void ClampKeepsWidgetInsideCanvas()
+        {
+            Assert.That(DashboardLayoutValidator.ClampCoordinate(1900, 1920, 420), Is.EqualTo(1500));
+            Assert.That(DashboardLayoutValidator.ClampCoordinate(-20, 1920, 420), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DuplicateWidgetIdentifiersAreRejected()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[1].Id = layout.Widgets[0].Id;
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+        }
+
+        [Test]
+        public void OldSchemaZeroIsUpgradedAndFutureSchemaIsRejected()
+        {
+            var layout = CreateLayout();
+            layout.SchemaVersion = 0;
+            Assert.That(DashboardLayoutValidator.UpgradeSchema(layout).SchemaVersion,
+                Is.EqualTo(DashboardLayoutValidator.CurrentSchemaVersion));
+            layout.SchemaVersion = DashboardLayoutValidator.CurrentSchemaVersion + 1;
+            Assert.Throws<InvalidOperationException>(() => DashboardLayoutValidator.UpgradeSchema(layout));
+        }
+
+        [Test]
+        public void LayoutJsonRoundTripsWithoutLosingPixelGeometry()
+        {
+            var layout = CreateLayout();
+            var serializer = new JavaScriptSerializer();
+            string json = serializer.Serialize(layout);
+            var restored = serializer.Deserialize<DashboardLayoutDocument>(json);
+            Assert.That(restored.WidthPx, Is.EqualTo(1920));
+            Assert.That(restored.Widgets.Count, Is.EqualTo(5));
+            Assert.That(restored.Widgets[4].X, Is.EqualTo(40));
+            Assert.That(restored.Widgets[4].Width, Is.EqualTo(1830));
+        }
+
+        [Test]
+        public void WidgetTypeMustBelongToSelectedPage()
+        {
+            var layout = CreateLayout();
+            layout.PageId = "finance";
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+        }
+    }
+}
