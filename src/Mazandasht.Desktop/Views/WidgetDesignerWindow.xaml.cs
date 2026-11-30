@@ -159,12 +159,8 @@ namespace Mazandasht.Desktop.Views
                 if (choice == MessageBoxResult.Cancel) return;
                 if (choice == MessageBoxResult.Yes && !SaveDraft()) return;
             }
+            LoadScreenResolution();
             LoadTarget();
-        }
-
-        private void DisplayBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!_loading && WidthBox != null) LoadScreenResolution();
         }
 
         private void PageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
