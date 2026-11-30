@@ -58,6 +58,32 @@ namespace Mazandasht.Core.Tests
         }
 
         [Test]
+        public void ResizeUsesAccumulatedPointerDeltaAcrossIncrementalDragEvents()
+        {
+            // Two 9-DIP drag events at 45% zoom represent 40 reference pixels in total.
+            int width = DashboardLayoutValidator.CalculateResizedDimension(
+                340, 18, 0.45, 20, true, 120, 1000);
+            Assert.That(width, Is.EqualTo(380));
+        }
+
+        [Test]
+        public void ResizeSnapsThenClampsToAvailableCanvasSpace()
+        {
+            int width = DashboardLayoutValidator.CalculateResizedDimension(
+                340, 200, 1.0, 20, true, 120, 420);
+            Assert.That(width, Is.EqualTo(420));
+        }
+
+        [Test]
+        public void ResizeRejectsInvalidZoomAndBounds()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                DashboardLayoutValidator.CalculateResizedDimension(340, 20, 0, 20, true, 120, 1000));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                DashboardLayoutValidator.CalculateResizedDimension(340, 20, 1, 20, true, 120, 100));
+        }
+
+        [Test]
         public void ClampKeepsWidgetInsideCanvas()
         {
             Assert.That(DashboardLayoutValidator.ClampCoordinate(1900, 1920, 420), Is.EqualTo(1500));
