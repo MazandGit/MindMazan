@@ -37,6 +37,24 @@ namespace Mazandasht.Core.Domain
             DashboardWidgetTypes.MarketQuotes
         };
 
+        /// <summary>Returns whether a user may manage, save or publish dashboard layouts.</summary>
+        public static bool CanManageLayouts(string role, bool isAdministrator)
+        {
+            return isAdministrator
+                || string.Equals(role, "ADMIN", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(role, "DEVELOPER", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(role, "MANAGER", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Checks role access to a PUBLIC or MANAGEMENT dashboard privacy profile.</summary>
+        public static bool CanAccessPrivacyProfile(string privacyProfile, string role, bool isAdministrator)
+        {
+            if (string.Equals(privacyProfile, "PUBLIC", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(privacyProfile, "MANAGEMENT", StringComparison.OrdinalIgnoreCase))
+                return CanManageLayouts(role, isAdministrator);
+            return false;
+        }
+
         /// <summary>Upgrades legacy schema zero documents and rejects future schemas.</summary>
         /// <param name="layout">Layout document to upgrade.</param>
         /// <returns>The upgraded document.</returns>
