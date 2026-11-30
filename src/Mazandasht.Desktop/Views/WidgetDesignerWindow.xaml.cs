@@ -175,9 +175,9 @@ namespace Mazandasht.Desktop.Views
             if (page == "ops")
             {
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.PendingDocuments, Title = "اسناد در انتظار بررسی", Description = "تعداد اسناد دارای وضعیت REVIEW؛ فقط شمارش واقعی", DefaultWidth = 340, DefaultHeight = 160 });
-                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTicketsToday, Title = "قبض باسکول امروز", Description = "تعداد قبض‌های ثبت‌شده امروز از SQLite", DefaultWidth = 340, DefaultHeight = 150 });
-                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.NetWeightToday, Title = "وزن خالص امروز", Description = "جمع وزن خالص ثبت‌شده؛ شامل اسناد REVIEW", DefaultWidth = 340, DefaultHeight = 150 });
-                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.ActiveParties, Title = "طرف‌حساب‌های فعال", Description = "تعداد طرف‌حساب‌های فعال در اطلاعات پایه", DefaultWidth = 340, DefaultHeight = 150 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTicketsToday, Title = "قبض باسکول امروز", Description = "تعداد قبض‌های ثبت‌شده امروز از SQLite", DefaultWidth = 340, DefaultHeight = 160 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.NetWeightToday, Title = "وزن خالص امروز", Description = "جمع وزن خالص ثبت‌شده؛ شامل اسناد REVIEW", DefaultWidth = 340, DefaultHeight = 160 });
+                items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.ActiveParties, Title = "طرف‌حساب‌های فعال", Description = "تعداد طرف‌حساب‌های فعال در اطلاعات پایه", DefaultWidth = 340, DefaultHeight = 160 });
                 items.Add(new WidgetCatalogItem { Type = DashboardWidgetTypes.WeighTrendSevenDays, Title = "روند وزن هفت‌روزه", Description = "نمودار واقعی قبض‌های باسکول در هفت روز اخیر", DefaultWidth = 900, DefaultHeight = 480 });
             }
             else if (page == "market")
@@ -721,6 +721,7 @@ namespace Mazandasht.Desktop.Views
                 PushUndo();
                 _layout = previous;
                 _selected = null;
+                ClearProperties();
                 UpdateMetaFields();
                 RenderCanvas();
                 MarkDirty("نسخه قبلی در حالت پیش‌نویس بارگذاری شد؛ برای فعال‌سازی باید دوباره انتشار دهید.");
