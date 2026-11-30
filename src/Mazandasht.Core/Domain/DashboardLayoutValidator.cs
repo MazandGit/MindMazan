@@ -59,7 +59,7 @@ namespace Mazandasht.Core.Domain
             return false;
         }
 
-        /// <summary>Upgrades legacy schema zero documents and rejects future schemas.</summary>
+        /// <summary>Upgrades schema zero/one documents and rejects future schemas.</summary>
         /// <param name="layout">Layout document to upgrade.</param>
         /// <returns>The upgraded document.</returns>
         public static DashboardLayoutDocument UpgradeSchema(DashboardLayoutDocument layout)
