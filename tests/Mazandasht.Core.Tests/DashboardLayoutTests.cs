@@ -57,6 +57,19 @@ namespace Mazandasht.Core.Tests
             Assert.That(DashboardLayoutValidator.SnapToGrid(-11, 20), Is.EqualTo(-20));
         }
 
+        [TestCase("PUBLIC", "OPERATOR", false, true)]
+        [TestCase("PUBLIC", "MANAGER", false, true)]
+        [TestCase("MANAGEMENT", "OPERATOR", false, false)]
+        [TestCase("MANAGEMENT", "MANAGER", false, true)]
+        [TestCase("MANAGEMENT", "ADMIN", false, true)]
+        [TestCase("MANAGEMENT", "DEVELOPER", false, true)]
+        [TestCase("UNKNOWN", "MANAGER", false, false)]
+        public void PrivacyProfileAccessIsRoleGated(string profile, string role, bool isAdministrator, bool expected)
+        {
+            Assert.That(DashboardLayoutValidator.CanAccessPrivacyProfile(profile, role, isAdministrator),
+                Is.EqualTo(expected));
+        }
+
         [Test]
         public void ResizeUsesAccumulatedPointerDeltaAcrossIncrementalDragEvents()
         {
