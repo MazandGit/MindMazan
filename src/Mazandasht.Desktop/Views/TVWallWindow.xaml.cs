@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Desktop.Models;
 using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Views
