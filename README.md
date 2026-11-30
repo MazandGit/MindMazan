@@ -43,8 +43,10 @@ The branch `feature/executive-command-center` introduces the approved native-WPF
 - Independent read-only TV Wall window with 10-second default rotation.
 - Automatic secondary-screen detection, auto-open on the second display, hot-plug fallback and single-screen preview.
 - PUBLIC and manager-gated MANAGEMENT display profiles.
-- Persisted page/provider settings in local SQLite.
+- Persisted page/provider settings and versioned widget layouts in local SQLite.
+- Native WPF Widget Designer: Grid + Pixel canvas, drag/resize, precise properties, snapping, overlap validation, undo/redo, preview, draft/publish and previous-version restore.
+- Initial live widget catalog for real weighbridge/operations aggregates and cached market quotes; other operational pages remain explicitly unavailable until their Ledgers exist.
 - Optional NerkhAra, Tabloo and Frankfurter v2 readers with local quote cache, source/fetch timestamps and explicit IRT/IRR units.
 - Anonymous HTTPS JSON custom-provider adapter with TLS 1.2, bounded responses and private/reserved destination checks.
 
-This is an incremental development build, not a completed production dashboard. The widget Grid+Pixel designer, full operational Ledger pages, custom API secret vault, developer asymmetric key recovery, threshold approval engine and real Windows 8.1 hardware acceptance remain pending. Do not treat unimplemented pages as operational financial reports.
+This is an incremental development build, not a completed production dashboard. The initial widget designer is implemented on this branch. Mixed-DPI Windows 8.1 hardware acceptance, full operational Ledger pages, custom API secret vault, developer asymmetric key recovery and threshold approval engine remain pending. Do not treat unimplemented pages as operational financial reports.
