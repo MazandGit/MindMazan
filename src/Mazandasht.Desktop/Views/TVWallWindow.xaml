@@ -29,6 +29,7 @@
      <Button Content="بعدی ▶" Click="NextPage_Click" Margin="0,0,6,0"/>
      <Button x:Name="PauseButton" Content="Ⅱ توقف" Click="PauseRotation_Click" Margin="0,0,6,0"/>
      <Button x:Name="PrivacyButton" Content="◉ عمومی" Click="TogglePrivacy_Click" Margin="0,0,6,0"/>
+     <Button Content="▦ طراح چیدمان" x:Name="DesignerButton" Click="Designer_Click" Margin="0,0,6,0"/>
      <Button Content="⚙ تنظیم نمایش" Click="Settings_Click" Margin="0,0,6,0"/>
      <Button Content="✕ خروج" Background="#402C32" Click="Close_Click"/>
     </StackPanel>
