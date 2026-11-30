@@ -6,7 +6,7 @@ namespace Mazandasht.Core.Domain
     /// <summary>Versioned, display-specific dashboard layout document stored in local SQLite.</summary>
     public sealed class DashboardLayoutDocument
     {
-        /// <summary>Serialized layout schema version; currently version 1.</summary>
+        /// <summary>Serialized layout schema version; currently version 2.</summary>
         public int SchemaVersion { get; set; }
         /// <summary>Stable logical identifier for this layout.</summary>
         public string LayoutId { get; set; }
