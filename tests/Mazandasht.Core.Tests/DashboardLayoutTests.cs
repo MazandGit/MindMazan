@@ -102,5 +102,30 @@ namespace Mazandasht.Core.Tests
             layout.PageId = "finance";
             Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
         }
+
+        [Test]
+        public void DefaultLayoutFits1366By768Display()
+        {
+            var layout = DashboardLayoutFactory.CreateDefault("SECONDARY", "ops", "PUBLIC", 1366, 768);
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+            Assert.That(layout.Widgets.All(w => w.X + w.Width <= 1366 && w.Y + w.Height <= 768), Is.True);
+        }
+
+        [Test]
+        public void MarketLayoutContainsOnlyRealMarketWidget()
+        {
+            var layout = DashboardLayoutFactory.CreateDefault("PRIMARY", "market", "PUBLIC", 1920, 1080);
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+            Assert.That(layout.Widgets.Count, Is.EqualTo(1));
+            Assert.That(layout.Widgets[0].Type, Is.EqualTo(DashboardWidgetTypes.MarketQuotes));
+        }
+
+        [Test]
+        public void UnknownWidgetTypeIsRejected()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[0].Type = "custom.arbitrary";
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+        }
     }
 }
