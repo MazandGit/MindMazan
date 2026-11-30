@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
 using System.Linq;
+using System.IO;
 using System.Web.Script.Serialization;
 using Mazandasht.Core.Domain;
 
@@ -36,7 +37,8 @@ namespace Mazandasht.Desktop.Services
                     return DashboardLayoutFactory.CreateDefault(displayKey, pageId, privacyProfile, widthPx, heightPx);
 
                 var layout = Deserialize(Convert.ToString(value, CultureInfo.InvariantCulture));
-                return DashboardLayoutValidator.UpgradeSchema(layout);
+                ValidateLoaded(layout, displayKey, pageId, privacyProfile);
+                return layout;
             }
         }
 
@@ -50,7 +52,9 @@ namespace Mazandasht.Desktop.Services
                 var value = cmd.ExecuteScalar();
                 if (value == null || value == DBNull.Value || string.IsNullOrWhiteSpace(Convert.ToString(value, CultureInfo.InvariantCulture)))
                     return null;
-                return DashboardLayoutValidator.UpgradeSchema(Deserialize(Convert.ToString(value, CultureInfo.InvariantCulture)));
+                var layout = Deserialize(Convert.ToString(value, CultureInfo.InvariantCulture));
+                ValidateLoaded(layout, displayKey, pageId, privacyProfile);
+                return layout;
             }
         }
 
@@ -222,6 +226,16 @@ VALUES(@u,@a,'DashboardLayout',@k,@t,@d)", c, tx))
                 audit.Parameters.AddWithValue("@d", details);
                 audit.ExecuteNonQuery();
             }
+        }
+
+        private static void ValidateLoaded(DashboardLayoutDocument layout, string displayKey, string pageId, string privacyProfile)
+        {
+            if (!string.Equals(layout.DisplayKey, displayKey, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(layout.PageId, pageId, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(layout.PrivacyProfile, privacyProfile, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("کلیدهای نمایشگر، صفحه یا حریم خصوصی با رکورد ذخیره‌شده مطابقت ندارند.");
+            var errors = DashboardLayoutValidator.Validate(layout);
+            if (errors.Count > 0) throw new InvalidDataException("چیدمان ذخیره‌شده نامعتبر است: " + string.Join("؛ ", errors));
         }
 
         private static void ValidateLayout(DashboardLayoutDocument layout)
