@@ -54,8 +54,8 @@ namespace Mazandasht.Desktop.Views
 
         public WidgetDesignerWindow()
         {
-            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
-                throw new UnauthorizedAccessException("فقط مدیر مجاز به ورود به طراح چیدمان است.");
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
+                throw new UnauthorizedAccessException("فقط توسعه‌دهنده یا مدیر مجاز به ورود به طراح چیدمان است.");
 
             InitializeComponent();
             DisplayBox.ItemsSource = new[]
