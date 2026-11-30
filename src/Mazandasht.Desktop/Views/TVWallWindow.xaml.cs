@@ -466,7 +466,7 @@ namespace Mazandasht.Desktop.Views
 
         private void TogglePrivacy_Click(object sender, RoutedEventArgs e)
         {
-            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
             {
                 MessageBox.Show("فعال‌سازی پروفایل محرمانه فقط برای مدیر مجاز است.", "کنترل دسترسی", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
