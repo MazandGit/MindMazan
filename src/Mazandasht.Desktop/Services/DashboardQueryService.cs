@@ -12,9 +12,26 @@ namespace Mazandasht.Desktop.Services
         public decimal NetKg { get; set; }
     }
 
+    public sealed class DocumentStatusSummary
+    {
+        public string Status { get; set; }
+        public int Count { get; set; }
+    }
+
     /// <summary>Read-only dashboard queries. These values are recorded activity, not posted inventory.</summary>
     public static class DashboardQueryService
     {
+        public static List<DocumentStatusSummary> GetDocumentStatusSummary()
+        {
+            var rows = new List<DocumentStatusSummary>();
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(@"SELECT Status,COUNT(*) FROM Documents GROUP BY Status ORDER BY Status", c))
+            using (var reader = cmd.ExecuteReader())
+                while (reader.Read())
+                    rows.Add(new DocumentStatusSummary { Status = reader.GetString(0), Count = reader.GetInt32(1) });
+            return rows;
+        }
+
         public static List<DailyWeighSummary> GetLastSevenDaysWeighSummary()
         {
             var result = new List<DailyWeighSummary>();
