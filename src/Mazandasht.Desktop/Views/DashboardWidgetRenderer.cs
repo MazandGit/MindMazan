@@ -172,8 +172,14 @@ namespace Mazandasht.Desktop.Views
             var header = new StackPanel();
             header.Children.Add(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
             header.Children.Add(new TextBlock { Text = subtitle, FontSize = 10, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 5, 0, 0) });
-            var content = new StackPanel();
+            var contentHost = new ContentControl();
+            var content = new Grid();
+            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            Grid.SetRow(header, 0);
+            Grid.SetRow(contentHost, 1);
             content.Children.Add(header);
+            content.Children.Add(contentHost);
             return new Border
             {
                 Background = Brush("#CC111A22"),
@@ -183,15 +189,15 @@ namespace Mazandasht.Desktop.Views
                 Padding = new Thickness(16),
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 2, Opacity = 0.16 },
                 Child = content,
-                Tag = content
+                Tag = contentHost
             };
         }
 
         private static void AddPanelContent(Border panel, UIElement element)
         {
-            var stack = panel == null ? null : panel.Tag as StackPanel;
-            if (stack == null) throw new InvalidOperationException("Widget panel content host is unavailable.");
-            stack.Children.Add(element);
+            var host = panel == null ? null : panel.Tag as ContentControl;
+            if (host == null) throw new InvalidOperationException("Widget panel content host is unavailable.");
+            host.Content = element;
             panel.Tag = null;
         }
 
