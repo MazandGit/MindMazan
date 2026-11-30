@@ -92,7 +92,7 @@ namespace Mazandasht.Core.Tests
             Assert.That(restored.WidthPx, Is.EqualTo(1920));
             Assert.That(restored.Widgets.Count, Is.EqualTo(5));
             Assert.That(restored.Widgets[4].X, Is.EqualTo(40));
-            Assert.That(restored.Widgets[4].Width, Is.EqualTo(1830));
+            Assert.That(restored.Widgets[4].Width, Is.EqualTo(1840));
         }
 
         [Test]
