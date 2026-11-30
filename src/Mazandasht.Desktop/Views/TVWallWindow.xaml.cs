@@ -140,7 +140,7 @@ namespace Mazandasht.Desktop.Views
                 ClipToBounds = true
             };
             var stats = Database.GetDashboardStats();
-            foreach (var placement in layout.Widgets.OrderBy(w => w.ZIndex))
+            foreach (var placement in layout.Widgets.Where(w => w.IsVisible).OrderBy(w => w.ZIndex))
             {
                 FrameworkElement element = BuildPublishedWidget(placement, stats);
                 if (element == null) continue;
@@ -172,7 +172,14 @@ namespace Mazandasht.Desktop.Views
                     return CreateKpiCard("طرف‌حساب‌های فعال", stats.ActiveParties.ToString("N0", culture),
                         "اطلاعات پایه محلی", "#9CB8D4");
                 case DashboardWidgetTypes.WeighTrendSevenDays:
-                    return BuildWeighTrendChart() as FrameworkElement;
+                case DashboardWidgetTypes.WeighTrendColumnSevenDays:
+                    return DashboardWidgetRenderer.BuildColumnChart();
+                case DashboardWidgetTypes.WeighTrendLineSevenDays:
+                    return DashboardWidgetRenderer.BuildLineChart();
+                case DashboardWidgetTypes.DocumentStatusDonut:
+                    return DashboardWidgetRenderer.BuildDocumentStatusDonut();
+                case DashboardWidgetTypes.RecentWeighTicketsTable:
+                    return DashboardWidgetRenderer.BuildRecentWeighTicketsTable();
                 case DashboardWidgetTypes.MarketQuotes:
                     return BuildMarketPage() as FrameworkElement;
                 default:
