@@ -4,14 +4,22 @@ using System.Linq;
 
 namespace Mazandasht.Core.Domain
 {
+    /// <summary>Validates layout schema, widget registry, pixel bounds and collision policy.</summary>
     public static class DashboardLayoutValidator
     {
+        /// <summary>Current persisted JSON schema version.</summary>
         public const int CurrentSchemaVersion = 1;
+        /// <summary>Minimum supported reference canvas width.</summary>
         public const int MinimumWidth = 640;
+        /// <summary>Minimum supported reference canvas height.</summary>
         public const int MinimumHeight = 480;
+        /// <summary>Maximum supported canvas or widget dimension.</summary>
         public const int MaximumDimension = 16384;
+        /// <summary>Minimum widget width.</summary>
         public const int MinimumWidgetWidth = 120;
+        /// <summary>Minimum widget height.</summary>
         public const int MinimumWidgetHeight = 80;
+        /// <summary>Maximum number of widgets allowed in one page layout.</summary>
         public const int MaximumWidgets = 50;
 
         private static readonly HashSet<string> AllowedPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -29,6 +37,9 @@ namespace Mazandasht.Core.Domain
             DashboardWidgetTypes.MarketQuotes
         };
 
+        /// <summary>Upgrades legacy schema zero documents and rejects future schemas.</summary>
+        /// <param name="layout">Layout document to upgrade.</param>
+        /// <returns>The upgraded document.</returns>
         public static DashboardLayoutDocument UpgradeSchema(DashboardLayoutDocument layout)
         {
             if (layout == null) throw new ArgumentNullException(nameof(layout));
@@ -41,6 +52,9 @@ namespace Mazandasht.Core.Domain
             return layout;
         }
 
+        /// <summary>Returns all validation errors for a layout; an empty list means valid.</summary>
+        /// <param name="layout">Layout to validate.</param>
+        /// <returns>Validation messages.</returns>
         public static IList<string> Validate(DashboardLayoutDocument layout)
         {
             var errors = new List<string>();
@@ -102,6 +116,9 @@ namespace Mazandasht.Core.Domain
             return errors;
         }
 
+        /// <summary>Returns identifier pairs for intersecting widget rectangles.</summary>
+        /// <param name="layout">Layout to inspect.</param>
+        /// <returns>Pairs of overlapping widget identifiers.</returns>
         public static IList<string> FindOverlaps(DashboardLayoutDocument layout)
         {
             var overlaps = new List<string>();
@@ -120,6 +137,10 @@ namespace Mazandasht.Core.Domain
             return overlaps;
         }
 
+        /// <summary>Checks whether two widget rectangles intersect with positive area.</summary>
+        /// <param name="a">First widget.</param>
+        /// <param name="b">Second widget.</param>
+        /// <returns>True when the rectangles intersect.</returns>
         public static bool Intersects(DashboardWidgetPlacement a, DashboardWidgetPlacement b)
         {
             if (a == null || b == null) return false;
@@ -129,12 +150,21 @@ namespace Mazandasht.Core.Domain
                 && (long)a.Y + a.Height > b.Y;
         }
 
+        /// <summary>Rounds a coordinate or dimension to the nearest positive grid step.</summary>
+        /// <param name="value">Input value.</param>
+        /// <param name="step">Grid step; must be positive.</param>
+        /// <returns>Snapped integer value.</returns>
         public static int SnapToGrid(int value, int step)
         {
             if (step < 1) throw new ArgumentOutOfRangeException(nameof(step));
             return (int)Math.Round(value / (double)step, MidpointRounding.AwayFromZero) * step;
         }
 
+        /// <summary>Clamps a coordinate so an item of the supplied size stays inside its extent.</summary>
+        /// <param name="value">Requested coordinate.</param>
+        /// <param name="extent">Canvas extent.</param>
+        /// <param name="size">Item size.</param>
+        /// <returns>Clamped coordinate.</returns>
         public static int ClampCoordinate(int value, int extent, int size)
         {
             if (extent < 1 || size < 1 || size > extent) throw new ArgumentOutOfRangeException();
