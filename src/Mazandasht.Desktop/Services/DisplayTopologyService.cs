@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Interop;
 using Forms = System.Windows.Forms;
 
 namespace Mazandasht.Desktop.Services
@@ -12,6 +13,24 @@ namespace Mazandasht.Desktop.Services
         public static Forms.Screen GetPrimaryScreen()
         {
             return Forms.Screen.AllScreens.FirstOrDefault(s => s.Primary);
+        }
+
+        public static Forms.Screen GetScreenByKey(string displayKey)
+        {
+            if (string.Equals(displayKey, "PRIMARY", StringComparison.OrdinalIgnoreCase))
+                return GetPrimaryScreen();
+            if (string.Equals(displayKey, "SECONDARY", StringComparison.OrdinalIgnoreCase))
+                return GetSecondaryScreen();
+            throw new ArgumentException("شناسه نمایشگر معتبر نیست.", nameof(displayKey));
+        }
+
+        public static string GetDisplayKeyForWindow(Window window)
+        {
+            if (window == null) throw new ArgumentNullException(nameof(window));
+            var handle = new WindowInteropHelper(window).Handle;
+            if (handle == IntPtr.Zero) return GetSecondaryScreen() == null ? "PRIMARY" : "SECONDARY";
+            var screen = Forms.Screen.FromHandle(handle);
+            return screen.Primary ? "PRIMARY" : "SECONDARY";
         }
 
         public static Forms.Screen GetSecondaryScreen()
