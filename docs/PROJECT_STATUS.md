@@ -85,13 +85,13 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - آزمون نصب/اجرا روی Windows 8.1 واقعی، دو مانیتور و DPI ترکیبی.
 
 ### شواهد Build و Test
-- GitHub Actions Run #153: PASS روی Windows Server 2022، کد commit 124ccabbb6ad6b937deddc28c82109c9ed11adef.
+- GitHub Actions Run #154: PASS روی Windows Server 2022، کد commit cb8257d414328ae4f1d2412169ee1d6c0dc54d0e.
 - Restore: PASS.
 - تست‌های خودکار دامنه: 22/22 PASS (شامل 13 آزمون Layout Designer).
 - Build دسکتاپ WPF x64: PASS.
-- Artifact: mazandasht-foundation-win-x64، ID=15422960016، اندازه 2,322,328 bytes.
-- SHA-256 فایل ZIP Artifact: 0b14afc39bd88ecdeee81a88bdd14497d187b6a169e57f6f76ecea52c2472739.
-- اعتبار Artifact تا 2026-12-14 20:42 UTC.
+- Artifact: mazandasht-foundation-win-x64، ID=15422645547، اندازه 2,323,225 bytes.
+- SHA-256 فایل ZIP Artifact: 7bfd01756352e2137346e50e95353027c4502d668b207856bb3149a8e66930c5.
+- اعتبار Artifact تا 2026-12-14 20:44 UTC.
 - این شواهد Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرای Windows 8.1 واقعی انجام نشده است.
 - این شواهد فقط Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرا روی Windows 8.1 Update x64 و دو مانیتور واقعی هنوز انجام نشده است.
 
