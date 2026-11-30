@@ -57,6 +57,17 @@ namespace Mazandasht.Core.Tests
             Assert.That(DashboardLayoutValidator.SnapToGrid(-11, 20), Is.EqualTo(-20));
         }
 
+        [TestCase("OPERATOR", false, false)]
+        [TestCase("ACCOUNTANT", false, false)]
+        [TestCase("MANAGER", false, true)]
+        [TestCase("ADMIN", false, true)]
+        [TestCase("DEVELOPER", false, true)]
+        [TestCase("OPERATOR", true, true)]
+        public void LayoutManagementRequiresPrivilegedRole(string role, bool isAdministrator, bool expected)
+        {
+            Assert.That(DashboardLayoutValidator.CanManageLayouts(role, isAdministrator), Is.EqualTo(expected));
+        }
+
         [TestCase("PUBLIC", "OPERATOR", false, true)]
         [TestCase("PUBLIC", "MANAGER", false, true)]
         [TestCase("MANAGEMENT", "OPERATOR", false, false)]
