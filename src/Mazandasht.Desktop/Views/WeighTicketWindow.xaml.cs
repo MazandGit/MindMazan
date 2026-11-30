@@ -63,9 +63,12 @@ namespace Mazandasht.Desktop.Views
             if (!Enum.TryParse(Convert.ToString(directionItem.Tag, CultureInfo.InvariantCulture), true, out direction))
                 throw new ArgumentException("جهت گردکردن معتبر نیست.");
             int decimalPlaces = 2;
-            if (!int.TryParse(NormalizeDigits(RoundingDecimalPlacesBox.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out decimalPlaces))
+            decimal step = 1m;
+            if (mode == Mazandasht.Core.Domain.WeightRoundingMode.DecimalPlaces
+                && !int.TryParse(NormalizeDigits(RoundingDecimalPlacesBox.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out decimalPlaces))
                 throw new ArgumentException("تعداد رقم اعشار باید عدد صحیح باشد.");
-            decimal step = ParseWeight(RoundingStepBox.Text, "گام گردکردن");
+            if (mode == Mazandasht.Core.Domain.WeightRoundingMode.Step)
+                step = ParseWeight(RoundingStepBox.Text, "گام گردکردن");
             return new Mazandasht.Core.Domain.WeightRoundingPolicy {
                 Mode = mode, Direction = direction, DecimalPlaces = decimalPlaces, StepKg = step
             };
