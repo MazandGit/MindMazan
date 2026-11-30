@@ -23,7 +23,11 @@
 - Added automatic second-screen launch, display hot-plug handling, and subtle translucent Executive glass surfaces.
 - Added source and local fetch timestamps, explicit IRT/Toman vs IRR/Rial display, TLS 1.2 and bounded API response reading.
 - Added persisted TV Wall rotation/page/provider settings.
+- Added native WPF Widget Designer with Grid + Pixel reference geometry, snap, drag/resize, precise properties, duplicate/delete, 50-step undo/redo and design-only preview.
+- Added manager-gated layout drafts, transactional publish snapshots, version history and restore-previous-to-draft.
+- Added initial live widget registry for real operations aggregates and cached market quotes; TV Wall now renders published layouts read-only.
+- Added SQLite DashboardLayouts and DashboardLayoutVersions tables and layout validation tests.
 - Added optional NerkhAra, Tabloo and Frankfurter v2 market data readers with local cache.
 - Added anonymous HTTPS JSON custom-provider adapter with URL validation.
 - Applied Executive Dark palette and main-window TV Wall entry point.
-- Full Grid+Pixel editor, threshold approval, developer key recovery and full operational report modules remain pending.
+- Mixed-DPI Windows 8.1 hardware acceptance, threshold approval, developer key recovery and full operational report modules remain pending.
