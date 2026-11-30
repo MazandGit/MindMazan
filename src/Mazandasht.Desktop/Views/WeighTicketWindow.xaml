@@ -30,6 +30,37 @@
       <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="وزن ناخالص (kg) *"/><TextBox x:Name="GrossBox" Margin="0,5,0,0"/></StackPanel>
       <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="وزن تار (kg) *"/><TextBox x:Name="TareBox" Margin="0,5,0,0"/></StackPanel>
      </Grid>
+     <TextBlock Text="سیاست گردکردن وزن نهایی" Margin="0,0,0,5"/>
+     <Grid Margin="0,0,0,13">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0">
+       <TextBlock Text="روش گردکردن" Foreground="#91A399" FontSize="10"/>
+       <ComboBox x:Name="RoundingModeBox" Margin="0,4,0,0" SelectionChanged="RoundingModeBox_SelectionChanged">
+        <ComboBoxItem Content="بدون گردکردن" Tag="None"/>
+        <ComboBoxItem Content="تعداد رقم اعشار" Tag="DecimalPlaces"/>
+        <ComboBoxItem Content="گام مشخص (kg)" Tag="Step"/>
+       </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,0,0">
+       <TextBlock Text="جهت گردکردن" Foreground="#91A399" FontSize="10"/>
+       <ComboBox x:Name="RoundingDirectionBox" Margin="0,4,0,0">
+        <ComboBoxItem Content="نزدیک‌ترین" Tag="Nearest"/>
+        <ComboBoxItem Content="به بالا" Tag="Up"/>
+        <ComboBoxItem Content="به پایین" Tag="Down"/>
+       </ComboBox>
+      </StackPanel>
+     </Grid>
+     <Grid Margin="0,0,0,13">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0">
+       <TextBlock Text="تعداد رقم اعشار (۰ تا ۶)" Foreground="#91A399" FontSize="10"/>
+       <TextBox x:Name="RoundingDecimalPlacesBox" Text="2" Margin="0,4,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,0,0">
+       <TextBlock Text="گام وزن (kg)" Foreground="#91A399" FontSize="10"/>
+       <TextBox x:Name="RoundingStepBox" Text="5" Margin="0,4,0,0"/>
+      </StackPanel>
+     </Grid>
      <Border Background="#0F1E18" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
        <TextBlock Text="وزن خالص محاسبه‌شده:" Foreground="#91A399" VerticalAlignment="Center"/>
