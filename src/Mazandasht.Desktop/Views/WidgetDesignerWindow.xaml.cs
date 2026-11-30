@@ -400,7 +400,7 @@ namespace Mazandasht.Desktop.Views
                 Background = Brush("#D0182933"),
                 BorderBrush = Brush(_selected != null && _selected.Id == widget.Id ? "#B9D98B" : "#52636F"),
                 BorderThickness = new Thickness(_selected != null && _selected.Id == widget.Id ? 2 : 1),
-                Tag = widget, Child = content, Cursor = Cursors.SizeAll
+                Tag = widget, Cursor = Cursors.SizeAll
             };
             card.MouseLeftButtonDown += Widget_MouseLeftButtonDown;
             card.MouseMove += Widget_MouseMove;
