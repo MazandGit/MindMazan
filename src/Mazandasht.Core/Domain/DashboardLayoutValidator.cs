@@ -160,6 +160,38 @@ namespace Mazandasht.Core.Domain
             return (int)Math.Round(value / (double)step, MidpointRounding.AwayFromZero) * step;
         }
 
+        /// <summary>
+        /// Calculates a widget dimension from the total accumulated pointer delta of a resize gesture.
+        /// DragDelta events are incremental, so callers must accumulate their deltas before calling this method.
+        /// </summary>
+        /// <param name="startSize">Dimension before the resize gesture.</param>
+        /// <param name="accumulatedPointerDelta">Total pointer movement in viewport coordinates.</param>
+        /// <param name="zoom">Canvas zoom factor, for example 0.45 for 45 percent.</param>
+        /// <param name="gridStep">Grid step in reference pixels.</param>
+        /// <param name="snapEnabled">Whether the resulting dimension snaps to the grid.</param>
+        /// <param name="minimum">Minimum allowed dimension.</param>
+        /// <param name="maximum">Maximum allowed dimension based on remaining canvas space.</param>
+        /// <returns>A rounded, optionally snapped and bounded dimension.</returns>
+        public static int CalculateResizedDimension(int startSize, double accumulatedPointerDelta,
+            double zoom, int gridStep, bool snapEnabled, int minimum, int maximum)
+        {
+            if (startSize < 1) throw new ArgumentOutOfRangeException(nameof(startSize));
+            if (double.IsNaN(accumulatedPointerDelta) || double.IsInfinity(accumulatedPointerDelta))
+                throw new ArgumentOutOfRangeException(nameof(accumulatedPointerDelta));
+            if (double.IsNaN(zoom) || double.IsInfinity(zoom) || zoom <= 0)
+                throw new ArgumentOutOfRangeException(nameof(zoom));
+            if (minimum < 1 || maximum < minimum) throw new ArgumentOutOfRangeException(nameof(maximum));
+
+            double requested = startSize + accumulatedPointerDelta / zoom;
+            if (double.IsNaN(requested) || double.IsInfinity(requested)
+                || requested > int.MaxValue || requested < int.MinValue)
+                throw new ArgumentOutOfRangeException(nameof(accumulatedPointerDelta));
+
+            int result = (int)Math.Round(requested, MidpointRounding.AwayFromZero);
+            if (snapEnabled) result = SnapToGrid(result, gridStep);
+            return Math.Max(minimum, Math.Min(result, maximum));
+        }
+
         /// <summary>Clamps a coordinate so an item of the supplied size stays inside its extent.</summary>
         /// <param name="value">Requested coordinate.</param>
         /// <param name="extent">Canvas extent.</param>
