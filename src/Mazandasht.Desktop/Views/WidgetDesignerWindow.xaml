@@ -33,7 +33,7 @@
    <WrapPanel VerticalAlignment="Center">
     <StackPanel Margin="4,2,12,2">
      <TextBlock Text="نمایشگر" Foreground="#91A1AB" FontSize="10"/>
-     <ComboBox x:Name="DisplayBox" Width="130" Margin="0,4,0,0"/>
+     <ComboBox x:Name="DisplayBox" Width="130" Margin="0,4,0,0" SelectionChanged="DisplayBox_SelectionChanged"/>
     </StackPanel>
     <StackPanel Margin="4,2,12,2">
      <TextBlock Text="صفحه" Foreground="#91A1AB" FontSize="10"/>
