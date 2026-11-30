@@ -22,25 +22,35 @@ namespace Mazandasht.Core.Tests
             Assert.That(WeightMath.ApplyRounding(90.12345m, policy), Is.EqualTo(90.12345m));
         }
 
-        [TestCase(90.126m, 2, WeightRoundingDirection.Nearest, 90.13m)]
-        [TestCase(90.121m, 2, WeightRoundingDirection.Down, 90.12m)]
-        [TestCase(90.121m, 2, WeightRoundingDirection.Up, 90.13m)]
-        public void DecimalWeightRoundingUsesConfiguredDirection(decimal value, int places, WeightRoundingDirection direction, decimal expected)
+        [Test]
+        public void DecimalWeightRoundingUsesConfiguredDirection()
         {
-            Assert.That(WeightMath.ApplyRounding(value, new WeightRoundingPolicy {
-                Mode = WeightRoundingMode.DecimalPlaces, DecimalPlaces = places, Direction = direction
-            }), Is.EqualTo(expected));
+            Assert.That(WeightMath.ApplyRounding(90.126m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.DecimalPlaces, DecimalPlaces = 2, Direction = WeightRoundingDirection.Nearest
+            }), Is.EqualTo(90.13m));
+            Assert.That(WeightMath.ApplyRounding(90.121m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.DecimalPlaces, DecimalPlaces = 2, Direction = WeightRoundingDirection.Down
+            }), Is.EqualTo(90.12m));
+            Assert.That(WeightMath.ApplyRounding(90.121m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.DecimalPlaces, DecimalPlaces = 2, Direction = WeightRoundingDirection.Up
+            }), Is.EqualTo(90.13m));
         }
 
-        [TestCase(122.4, WeightRoundingDirection.Nearest, 120)]
-        [TestCase(122.4, WeightRoundingDirection.Down, 120)]
-        [TestCase(122.4, WeightRoundingDirection.Up, 125)]
-        [TestCase(123.1, WeightRoundingDirection.Nearest, 125)]
-        public void StepWeightRoundingUsesConfiguredDirection(decimal value, WeightRoundingDirection direction, decimal expected)
+        [Test]
+        public void StepWeightRoundingUsesConfiguredDirection()
         {
-            Assert.That(WeightMath.ApplyRounding(value, new WeightRoundingPolicy {
-                Mode = WeightRoundingMode.Step, StepKg = 5m, Direction = direction
-            }), Is.EqualTo(expected));
+            Assert.That(WeightMath.ApplyRounding(122.4m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.Step, StepKg = 5m, Direction = WeightRoundingDirection.Nearest
+            }), Is.EqualTo(120m));
+            Assert.That(WeightMath.ApplyRounding(122.4m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.Step, StepKg = 5m, Direction = WeightRoundingDirection.Down
+            }), Is.EqualTo(120m));
+            Assert.That(WeightMath.ApplyRounding(122.4m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.Step, StepKg = 5m, Direction = WeightRoundingDirection.Up
+            }), Is.EqualTo(125m));
+            Assert.That(WeightMath.ApplyRounding(123.1m, new WeightRoundingPolicy {
+                Mode = WeightRoundingMode.Step, StepKg = 5m, Direction = WeightRoundingDirection.Nearest
+            }), Is.EqualTo(125m));
         }
 
         [Test]
