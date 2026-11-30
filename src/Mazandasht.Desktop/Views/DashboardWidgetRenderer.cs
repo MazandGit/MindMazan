@@ -45,7 +45,7 @@ namespace Mazandasht.Desktop.Views
                 plot.Children.Add(line);
                 Panel.SetZIndex(line, 2);
             }
-            root.Child = plot;
+            AddPanelContent(root, plot);
             return root;
         }
 
@@ -76,7 +76,7 @@ namespace Mazandasht.Desktop.Views
                 plot.Children.Add(col);
             }
             if (max <= 0m) plot.Children.Add(new TextBlock { Text = "داده‌ای برای نمایش وجود ندارد.", Foreground = Brush("#A7B5BE"), HorizontalAlignment = HorizontalAlignment.Center });
-            root.Child = plot;
+            AddPanelContent(root, plot);
             return root;
         }
 
@@ -127,7 +127,7 @@ namespace Mazandasht.Desktop.Views
                 legend.Children.Add(line);
             }
             Grid.SetColumn(legend, 1); grid.Children.Add(legend);
-            root.Child = grid;
+            AddPanelContent(root, grid);
             return root;
         }
 
@@ -163,7 +163,7 @@ namespace Mazandasht.Desktop.Views
             AddColumn(grid, "تار kg", "TareKg", 100, "N2");
             AddColumn(grid, "خالص kg", "NetKg", 110, "N2");
             AddColumn(grid, "وضعیت", "Status", 95);
-            root.Child = grid;
+            AddPanelContent(root, grid);
             return root;
         }
 
@@ -172,11 +172,9 @@ namespace Mazandasht.Desktop.Views
             var header = new StackPanel();
             header.Children.Add(new TextBlock { Text = title, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
             header.Children.Add(new TextBlock { Text = subtitle, FontSize = 10, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 5, 0, 0) });
-            var content = new Grid();
-            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            Grid.SetRow(header, 0); content.Children.Add(header);
-            var border = new Border
+            var content = new StackPanel();
+            content.Children.Add(header);
+            return new Border
             {
                 Background = Brush("#CC111A22"),
                 BorderBrush = Brush("#664D606D"),
@@ -184,9 +182,17 @@ namespace Mazandasht.Desktop.Views
                 CornerRadius = new CornerRadius(15),
                 Padding = new Thickness(16),
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 2, Opacity = 0.16 },
-                Child = content
+                Child = content,
+                Tag = content
             };
-            return border;
+        }
+
+        private static void AddPanelContent(Border panel, UIElement element)
+        {
+            var stack = panel == null ? null : panel.Tag as StackPanel;
+            if (stack == null) throw new InvalidOperationException("Widget panel content host is unavailable.");
+            stack.Children.Add(element);
+            panel.Tag = null;
         }
 
         private static PathGeometry CreateDonutSegment(double cx, double cy, double outer, double inner, double start, double sweep)
