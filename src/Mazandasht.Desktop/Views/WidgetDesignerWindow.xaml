@@ -37,7 +37,7 @@
     </StackPanel>
     <StackPanel Margin="4,2,12,2">
      <TextBlock Text="صفحه" Foreground="#91A1AB" FontSize="10"/>
-     <ComboBox x:Name="PageBox" Width="150" Margin="0,4,0,0"/>
+     <ComboBox x:Name="PageBox" Width="150" Margin="0,4,0,0" SelectionChanged="PageBox_SelectionChanged"/>
     </StackPanel>
     <StackPanel Margin="4,2,12,2">
      <TextBlock Text="حریم خصوصی" Foreground="#91A1AB" FontSize="10"/>
@@ -122,12 +122,13 @@
       <TextBlock Text="مشخصات ویجت" FontSize="15" FontWeight="SemiBold"/>
       <TextBlock x:Name="SelectedWidgetText" Text="هیچ ویجتی انتخاب نشده است" Foreground="#91A1AB" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,14"/>
       <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <StackPanel Grid.Column="0" Margin="0,0,5,9">
+       <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,5,9">
         <TextBlock Text="X (px)" Foreground="#91A1AB" FontSize="10"/>
         <TextBox x:Name="XBox" Margin="0,4,0,0"/>
        </StackPanel>
-       <StackPanel Grid.Column="1" Margin="5,0,0,9">
+       <StackPanel Grid.Row="0" Grid.Column="1" Margin="5,0,0,9">
         <TextBlock Text="Y (px)" Foreground="#91A1AB" FontSize="10"/>
         <TextBox x:Name="YBox" Margin="0,4,0,0"/>
        </StackPanel>
@@ -141,7 +142,7 @@
        </StackPanel>
       </Grid>
       <Button Content="اعمال مشخصات دقیق" Click="ApplyProperties_Click" Background="#176B4D" Margin="0,2,0,12"/>
-      <Divider/>
+      <Border Height="1" Background="#34434E" Margin="0,4"/>
       <TextBlock Text="مدیریت انتخاب" FontSize="12" FontWeight="SemiBold" Margin="0,12,0,8"/>
       <Button Content="تکثیر ویجت" Click="DuplicateWidget_Click" Margin="0,0,0,7"/>
       <Button Content="حذف ویجت" Click="DeleteWidget_Click" Background="#402C32" Margin="0,0,0,7"/>
