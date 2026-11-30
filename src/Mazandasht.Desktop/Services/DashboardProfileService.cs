@@ -78,7 +78,7 @@ namespace Mazandasht.Desktop.Services
 
         public static void Save(DashboardProfileSettings settings)
         {
-            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
                 throw new UnauthorizedAccessException("فقط توسعه‌دهنده یا مدیر مجاز به تغییر چیدمان TV Wall است.");
 
             settings = Normalize(settings);
