@@ -555,8 +555,19 @@ namespace Mazandasht.Desktop.Views
             if (widget == null) return;
             SelectWidget(widget);
             if (widget.IsLocked) { e.Handled = true; return; }
+            _dragGroupWidgets = string.IsNullOrWhiteSpace(widget.GroupId)
+                ? new List<DashboardWidgetPlacement> { widget }
+                : _layout.Widgets.Where(w => w.GroupId == widget.GroupId).ToList();
+            if (_dragGroupWidgets.Any(w => w.IsLocked))
+            {
+                _dragGroupWidgets.Clear();
+                MessageBox.Show("یکی از اعضای این گروه قفل است؛ ابتدا قفل تمام اعضا را باز کنید.");
+                e.Handled = true;
+                return;
+            }
             PushUndo();
-            _dragElement = card;
+            _dragStartPositions = _dragGroupWidgets.ToDictionary(w => w.Id, w => new Point(w.X, w.Y));
+            _dragElement = widget;
             _dragStart = e.GetPosition(DesignCanvas);
             _dragStartX = widget.X;
             _dragStartY = widget.Y;
@@ -569,19 +580,33 @@ namespace Mazandasht.Desktop.Views
         {
             if (!_dragging || _dragElement == null || e.LeftButton != MouseButtonState.Pressed) return;
             var point = e.GetPosition(DesignCanvas);
-            var widget = _dragElement.Tag as DashboardWidgetPlacement;
-            if (widget == null) return;
-            int x = _dragStartX + (int)Math.Round(point.X - _dragStart.X, MidpointRounding.AwayFromZero);
-            int y = _dragStartY + (int)Math.Round(point.Y - _dragStart.Y, MidpointRounding.AwayFromZero);
+            int deltaX = (int)Math.Round(point.X - _dragStart.X, MidpointRounding.AwayFromZero);
+            int deltaY = (int)Math.Round(point.Y - _dragStart.Y, MidpointRounding.AwayFromZero);
             if (_layout.SnapEnabled)
             {
-                x = DashboardLayoutValidator.SnapToGrid(x, _layout.GridStepX);
-                y = DashboardLayoutValidator.SnapToGrid(y, _layout.GridStepY);
+                deltaX = DashboardLayoutValidator.SnapToGrid(deltaX, _layout.GridStepX);
+                deltaY = DashboardLayoutValidator.SnapToGrid(deltaY, _layout.GridStepY);
             }
-            widget.X = DashboardLayoutValidator.ClampCoordinate(x, _layout.WidthPx, widget.Width);
-            widget.Y = DashboardLayoutValidator.ClampCoordinate(y, _layout.HeightPx, widget.Height);
-            Canvas.SetLeft(_dragElement, widget.X);
-            Canvas.SetTop(_dragElement, widget.Y);
+
+            int minX = _dragGroupWidgets.Min(w => (int)_dragStartPositions[w.Id].X);
+            int minY = _dragGroupWidgets.Min(w => (int)_dragStartPositions[w.Id].Y);
+            int maxX = _dragGroupWidgets.Max(w => (int)_dragStartPositions[w.Id].X + w.Width);
+            int maxY = _dragGroupWidgets.Max(w => (int)_dragStartPositions[w.Id].Y + w.Height);
+            deltaX = Math.Max(-minX, Math.Min(deltaX, _layout.WidthPx - maxX));
+            deltaY = Math.Max(-minY, Math.Min(deltaY, _layout.HeightPx - maxY));
+
+            foreach (var widget in _dragGroupWidgets)
+            {
+                var origin = _dragStartPositions[widget.Id];
+                widget.X = (int)origin.X + deltaX;
+                widget.Y = (int)origin.Y + deltaY;
+                var card = FindCard(widget.Id);
+                if (card != null)
+                {
+                    Canvas.SetLeft(card, widget.X);
+                    Canvas.SetTop(card, widget.Y);
+                }
+            }
             UpdatePropertyFields();
         }
 
@@ -589,18 +614,32 @@ namespace Mazandasht.Desktop.Views
         {
             if (!_dragging) return;
             _dragging = false;
-            if (_dragElement != null) _dragElement.ReleaseMouseCapture();
+            if (_dragElement != null)
+            {
+                var card = FindCard(_dragElement.Id);
+                if (card != null) card.ReleaseMouseCapture();
+            }
             _dragElement = null;
             var errors = DashboardLayoutValidator.Validate(_layout);
             if (errors.Count > 0)
             {
-                var widget = _selected;
-                if (widget != null) { widget.X = _dragStartX; widget.Y = _dragStartY; }
+                foreach (var widget in _dragGroupWidgets)
+                {
+                    Point origin;
+                    if (_dragStartPositions.TryGetValue(widget.Id, out origin))
+                    {
+                        widget.X = (int)origin.X;
+                        widget.Y = (int)origin.Y;
+                    }
+                }
                 RenderCanvas();
-                MessageBox.Show("این جابه‌جایی با سیاست چیدمان سازگار نیست؛ موقعیت قبلی بازگردانده شد.",
+                MessageBox.Show("این جابه‌جایی با سیاست چیدمان سازگار نیست؛ موقعیت قبلی تمام اعضای گروه بازگردانده شد.",
                     "هم‌پوشانی یا محدوده نامعتبر", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else MarkDirty("موقعیت ویجت تغییر کرد.");
+            else
+                MarkDirty(_dragGroupWidgets.Count > 1 ? "گروه ویجت‌ها جابه‌جا شد." : "موقعیت ویجت تغییر کرد.");
+            _dragGroupWidgets.Clear();
+            _dragStartPositions.Clear();
             e.Handled = true;
         }
 
@@ -1025,24 +1064,24 @@ namespace Mazandasht.Desktop.Views
             {
                 targetWidth = _layout.WidthPx; targetHeight = _layout.HeightPx;
             }
-            double scaleX = (double)targetWidth / _layout.WidthPx;
-            double scaleY = (double)targetHeight / _layout.HeightPx;
+            double scale = Math.Min((double)targetWidth / _layout.WidthPx, (double)targetHeight / _layout.HeightPx);
+            double offsetX = (targetWidth - _layout.WidthPx * scale) / 2.0;
+            double offsetY = (targetHeight - _layout.HeightPx * scale) / 2.0;
             var canvas = new Canvas { Width = targetWidth, Height = targetHeight, Background = Brush("#101B24"), ClipToBounds = true };
             foreach (var widget in _layout.Widgets.Where(w => w.IsVisible).OrderBy(w => w.ZIndex))
             {
                 var item = FindCatalogItem(widget.Type);
-                double scale = Math.Min(scaleX, scaleY);
                 var content = new StackPanel();
                 content.Children.Add(new TextBlock { Text = item == null ? widget.Type : item.Title, FontSize = 18 * scale, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2"), TextWrapping = TextWrapping.Wrap });
                 content.Children.Add(new TextBlock { Text = "پیش‌نمایش چیدمان • داده زنده در این پنجره بارگذاری نمی‌شود", FontSize = 11 * scale, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 12 * scale, 0, 0), TextWrapping = TextWrapping.Wrap });
                 var card = new Border
                 {
-                    Width = widget.Width * scaleX, Height = widget.Height * scaleY,
+                    Width = widget.Width * scale, Height = widget.Height * scale,
                     Padding = new Thickness(16 * scale), CornerRadius = new CornerRadius(12 * scale),
                     Background = Brush("#D0182933"), BorderBrush = Brush("#52636F"), BorderThickness = new Thickness(1),
                     Child = content
                 };
-                Canvas.SetLeft(card, widget.X * scaleX); Canvas.SetTop(card, widget.Y * scaleY); Canvas.SetZIndex(card, widget.ZIndex);
+                Canvas.SetLeft(card, offsetX + widget.X * scale); Canvas.SetTop(card, offsetY + widget.Y * scale); Canvas.SetZIndex(card, widget.ZIndex);
                 canvas.Children.Add(card);
             }
             var preview = new Window
