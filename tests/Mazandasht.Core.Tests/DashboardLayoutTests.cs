@@ -108,6 +108,81 @@ namespace Mazandasht.Core.Tests
         }
 
         [Test]
+        public void SchemaOneLayoutsUpgradeWithVisibleUnlockedLayers()
+        {
+            var layout = CreateLayout();
+            layout.SchemaVersion = 1;
+            layout.Widgets[0].IsVisible = false;
+            layout.Widgets[0].IsLocked = true;
+            layout.Widgets[0].GroupId = "legacy";
+            DashboardLayoutValidator.UpgradeSchema(layout);
+            Assert.That(layout.SchemaVersion, Is.EqualTo(2));
+            Assert.That(layout.Widgets[0].IsVisible, Is.True);
+            Assert.That(layout.Widgets[0].IsLocked, Is.False);
+            Assert.That(layout.Widgets[0].GroupId, Is.Null);
+        }
+
+        [Test]
+        public void AdvancedWidgetTypesRespectPageAndPrivacyRegistry()
+        {
+            var layout = CreateLayout();
+            layout.Widgets.Add(new DashboardWidgetPlacement {
+                Id = "donut", Type = DashboardWidgetTypes.DocumentStatusDonut,
+                X = 40, Y = 700, Width = 500, Height = 300, ZIndex = 8
+            });
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+            layout.Widgets.Add(new DashboardWidgetPlacement {
+                Id = "private-table", Type = DashboardWidgetTypes.RecentWeighTicketsTable,
+                X = 560, Y = 700, Width = 900, Height = 300, ZIndex = 9
+            });
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Not.Empty);
+            layout.PrivacyProfile = "MANAGEMENT";
+            Assert.That(DashboardLayoutValidator.Validate(layout), Is.Empty);
+        }
+
+        [TestCase(1920, 1080)]
+        [TestCase(2560, 1440)]
+        [TestCase(3840, 2160)]
+        public void OperationalAndTvWallTemplatesFitSupportedResolutions(int width, int height)
+        {
+            var current = DashboardLayoutFactory.CreateDefault("SECONDARY", "ops", "PUBLIC", width, height);
+            var operational = DashboardLayoutTemplateFactory.Create("ops.operational", current);
+            var tvWall = DashboardLayoutTemplateFactory.Create("ops.tvwall", current);
+            Assert.That(DashboardLayoutValidator.Validate(operational), Is.Empty);
+            Assert.That(DashboardLayoutValidator.Validate(tvWall), Is.Empty);
+            Assert.That(operational.Widgets.Any(w => w.Type == DashboardWidgetTypes.WeighTrendColumnSevenDays), Is.True);
+            Assert.That(tvWall.Widgets.Any(w => w.Type == DashboardWidgetTypes.WeighTrendLineSevenDays), Is.True);
+        }
+
+        [Test]
+        public void ManagementTemplateRequiresManagementProfileAndContainsAnalyticalWidgets()
+        {
+            var publicLayout = DashboardLayoutFactory.CreateDefault("SECONDARY", "ops", "PUBLIC", 1920, 1080);
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                DashboardLayoutTemplateFactory.Create("ops.management", publicLayout));
+            publicLayout.PrivacyProfile = "MANAGEMENT";
+            var management = DashboardLayoutTemplateFactory.Create("ops.management", publicLayout);
+            Assert.That(DashboardLayoutValidator.Validate(management), Is.Empty);
+            Assert.That(management.Widgets.Any(w => w.Type == DashboardWidgetTypes.DocumentStatusDonut), Is.True);
+            Assert.That(management.Widgets.Any(w => w.Type == DashboardWidgetTypes.RecentWeighTicketsTable), Is.True);
+        }
+
+        [Test]
+        public void LayerMetadataSurvivesJsonRoundTrip()
+        {
+            var layout = CreateLayout();
+            layout.Widgets[0].GroupId = "group-a";
+            layout.Widgets[0].IsLocked = true;
+            layout.Widgets[1].IsVisible = false;
+            var serializer = new JavaScriptSerializer();
+            var restored = DashboardLayoutValidator.UpgradeSchema(
+                serializer.Deserialize<DashboardLayoutDocument>(serializer.Serialize(layout)));
+            Assert.That(restored.Widgets[0].GroupId, Is.EqualTo("group-a"));
+            Assert.That(restored.Widgets[0].IsLocked, Is.True);
+            Assert.That(restored.Widgets[1].IsVisible, Is.False);
+        }
+
+        [Test]
         public void ClampKeepsWidgetInsideCanvas()
         {
             Assert.That(DashboardLayoutValidator.ClampCoordinate(1900, 1920, 420), Is.EqualTo(1500));
