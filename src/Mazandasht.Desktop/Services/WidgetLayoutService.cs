@@ -27,6 +27,7 @@ namespace Mazandasht.Desktop.Services
         public static DashboardLayoutDocument LoadDraft(string displayKey, string pageId,
             string privacyProfile, int widthPx, int heightPx)
         {
+            EnsureProfileReadAllowed(privacyProfile);
             string key = BuildKey(displayKey, pageId, privacyProfile);
             using (var c = Database.Open())
             using (var cmd = new SQLiteCommand("SELECT DraftJson FROM DashboardLayouts WHERE LayoutKey=@k", c))
@@ -44,6 +45,7 @@ namespace Mazandasht.Desktop.Services
 
         public static DashboardLayoutDocument LoadPublished(string displayKey, string pageId, string privacyProfile)
         {
+            EnsureProfileReadAllowed(privacyProfile);
             string key = BuildKey(displayKey, pageId, privacyProfile);
             using (var c = Database.Open())
             using (var cmd = new SQLiteCommand("SELECT PublishedJson FROM DashboardLayouts WHERE LayoutKey=@k", c))
@@ -72,6 +74,7 @@ namespace Mazandasht.Desktop.Services
 
         public static IList<DashboardLayoutVersionInfo> GetHistory(string displayKey, string pageId, string privacyProfile)
         {
+            EnsureProfileReadAllowed(privacyProfile);
             string key = BuildKey(displayKey, pageId, privacyProfile);
             var result = new List<DashboardLayoutVersionInfo>();
             using (var c = Database.Open())
@@ -93,6 +96,7 @@ WHERE v.LayoutKey=@k ORDER BY v.VersionNo DESC LIMIT 20", c))
 
         public static DashboardLayoutDocument LoadPreviousVersion(string displayKey, string pageId, string privacyProfile)
         {
+            EnsureProfileReadAllowed(privacyProfile);
             string key = BuildKey(displayKey, pageId, privacyProfile);
             int current = GetPublishedVersion(displayKey, pageId, privacyProfile);
             if (current < 2) return null;
@@ -251,8 +255,14 @@ VALUES(@u,@a,'DashboardLayout',@k,@t,@d)", c, tx))
 
         private static void EnsureManager()
         {
-            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
                 throw new UnauthorizedAccessException("فقط توسعه‌دهنده یا مدیر مجاز به ویرایش و انتشار چیدمان است.");
+        }
+
+        private static void EnsureProfileReadAllowed(string privacyProfile)
+        {
+            if (!DashboardLayoutValidator.CanAccessPrivacyProfile(privacyProfile, Session.Role, Session.IsAdministrator))
+                throw new UnauthorizedAccessException("دسترسی به Layout محرمانه مدیریتی برای این نقش مجاز نیست.");
         }
 
         private static string BuildKey(string displayKey, string pageId, string privacyProfile)
