@@ -160,6 +160,11 @@ namespace Mazandasht.Desktop.Views
             LoadTarget();
         }
 
+        private void DisplayBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_loading && WidthBox != null) LoadScreenResolution();
+        }
+
         private void PageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!_loading && CatalogList != null) RefreshCatalog();
@@ -223,9 +228,11 @@ namespace Mazandasht.Desktop.Views
             int maxX = _layout.WidthPx - candidate.Width;
             int maxY = _layout.HeightPx - candidate.Height;
             if (maxX < 0 || maxY < 0) { position = new Point(); return false; }
-            for (int y = 40; y <= maxY; y += stepY)
+            int startY = Math.Min(40, maxY);
+            int startX = Math.Min(40, maxX);
+            for (int y = startY; y <= maxY; y += stepY)
             {
-                for (int x = 40; x <= maxX; x += stepX)
+                for (int x = startX; x <= maxX; x += stepX)
                 {
                     candidate.X = x;
                     candidate.Y = y;
@@ -581,6 +588,7 @@ namespace Mazandasht.Desktop.Views
             _undo.RemoveAt(_undo.Count - 1);
             _selected = null;
             _dirty = true;
+            ClearProperties();
             UpdateMetaFields();
             RenderCanvas();
             MarkDirty("آخرین تغییر بازگردانی شد.");
@@ -594,6 +602,7 @@ namespace Mazandasht.Desktop.Views
             _redo.RemoveAt(_redo.Count - 1);
             _selected = null;
             _dirty = true;
+            ClearProperties();
             UpdateMetaFields();
             RenderCanvas();
             MarkDirty("تغییر بازگردانده‌شده دوباره اعمال شد.");
@@ -641,12 +650,18 @@ namespace Mazandasht.Desktop.Views
             if (!TryReadInt(WidthBox.Text, out width) || !TryReadInt(HeightBox.Text, out height)
                 || !TryReadInt(GridXBox.Text, out stepX) || !TryReadInt(GridYBox.Text, out stepY))
                 throw new ArgumentException("ابعاد بوم و گام شبکه باید اعداد صحیح باشند.");
+            var previous = Deserialize(Serialize(_layout));
             _layout.WidthPx = width; _layout.HeightPx = height;
             _layout.GridStepX = stepX; _layout.GridStepY = stepY;
             _layout.SnapEnabled = SnapBox.IsChecked == true;
             _layout.PreventOverlap = PreventOverlapBox.IsChecked == true;
             var errors = DashboardLayoutValidator.Validate(_layout);
-            if (errors.Count > 0) throw new ArgumentException(string.Join(Environment.NewLine, errors));
+            if (errors.Count > 0)
+            {
+                _layout = previous;
+                UpdateMetaFields();
+                throw new ArgumentException(string.Join(Environment.NewLine, errors));
+            }
         }
 
         private void SaveDraft_Click(object sender, RoutedEventArgs e) { SaveDraft(); }
