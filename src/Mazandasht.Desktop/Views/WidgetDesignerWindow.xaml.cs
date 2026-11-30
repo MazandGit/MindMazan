@@ -39,8 +39,6 @@ namespace Mazandasht.Desktop.Views
         private bool _syncingLayerSelection;
         private double _zoom = 0.45;
         private Point _dragStart;
-        private int _dragStartX;
-        private int _dragStartY;
         private int _resizeStartWidth;
         private int _resizeStartHeight;
         private DashboardWidgetPlacement _resizingWidget;
@@ -569,8 +567,6 @@ namespace Mazandasht.Desktop.Views
             _dragStartPositions = _dragGroupWidgets.ToDictionary(w => w.Id, w => new Point(w.X, w.Y));
             _dragElement = card;
             _dragStart = e.GetPosition(DesignCanvas);
-            _dragStartX = widget.X;
-            _dragStartY = widget.Y;
             _dragging = true;
             card.CaptureMouse();
             e.Handled = true;
