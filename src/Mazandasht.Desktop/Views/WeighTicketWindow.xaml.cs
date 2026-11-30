@@ -15,6 +15,10 @@ namespace Mazandasht.Desktop.Views
             InitializeComponent();
             DateBox.SelectedDate = DateTime.Today;
             TimeBox.Text = DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture);
+            RoundingModeBox.SelectedIndex = 0;
+            RoundingDirectionBox.SelectedIndex = 0;
+            RoundingDecimalPlacesBox.Text = "2";
+            RoundingStepBox.Text = "5";
             LoadLookups();
         }
 
@@ -47,14 +51,55 @@ namespace Mazandasht.Desktop.Views
             return result;
         }
 
-        private decimal GetNet()
+        private Mazandasht.Core.Domain.WeightRoundingPolicy ReadRoundingPolicy()
+        {
+            var modeItem = RoundingModeBox.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            var directionItem = RoundingDirectionBox.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (modeItem == null || directionItem == null) throw new InvalidOperationException("روش و جهت گردکردن را انتخاب کنید.");
+            Mazandasht.Core.Domain.WeightRoundingMode mode;
+            Mazandasht.Core.Domain.WeightRoundingDirection direction;
+            if (!Enum.TryParse(Convert.ToString(modeItem.Tag, CultureInfo.InvariantCulture), true, out mode))
+                throw new ArgumentException("روش گردکردن معتبر نیست.");
+            if (!Enum.TryParse(Convert.ToString(directionItem.Tag, CultureInfo.InvariantCulture), true, out direction))
+                throw new ArgumentException("جهت گردکردن معتبر نیست.");
+            int decimalPlaces = 2;
+            if (!int.TryParse(NormalizeDigits(RoundingDecimalPlacesBox.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out decimalPlaces))
+                throw new ArgumentException("تعداد رقم اعشار باید عدد صحیح باشد.");
+            decimal step = ParseWeight(RoundingStepBox.Text, "گام گردکردن");
+            return new Mazandasht.Core.Domain.WeightRoundingPolicy {
+                Mode = mode, Direction = direction, DecimalPlaces = decimalPlaces, StepKg = step
+            };
+        }
+
+        private decimal GetNetBeforeRounding()
         {
             return Mazandasht.Core.Domain.WeightMath.Net(ParseWeight(GrossBox.Text, "وزن ناخالص"), ParseWeight(TareBox.Text, "وزن تار"));
         }
 
+        private decimal GetNet()
+        {
+            return Mazandasht.Core.Domain.WeightMath.ApplyRounding(GetNetBeforeRounding(), ReadRoundingPolicy());
+        }
+
+        private void RoundingModeBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (RoundingModeBox == null || RoundingDecimalPlacesBox == null || RoundingStepBox == null) return;
+            var item = RoundingModeBox.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            string mode = item == null ? "None" : Convert.ToString(item.Tag, CultureInfo.InvariantCulture);
+            RoundingDecimalPlacesBox.IsEnabled = mode == "DecimalPlaces";
+            RoundingStepBox.IsEnabled = mode == "Step";
+        }
+
         private void Calculate_Click(object sender, RoutedEventArgs e)
         {
-            try { NetPreviewText.Text = GetNet().ToString("0.###", CultureInfo.InvariantCulture) + " kg"; ErrorText.Text = ""; }
+            try
+            {
+                decimal raw = GetNetBeforeRounding();
+                decimal final = Mazandasht.Core.Domain.WeightMath.ApplyRounding(raw, ReadRoundingPolicy());
+                NetPreviewText.Text = "قبل: " + raw.ToString("0.######", CultureInfo.InvariantCulture)
+                    + "  ←  نهایی: " + final.ToString("0.######", CultureInfo.InvariantCulture) + " kg";
+                ErrorText.Text = "";
+            }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }
 
@@ -93,10 +138,11 @@ namespace Mazandasht.Desktop.Views
                 var ticketDate = date.Date.Add(time.TimeOfDay);
                 decimal gross = ParseWeight(GrossBox.Text, "وزن ناخالص");
                 decimal tare = ParseWeight(TareBox.Text, "وزن تار");
+                var roundingPolicy = ReadRoundingPolicy();
                 CreatedTicketNo = WeighbridgeService.CreateTicket(
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),
                     Convert.ToInt32(ProductBox.SelectedValue, CultureInfo.InvariantCulture),
-                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text);
+                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy);
                 DialogResult = true;
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
