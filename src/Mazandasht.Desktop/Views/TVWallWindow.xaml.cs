@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Views
 {
@@ -40,6 +41,7 @@ namespace Mazandasht.Desktop.Views
         public TVWallWindow()
         {
             InitializeComponent();
+            DesignerButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
             _settings = DashboardProfileService.Load();
             if (_settings.EnabledPages == null || _settings.EnabledPages.Count == 0)
                 _settings.EnabledPages = DashboardProfileSettings.Defaults().EnabledPages;
@@ -96,6 +98,22 @@ namespace Mazandasht.Desktop.Views
                 + " / " + _settings.EnabledPages.Count.ToString("00", CultureInfo.InvariantCulture);
             StatusText.Text = "LOCAL SQLITE  •  READ ONLY  •  PROFILE: " + _privacyProfile;
 
+            try
+            {
+                string displayKey = DisplayTopologyService.GetDisplayKeyForWindow(this);
+                var publishedLayout = WidgetLayoutService.LoadPublished(displayKey, page, _privacyProfile);
+                if (publishedLayout != null && publishedLayout.Widgets != null && publishedLayout.Widgets.Count > 0)
+                {
+                    PageHost.Content = BuildPublishedLayout(publishedLayout);
+                    StatusText.Text += "  •  LAYOUT V" + WidgetLayoutService.GetPublishedVersion(displayKey, page, _privacyProfile).ToString(CultureInfo.InvariantCulture);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = "LAYOUT ERROR • built-in read-only view • " + ex.Message;
+            }
+
             switch (page)
             {
                 case "ops": PageHost.Content = BuildOperationsPage(); break;
@@ -108,6 +126,79 @@ namespace Mazandasht.Desktop.Views
                 case "workforce": PageHost.Content = BuildUnavailable("کارکنان و دستمزد", "محاسبه دستمزد فردی/گروهی و تسهیم هنوز Ledger قطعی ندارد."); break;
                 case "rice": PageHost.Content = BuildUnavailable("گردش شالی و تبدیل برنج", "منبع RiseWeight ممیزی شده، اما Import تأیید نشده و موتور تبدیل شالی به برنج هنوز عملیاتی نیست."); break;
                 default: PageHost.Content = BuildUnavailable("صفحه ناشناخته", "شناسه این صفحه در رجیستری فعلی وجود ندارد."); break;
+            }
+        }
+
+        private UIElement BuildPublishedLayout(DashboardLayoutDocument layout)
+        {
+            var canvas = new Canvas
+            {
+                Width = layout.WidthPx,
+                Height = layout.HeightPx,
+                Background = Brush("#090E13"),
+                ClipToBounds = true
+            };
+            var stats = Database.GetDashboardStats();
+            foreach (var placement in layout.Widgets.OrderBy(w => w.ZIndex))
+            {
+                FrameworkElement element = BuildPublishedWidget(placement, stats);
+                if (element == null) continue;
+                element.Width = placement.Width;
+                element.Height = placement.Height;
+                Canvas.SetLeft(element, placement.X);
+                Canvas.SetTop(element, placement.Y);
+                Canvas.SetZIndex(element, placement.ZIndex);
+                canvas.Children.Add(element);
+            }
+            return new Viewbox { Stretch = Stretch.Uniform, Child = canvas, Margin = new Thickness(4) };
+        }
+
+        private FrameworkElement BuildPublishedWidget(DashboardWidgetPlacement placement, DashboardStats stats)
+        {
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            switch (placement.Type)
+            {
+                case DashboardWidgetTypes.PendingDocuments:
+                    return CreateKpiCard("اسناد منتظر بررسی", stats.PendingDocuments.ToString("N0", culture),
+                        "سند • وضعیت REVIEW", "#D8B36C");
+                case DashboardWidgetTypes.WeighTicketsToday:
+                    return CreateKpiCard("قبض باسکول امروز", stats.TodayWeighTickets.ToString("N0", culture),
+                        "قبض ثبت‌شده در تاریخ امروز", "#83CFA6");
+                case DashboardWidgetTypes.NetWeightToday:
+                    return CreateKpiCard("وزن خالص ثبت‌شده امروز", stats.TodayNetKg.ToString("N2", culture),
+                        "کیلوگرم • شامل اسناد REVIEW", "#E2A46B");
+                case DashboardWidgetTypes.ActiveParties:
+                    return CreateKpiCard("طرف‌حساب‌های فعال", stats.ActiveParties.ToString("N0", culture),
+                        "اطلاعات پایه محلی", "#9CB8D4");
+                case DashboardWidgetTypes.WeighTrendSevenDays:
+                    return BuildWeighTrendChart() as FrameworkElement;
+                case DashboardWidgetTypes.MarketQuotes:
+                    return BuildMarketPage() as FrameworkElement;
+                default:
+                    return null;
+            }
+        }
+
+        private void Designer_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            {
+                MessageBox.Show("فقط مدیر مجاز به ویرایش چیدمان است.", "کنترل دسترسی",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            bool restartRotation = _rotationTimer.IsEnabled;
+            _rotationTimer.Stop();
+            try
+            {
+                var designer = new WidgetDesignerWindow { Owner = this };
+                designer.ShowDialog();
+                RenderCurrentPage();
+            }
+            finally
+            {
+                if (restartRotation && _settings.AutoRotate && !_paused) _rotationTimer.Start();
             }
         }
 
@@ -438,6 +529,7 @@ namespace Mazandasht.Desktop.Views
                     Topmost = true;
                     DisplayTopologyService.PlaceOnScreen(this, secondary);
                     StatusText.Text = "SECOND DISPLAY CONNECTED  •  READ ONLY";
+                    RenderCurrentPage();
                 }
                 else
                 {
@@ -453,6 +545,7 @@ namespace Mazandasht.Desktop.Views
                         Top = bounds.Top + Math.Max(0, (bounds.Height - Height) / 2);
                     }
                     StatusText.Text = "SECOND DISPLAY DISCONNECTED  •  PREVIEW MODE";
+                    RenderCurrentPage();
                 }
             }));
         }
