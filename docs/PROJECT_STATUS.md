@@ -68,6 +68,8 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - خواندن اختیاری NerkhAra، Tabloo و Frankfurter v2 و Cache محلی.
 - Adapter اولیه Custom HTTPS JSON با مسیرهای قیمت/زمان؛ بدون پشتیبانی از API Key/Headers.
 - Widget Designer بومی WPF با Canvas، Grid + Pixel، Snap، Zoom، Drag/Resize، Properties، Duplicate/Delete و Undo/Redo.
+- اصلاح محاسبه Resize با تجمع رویدادهای incremental، رعایت گام Grid در بازه 1 تا 512 و کنترل هدف قبل از Save Draft.
+- کنترل مجوز خواندن Layout محرمانه در Service و سیاست مشترک نقش‌های ADMIN/DEVELOPER/MANAGER برای ورود، ذخیره و انتشار.
 - پیش‌نمایش طراحی بدون بارگذاری داده عملیاتی.
 - ذخیره Draft و Publish نسخه‌دار در SQLite، تاریخچه Snapshot و بازیابی نسخه قبلی به Draft.
 - اتصال TV Wall به Layout منتشرشده با Renderer فقط‌خواندنی.
@@ -85,15 +87,14 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - آزمون نصب/اجرا روی Windows 8.1 واقعی، دو مانیتور و DPI ترکیبی.
 
 ### شواهد Build و Test
-- GitHub Actions Run #159: PASS روی Windows Server 2022، کد commit 6ef4d1b4128f6048352b705a3361b31a627853b8.
+- GitHub Actions Run #167: PASS روی Windows Server 2022، commit 84191fc1f983d13ca48d89496cafe63266216b36.
 - Restore: PASS.
-- تست‌های خودکار دامنه: 22/22 PASS (شامل 13 آزمون Layout Designer).
-- Build دسکتاپ WPF x64: PASS؛ صفر هشدار کامپایل CS1591.
-- Artifact: mazandasht-foundation-win-x64، ID=15423235978، اندازه 2,324,914 bytes.
-- SHA-256 فایل ZIP Artifact: 17dc387fd42e70cc90390b2f36f380485da0c2f2f4971ad06dd68d37791a30dd.
-- اعتبار Artifact تا 2026-12-14 20:50 UTC.
-- این شواهد Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرای Windows 8.1 واقعی انجام نشده است.
-- این شواهد فقط Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرا روی Windows 8.1 Update x64 و دو مانیتور واقعی هنوز انجام نشده است.
+- تست‌های خودکار دامنه: 38/38 PASS، بدون تست Skip؛ شامل 29 آزمون Layout، Geometry، Resize و Permission.
+- Build دسکتاپ WPF x64: PASS؛ صفر هشدار و صفر خطای کامپایل.
+- Artifact: mazandasht-foundation-win-x64، ID=15424825409، اندازه 2,326,278 bytes.
+- SHA-256 فایل ZIP Artifact: 7dc8132b8ec3489edd4563ac84527b4ff68f9669bb464ea8534a31ea0048e39c.
+- اعتبار Artifact تا 2026-12-14 21:12 UTC.
+- این شواهد Build روی Windows Server 2022 هستند؛ آزمون نصب/اجرای Windows 8.1 واقعی و دو مانیتور فیزیکی هنوز انجام نشده است.
 
 ## هشدار استفاده
 این نسخه Foundation Alpha برای ارزیابی نصب، ورود، اطلاعات پایه، باسکول اولیه، Backup، Restore و Reset است؛ برای عملیات مالی/بازرگانی واقعی استفاده نشود. تأیید سند در این نسخه فقط وضعیت را تغییر می‌دهد و Posting ایجاد نمی‌کند.
