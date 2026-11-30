@@ -132,6 +132,7 @@ namespace Mazandasht.Desktop.Views
                 SnapBox.IsChecked = _layout.SnapEnabled;
                 PreventOverlapBox.IsChecked = _layout.PreventOverlap;
                 _selected = null;
+                ClearProperties();
                 _undo.Clear();
                 _redo.Clear();
                 _dirty = false;
@@ -194,8 +195,21 @@ namespace Mazandasht.Desktop.Views
                 : "فقط ویجت‌های متصل به داده واقعی و مجاز";
         }
 
+        private bool EnsureTargetMatchesLayout()
+        {
+            if (_layout == null) return false;
+            bool matches = string.Equals(Convert.ToString(DisplayBox.SelectedValue, CultureInfo.InvariantCulture), _layout.DisplayKey, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Convert.ToString(PageBox.SelectedValue, CultureInfo.InvariantCulture), _layout.PageId, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Convert.ToString(PrivacyBox.SelectedValue, CultureInfo.InvariantCulture), _layout.PrivacyProfile, StringComparison.OrdinalIgnoreCase);
+            if (!matches)
+                MessageBox.Show("هدف طراحی تغییر کرده است. ابتدا «بارگذاری» را بزنید تا صفحه، نمایشگر و پروفایل جدید بارگذاری شود.",
+                    "هدف طراحی", MessageBoxButton.OK, MessageBoxImage.Information);
+            return matches;
+        }
+
         private void AddWidget_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             var item = CatalogList.SelectedItem as WidgetCatalogItem;
             if (item == null) { MessageBox.Show("ابتدا یک ویجت از کتابخانه انتخاب کنید."); return; }
             PushUndo();
@@ -250,6 +264,7 @@ namespace Mazandasht.Desktop.Views
 
         private void DuplicateWidget_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             if (_selected == null) { MessageBox.Show("ابتدا یک ویجت را انتخاب کنید."); return; }
             PushUndo();
             var copy = new DashboardWidgetPlacement
@@ -274,6 +289,7 @@ namespace Mazandasht.Desktop.Views
 
         private void DeleteWidget_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             if (_selected == null) { MessageBox.Show("ابتدا یک ویجت را انتخاب کنید."); return; }
             if (MessageBox.Show("ویجت انتخاب‌شده از این چیدمان حذف شود؟", "حذف ویجت",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
@@ -287,7 +303,7 @@ namespace Mazandasht.Desktop.Views
 
         private void ApplyCanvasSettings_Click(object sender, RoutedEventArgs e)
         {
-            if (_layout == null) return;
+            if (!EnsureTargetMatchesLayout()) return;
             int width, height, stepX, stepY;
             if (!TryReadInt(WidthBox.Text, out width) || !TryReadInt(HeightBox.Text, out height)
                 || !TryReadInt(GridXBox.Text, out stepX) || !TryReadInt(GridYBox.Text, out stepY))
@@ -320,6 +336,7 @@ namespace Mazandasht.Desktop.Views
 
         private void ApplyProperties_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             if (_selected == null) { MessageBox.Show("ابتدا یک ویجت را انتخاب کنید."); return; }
             int x, y, width, height;
             if (!TryReadInt(XBox.Text, out x) || !TryReadInt(YBox.Text, out y)
@@ -669,6 +686,7 @@ namespace Mazandasht.Desktop.Views
 
         private void Publish_Click(object sender, RoutedEventArgs e)
         {
+            if (!EnsureTargetMatchesLayout()) return;
             try
             {
                 ApplyMetaControlsWithoutHistory();
