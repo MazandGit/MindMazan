@@ -11,6 +11,9 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Mazandasht.Core\Mazandasht.Core.csproj" />
   </ItemGroup>
 </Project>
