@@ -42,6 +42,9 @@ namespace Mazandasht.Desktop.Views
         private int _dragStartY;
         private int _resizeStartWidth;
         private int _resizeStartHeight;
+        private DashboardWidgetPlacement _resizingWidget;
+        private double _resizeAccumulatedX;
+        private double _resizeAccumulatedY;
 
         private sealed class ChoiceItem
         {
@@ -234,13 +237,18 @@ namespace Mazandasht.Desktop.Views
 
         private bool FindFreePosition(DashboardWidgetPlacement candidate, out Point position)
         {
-            int stepX = Math.Max(20, _layout.GridStepX);
-            int stepY = Math.Max(20, _layout.GridStepY);
+            int stepX = Math.Max(1, _layout.GridStepX);
+            int stepY = Math.Max(1, _layout.GridStepY);
             int maxX = _layout.WidthPx - candidate.Width;
             int maxY = _layout.HeightPx - candidate.Height;
             if (maxX < 0 || maxY < 0) { position = new Point(); return false; }
             int startY = Math.Min(40, maxY);
             int startX = Math.Min(40, maxX);
+            if (_layout.SnapEnabled)
+            {
+                startY = Math.Min(maxY, DashboardLayoutValidator.SnapToGrid(startY, stepY));
+                startX = Math.Min(maxX, DashboardLayoutValidator.SnapToGrid(startX, stepX));
+            }
             for (int y = startY; y <= maxY; y += stepY)
             {
                 for (int x = startX; x <= maxX; x += stepX)
@@ -323,6 +331,7 @@ namespace Mazandasht.Desktop.Views
                 _layout.GridStepX = oldX; _layout.GridStepY = oldY;
                 _layout.SnapEnabled = oldSnap; _layout.PreventOverlap = oldOverlap;
                 _undo.RemoveAt(_undo.Count - 1);
+                UpdateMetaFields();
                 MessageBox.Show(string.Join(Environment.NewLine, errors), "تنظیمات بوم نامعتبر است", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -508,24 +517,32 @@ namespace Mazandasht.Desktop.Views
             if (widget == null) return;
             SelectWidget(widget);
             PushUndo();
+            _resizingWidget = widget;
             _resizeStartWidth = widget.Width;
             _resizeStartHeight = widget.Height;
+            _resizeAccumulatedX = 0;
+            _resizeAccumulatedY = 0;
         }
 
         private void Resize_DragDelta(object sender, DragDeltaEventArgs e)
         {
             var thumb = sender as Thumb;
             var widget = thumb == null ? null : thumb.Tag as DashboardWidgetPlacement;
-            if (widget == null) return;
-            int width = _resizeStartWidth + (int)Math.Round(e.HorizontalChange / _zoom, MidpointRounding.AwayFromZero);
-            int height = _resizeStartHeight + (int)Math.Round(e.VerticalChange / _zoom, MidpointRounding.AwayFromZero);
-            if (_layout.SnapEnabled)
-            {
-                width = DashboardLayoutValidator.SnapToGrid(width, _layout.GridStepX);
-                height = DashboardLayoutValidator.SnapToGrid(height, _layout.GridStepY);
-            }
-            widget.Width = Math.Max(DashboardLayoutValidator.MinimumWidgetWidth, Math.Min(width, _layout.WidthPx - widget.X));
-            widget.Height = Math.Max(DashboardLayoutValidator.MinimumWidgetHeight, Math.Min(height, _layout.HeightPx - widget.Y));
+            if (widget == null || widget != _resizingWidget) return;
+
+            // WPF raises incremental DragDelta values; accumulate them for the full gesture.
+            _resizeAccumulatedX += e.HorizontalChange;
+            _resizeAccumulatedY += e.VerticalChange;
+
+            widget.Width = DashboardLayoutValidator.CalculateResizedDimension(
+                _resizeStartWidth, _resizeAccumulatedX, _zoom, _layout.GridStepX,
+                _layout.SnapEnabled, DashboardLayoutValidator.MinimumWidgetWidth,
+                _layout.WidthPx - widget.X);
+            widget.Height = DashboardLayoutValidator.CalculateResizedDimension(
+                _resizeStartHeight, _resizeAccumulatedY, _zoom, _layout.GridStepY,
+                _layout.SnapEnabled, DashboardLayoutValidator.MinimumWidgetHeight,
+                _layout.HeightPx - widget.Y);
+
             var card = FindCard(widget.Id);
             if (card != null) { card.Width = widget.Width; card.Height = widget.Height; }
             UpdatePropertyFields();
@@ -533,15 +550,25 @@ namespace Mazandasht.Desktop.Views
 
         private void Resize_DragCompleted(object sender, DragCompletedEventArgs e)
         {
+            var widget = _resizingWidget;
+            if (widget == null) return;
+
             var errors = DashboardLayoutValidator.Validate(_layout);
-            if (errors.Count > 0)
+            if (e.Canceled || errors.Count > 0)
             {
-                if (_selected != null) { _selected.Width = _resizeStartWidth; _selected.Height = _resizeStartHeight; }
+                widget.Width = _resizeStartWidth;
+                widget.Height = _resizeStartHeight;
                 RenderCanvas();
-                MessageBox.Show("ابعاد جدید باعث هم‌پوشانی یا خروج از محدوده می‌شود؛ اندازه قبلی بازگردانده شد.",
-                    "تغییر اندازه نامعتبر", MessageBoxButton.OK, MessageBoxImage.Warning);
+                if (!e.Canceled)
+                    MessageBox.Show("ابعاد جدید باعث هم‌پوشانی یا خروج از محدوده می‌شود؛ اندازه قبلی بازگردانده شد.",
+                        "تغییر اندازه نامعتبر", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else MarkDirty("اندازه ویجت تغییر کرد.");
+            else if (widget.Width != _resizeStartWidth || widget.Height != _resizeStartHeight)
+                MarkDirty("اندازه ویجت تغییر کرد.");
+
+            _resizingWidget = null;
+            _resizeAccumulatedX = 0;
+            _resizeAccumulatedY = 0;
         }
 
         private Border FindCard(string id)
@@ -683,7 +710,11 @@ namespace Mazandasht.Desktop.Views
             if (changed) MarkDirty("ابعاد بوم یا تنظیمات Grid تغییر کرد.");
         }
 
-        private void SaveDraft_Click(object sender, RoutedEventArgs e) { SaveDraft(); }
+        private void SaveDraft_Click(object sender, RoutedEventArgs e)
+        {
+            if (!EnsureTargetMatchesLayout()) return;
+            SaveDraft();
+        }
 
         private void Publish_Click(object sender, RoutedEventArgs e)
         {
