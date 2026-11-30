@@ -100,6 +100,7 @@ namespace Mazandasht.Desktop.Views
         private void LoadScreenResolution()
         {
             string key = Convert.ToString(DisplayBox.SelectedValue, CultureInfo.InvariantCulture);
+            if (key != "PRIMARY" && key != "SECONDARY") return;
             var screen = DisplayTopologyService.GetScreenByKey(key);
             if (screen == null)
             {
