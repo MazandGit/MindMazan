@@ -16,10 +16,8 @@ namespace Mazandasht.Core.Domain
         /// <summary>PUBLIC or MANAGEMENT privacy profile.</summary>
         public string PrivacyProfile { get; set; }
         /// <summary>Reference canvas width in design pixels.</summary>
-        /// <summary>Widget width in reference pixels.</summary>
         public int WidthPx { get; set; }
         /// <summary>Reference canvas height in design pixels.</summary>
-        /// <summary>Widget height in reference pixels.</summary>
         public int HeightPx { get; set; }
         /// <summary>Horizontal grid step in reference pixels.</summary>
         public int GridStepX { get; set; }
@@ -55,7 +53,9 @@ namespace Mazandasht.Core.Domain
         public int X { get; set; }
         /// <summary>Top coordinate in reference pixels.</summary>
         public int Y { get; set; }
+        /// <summary>Widget width in reference pixels.</summary>
         public int Width { get; set; }
+        /// <summary>Widget height in reference pixels.</summary>
         public int Height { get; set; }
         /// <summary>Draw order; larger values render above smaller values.</summary>
         public int ZIndex { get; set; }
