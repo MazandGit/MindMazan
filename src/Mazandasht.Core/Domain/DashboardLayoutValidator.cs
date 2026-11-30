@@ -8,7 +8,7 @@ namespace Mazandasht.Core.Domain
     public static class DashboardLayoutValidator
     {
         /// <summary>Current persisted JSON schema version.</summary>
-        public const int CurrentSchemaVersion = 1;
+        public const int CurrentSchemaVersion = 2;
         /// <summary>Minimum supported reference canvas width.</summary>
         public const int MinimumWidth = 640;
         /// <summary>Minimum supported reference canvas height.</summary>
@@ -34,7 +34,11 @@ namespace Mazandasht.Core.Domain
             DashboardWidgetTypes.NetWeightToday,
             DashboardWidgetTypes.ActiveParties,
             DashboardWidgetTypes.WeighTrendSevenDays,
-            DashboardWidgetTypes.MarketQuotes
+            DashboardWidgetTypes.MarketQuotes,
+            DashboardWidgetTypes.WeighTrendLineSevenDays,
+            DashboardWidgetTypes.WeighTrendColumnSevenDays,
+            DashboardWidgetTypes.DocumentStatusDonut,
+            DashboardWidgetTypes.RecentWeighTicketsTable
         };
 
         /// <summary>Returns whether a user may manage, save or publish dashboard layouts.</summary>
@@ -63,8 +67,19 @@ namespace Mazandasht.Core.Domain
             if (layout == null) throw new ArgumentNullException(nameof(layout));
             if (layout.SchemaVersion > CurrentSchemaVersion)
                 throw new InvalidOperationException("نسخه چیدمان از نسخه نرم‌افزار جدیدتر است و قابل ویرایش نیست.");
-            if (layout.SchemaVersion < 1) layout.SchemaVersion = 1;
             if (layout.Widgets == null) layout.Widgets = new List<DashboardWidgetPlacement>();
+            if (layout.SchemaVersion < 1) layout.SchemaVersion = 1;
+            if (layout.SchemaVersion < 2)
+            {
+                foreach (var widget in layout.Widgets)
+                {
+                    if (widget == null) continue;
+                    widget.IsVisible = true;
+                    widget.IsLocked = false;
+                    widget.GroupId = null;
+                }
+                layout.SchemaVersion = 2;
+            }
             if (layout.GridStepX < 1) layout.GridStepX = 20;
             if (layout.GridStepY < 1) layout.GridStepY = 20;
             return layout;
@@ -116,6 +131,11 @@ namespace Mazandasht.Core.Domain
                 else if (string.Equals(widget.Type, DashboardWidgetTypes.MarketQuotes, StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(layout.PageId, "market", StringComparison.OrdinalIgnoreCase))
                     errors.Add("ویجت بازار فقط در صفحه market قابل استفاده است.");
+                else if (string.Equals(widget.Type, DashboardWidgetTypes.RecentWeighTicketsTable, StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(layout.PrivacyProfile, "MANAGEMENT", StringComparison.OrdinalIgnoreCase))
+                    errors.Add("جدول جزئیات قبض‌ها فقط در پروفایل MANAGEMENT قابل استفاده است.");
+                if (!string.IsNullOrWhiteSpace(widget.GroupId) && widget.GroupId.Length > 64)
+                    errors.Add("شناسه گروه ویجت بیش از حد مجاز است: " + widget.Id);
 
                 if (widget.Width < MinimumWidgetWidth || widget.Width > MaximumDimension)
                     errors.Add("عرض ویجت باید حداقل 120 و حداکثر 16384 پیکسل باشد: " + widget.Id);
