@@ -59,6 +59,17 @@ namespace Mazandasht.Core.Domain
         public int Height { get; set; }
         /// <summary>Draw order; larger values render above smaller values.</summary>
         public int ZIndex { get; set; }
+        /// <summary>Optional shared group identifier for related widgets.</summary>
+        public string GroupId { get; set; }
+        /// <summary>Whether the widget is visible on the published canvas.</summary>
+        public bool IsVisible { get; set; }
+        /// <summary>Whether editing gestures are disabled for this widget.</summary>
+        public bool IsLocked { get; set; }
+
+        public DashboardWidgetPlacement()
+        {
+            IsVisible = true;
+        }
     }
 
     /// <summary>Stable allow-listed widget registry identifiers.</summary>
@@ -76,6 +87,112 @@ namespace Mazandasht.Core.Domain
         public const string WeighTrendSevenDays = "ops.weigh-trend-7d";
         /// <summary>Cached, informational market quotes from enabled providers.</summary>
         public const string MarketQuotes = "market.quotes";
+        /// <summary>Seven-day net-weight trend rendered as a line chart.</summary>
+        public const string WeighTrendLineSevenDays = "ops.weigh-trend-line-7d";
+        /// <summary>Seven-day net-weight trend rendered as a column chart.</summary>
+        public const string WeighTrendColumnSevenDays = "ops.weigh-trend-column-7d";
+        /// <summary>Aggregate document-status distribution; no party details.</summary>
+        public const string DocumentStatusDonut = "ops.document-status-donut";
+        /// <summary>Read-only recent weigh tickets; MANAGEMENT profile only.</summary>
+        public const string RecentWeighTicketsTable = "ops.recent-weigh-tickets-table";
+    }
+
+    /// <summary>Builds explicit, data-source-backed layout templates without creating operational data.</summary>
+    public static class DashboardLayoutTemplateFactory
+    {
+        public static DashboardLayoutDocument Create(string templateId, DashboardLayoutDocument current)
+        {
+            if (current == null) throw new System.ArgumentNullException(nameof(current));
+            var layout = new DashboardLayoutDocument
+            {
+                SchemaVersion = DashboardLayoutValidator.CurrentSchemaVersion,
+                LayoutId = current.LayoutId,
+                DisplayKey = current.DisplayKey,
+                PageId = current.PageId,
+                PrivacyProfile = current.PrivacyProfile,
+                WidthPx = current.WidthPx,
+                HeightPx = current.HeightPx,
+                GridStepX = current.GridStepX,
+                GridStepY = current.GridStepY,
+                SnapEnabled = current.SnapEnabled,
+                PreventOverlap = current.PreventOverlap
+            };
+
+            int width = layout.WidthPx;
+            int height = layout.HeightPx;
+            int margin = Math.Max(24, Math.Min(40, width / 32));
+            int gap = Math.Max(12, Math.Min(24, width / 80));
+            int kpiHeight = Math.Max(120, Math.Min(170, height / 7));
+            int chartY = margin + kpiHeight + gap * 2;
+            int chartHeight = height - chartY - margin;
+
+            if (layout.PageId == "ops")
+            {
+                if (templateId == "ops.operational" || templateId == "ops.tvwall" || templateId == "ops.management")
+                {
+                    if (templateId == "ops.management"
+                        && !string.Equals(layout.PrivacyProfile, "MANAGEMENT", System.StringComparison.OrdinalIgnoreCase))
+                        throw new System.UnauthorizedAccessException("قالب مدیریتی فقط در پروفایل MANAGEMENT قابل استفاده است.");
+                    if (templateId == "ops.management" && (width < 1200 || height < 850))
+                        throw new System.InvalidOperationException("قالب مدیریتی برای چیدمان خوانا به حداقل 1200×850 پیکسل نیاز دارد.");
+
+                    int count = templateId == "ops.tvwall" ? 3 : 4;
+                    int cardWidth = (width - (2 * margin) - ((count - 1) * gap)) / count;
+                    string[] kpis = templateId == "ops.tvwall"
+                        ? new[] { DashboardWidgetTypes.PendingDocuments, DashboardWidgetTypes.WeighTicketsToday, DashboardWidgetTypes.NetWeightToday }
+                        : new[] { DashboardWidgetTypes.PendingDocuments, DashboardWidgetTypes.WeighTicketsToday, DashboardWidgetTypes.NetWeightToday, DashboardWidgetTypes.ActiveParties };
+                    for (int i = 0; i < kpis.Length; i++)
+                        Add(layout, kpis[i], margin + i * (cardWidth + gap), margin, cardWidth, kpiHeight, i + 1);
+
+                    if (templateId == "ops.operational")
+                    {
+                        Add(layout, DashboardWidgetTypes.WeighTrendColumnSevenDays, margin, chartY,
+                            width - 2 * margin, chartHeight, 10);
+                    }
+                    else if (templateId == "ops.tvwall")
+                    {
+                        Add(layout, DashboardWidgetTypes.WeighTrendLineSevenDays, margin, chartY,
+                            width - 2 * margin, chartHeight, 10);
+                    }
+                    else
+                    {
+                        int chartGap = gap;
+                        int chartWidth = (int)((width - 2 * margin - chartGap) * 0.60);
+                        int donutWidth = width - 2 * margin - chartGap - chartWidth;
+                        int chartHeightTop = Math.Max(220, Math.Min(330, (height - 2 * margin) / 3));
+                        Add(layout, DashboardWidgetTypes.WeighTrendLineSevenDays, margin, chartY, chartWidth, chartHeightTop, 10);
+                        Add(layout, DashboardWidgetTypes.DocumentStatusDonut, margin + chartWidth + chartGap, chartY, donutWidth, chartHeightTop, 11);
+                        int tableY = chartY + chartHeightTop + gap;
+                        Add(layout, DashboardWidgetTypes.RecentWeighTicketsTable, margin, tableY,
+                            width - 2 * margin, height - tableY - margin, 12);
+                    }
+                }
+                else throw new System.ArgumentException("شناسه قالب برای صفحه عملیات معتبر نیست.", nameof(templateId));
+            }
+            else if (layout.PageId == "market" && templateId == "market.tvwall")
+            {
+                Add(layout, DashboardWidgetTypes.MarketQuotes, margin, margin,
+                    width - 2 * margin, height - 2 * margin, 1);
+            }
+            else throw new System.ArgumentException("برای این صفحه قالبی با منبع داده واقعی تعریف نشده است.", nameof(templateId));
+
+            var errors = DashboardLayoutValidator.Validate(layout);
+            if (errors.Count > 0) throw new System.InvalidOperationException(string.Join(System.Environment.NewLine, errors));
+            return layout;
+        }
+
+        private static void Add(DashboardLayoutDocument layout, string type, int x, int y, int width, int height, int z)
+        {
+            layout.Widgets.Add(new DashboardWidgetPlacement
+            {
+                Id = System.Guid.NewGuid().ToString("N"),
+                Type = type,
+                X = x, Y = y,
+                Width = width, Height = height,
+                ZIndex = z,
+                IsVisible = true
+            });
+        }
     }
 
     /// <summary>Creates safe starter layouts without inserting operational records.</summary>
