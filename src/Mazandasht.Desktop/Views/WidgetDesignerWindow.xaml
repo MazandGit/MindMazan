@@ -65,6 +65,15 @@
     </StackPanel>
     <CheckBox x:Name="SnapBox" Content="Snap به شبکه" IsChecked="True" VerticalAlignment="Bottom" Margin="8,0,12,8"/>
     <CheckBox x:Name="PreventOverlapBox" Content="جلوگیری از هم‌پوشانی" IsChecked="True" VerticalAlignment="Bottom" Margin="8,0,12,8"/>
+    <StackPanel Margin="4,2,10,2">
+     <TextBlock Text="قالب آماده" Foreground="#91A1AB" FontSize="10"/>
+     <ComboBox x:Name="TemplateBox" Width="170" Margin="0,4,0,0" DisplayMemberPath="Title" SelectedValuePath="Key"/>
+    </StackPanel>
+    <Button Content="اعمال قالب" Click="ApplyTemplate_Click" Margin="4,0" Padding="12,8" Background="#284C43"/>
+    <StackPanel Margin="4,2,10,2">
+     <TextBlock Text="رزولوشن پیش‌نمایش" Foreground="#91A1AB" FontSize="10"/>
+     <ComboBox x:Name="PreviewResolutionBox" Width="140" Margin="0,4,0,0" DisplayMemberPath="Title" SelectedValuePath="Key"/>
+    </StackPanel>
     <Button Content="بارگذاری" Click="LoadLayout_Click" Margin="4,0" Padding="14,8"/>
     <Button Content="اعمال اندازه/شبکه" Click="ApplyCanvasSettings_Click" Margin="4,0" Padding="14,8"/>
    </WrapPanel>
@@ -151,6 +160,34 @@
        <Button Content="↶ بازگشت" Click="Undo_Click" Margin="0,0,4,0"/>
        <Button Grid.Column="1" Content="تکرار ↷" Click="Redo_Click" Margin="4,0,0,0"/>
       </Grid>
+      <Border Height="1" Background="#34434E" Margin="0,4"/>
+      <TextBlock Text="مدیریت لایه‌ها" FontSize="12" FontWeight="SemiBold" Margin="0,12,0,8"/>
+      <TextBlock Text="لایه بالاتر در فهرست، روی لایه‌های پایین‌تر نمایش داده می‌شود." Foreground="#91A1AB" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <ListBox x:Name="LayerList" Height="190" SelectionMode="Extended" SelectionChanged="LayerList_SelectionChanged"
+               Background="#101B24" BorderBrush="#34434E" Foreground="#EAF0F2" ScrollViewer.VerticalScrollBarVisibility="Auto">
+       <ListBox.ItemTemplate>
+        <DataTemplate>
+         <StackPanel Margin="2,3">
+          <TextBlock Text="{Binding Title}" FontSize="10" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Meta}" FontSize="8" Foreground="#91A1AB"/>
+         </StackPanel>
+        </DataTemplate>
+       </ListBox.ItemTemplate>
+      </ListBox>
+      <WrapPanel Margin="0,7,0,0">
+       <Button Content="جلوتر" Click="BringForward_Click" Margin="0,0,4,4" Padding="8,5"/>
+       <Button Content="عقب‌تر" Click="SendBackward_Click" Margin="0,0,4,4" Padding="8,5"/>
+       <Button Content="بالاترین" Click="BringToFront_Click" Margin="0,0,4,4" Padding="8,5"/>
+       <Button Content="پایین‌ترین" Click="SendToBack_Click" Margin="0,0,0,4" Padding="8,5"/>
+      </WrapPanel>
+      <WrapPanel>
+       <Button Content="گروه‌بندی انتخاب‌ها" Click="GroupLayers_Click" Margin="0,0,4,4" Padding="8,5"/>
+       <Button Content="لغو گروه" Click="UngroupLayers_Click" Margin="0,0,0,4" Padding="8,5"/>
+      </WrapPanel>
+      <WrapPanel>
+       <Button Content="قفل/بازکردن" Click="ToggleLayerLock_Click" Margin="0,0,4,4" Padding="8,5"/>
+       <Button Content="نمایش/پنهان" Click="ToggleLayerVisibility_Click" Margin="0,0,0,4" Padding="8,5"/>
+      </WrapPanel>
       <Border Height="1" Background="#34434E" Margin="0,4"/>
       <TextBlock Text="راهنمای تعامل" FontSize="12" FontWeight="SemiBold" Margin="0,12,0,6"/>
       <TextBlock Text="• برای جابه‌جایی، کارت را بکشید
