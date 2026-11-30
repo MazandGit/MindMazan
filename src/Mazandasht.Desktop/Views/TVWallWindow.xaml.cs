@@ -42,7 +42,7 @@ namespace Mazandasht.Desktop.Views
         public TVWallWindow()
         {
             InitializeComponent();
-            DesignerButton.Visibility = (Session.IsAdministrator || Session.Role == "MANAGER") ? Visibility.Visible : Visibility.Collapsed;
+            DesignerButton.Visibility = DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator) ? Visibility.Visible : Visibility.Collapsed;
             _settings = DashboardProfileService.Load();
             if (_settings.EnabledPages == null || _settings.EnabledPages.Count == 0)
                 _settings.EnabledPages = DashboardProfileSettings.Defaults().EnabledPages;
@@ -182,7 +182,7 @@ namespace Mazandasht.Desktop.Views
 
         private void Designer_Click(object sender, RoutedEventArgs e)
         {
-            if (!(Session.IsAdministrator || Session.Role == "MANAGER"))
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
             {
                 MessageBox.Show("فقط مدیر مجاز به ویرایش چیدمان است.", "کنترل دسترسی",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
