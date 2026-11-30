@@ -1,6 +1,6 @@
 # وضعیت واقعی پروژه
 
-تاریخ: 2026-11-29
+تاریخ: 2026-11-30
 
 ## مخزن و شواهد Build
 - مخزن خصوصی: https://github.com/MazandGit/Mazandasht
@@ -51,7 +51,7 @@
 ممیزی ساختاری فایل‌های جدید و بسته Mazandasht_System انجام شده و در docs/WORKBOOK_AUDIT_2026-11-29.md ثبت شده است: نقش Workbookها، Sheetها، ستون‌های اصلی، لینک‌های خارجی، تعارض کدها، ردیف‌های تکراری/متداخل و خطاهای فرمول شناسایی شده‌اند. هنوز تطبیق نهایی تک‌تک ردیف‌ها، اصلاح تاریخ‌ها، تأیید منابع جایگزین و مهاجرت داده به دیتابیس انجام نشده است. فایل‌های واقعی و اطلاعات شخصی به Git وارد نشده‌اند.
 
 ## طراحی میز کار و TV Wall
-طرح اولیه معماری سه محیط User Workspace، Management Cockpit و TV Wall در docs/DASHBOARD_TV_WALL_DESIGN_BRIEF.md ثبت شده است. این طرح در انتظار انتخاب‌های مالک است و هنوز UI/Widget Builder/HTML Sandbox پیاده‌سازی نشده‌اند.
+طرح مصوب معماری سه محیط User Workspace، Management Cockpit و TV Wall در docs/DASHBOARD_TV_WALL_DESIGN_BRIEF.md و docs/EXECUTIVE_COMMAND_CENTER_SPEC_FA.md ثبت شده است. Widget Designer بومی WPF در شاخه توسعه پیاده‌سازی اولیه شده است؛ HTML/JS آزاد عمداً در هدف Windows 8.1 اجرا نمی‌شود.
 
 ## Executive Command Center — شاخه توسعه
 Branch: feature/executive-command-center
@@ -67,17 +67,22 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - تنظیمات ذخیره‌شونده صفحات، زمان چرخش و Providerها.
 - خواندن اختیاری NerkhAra، Tabloo و Frankfurter v2 و Cache محلی.
 - Adapter اولیه Custom HTTPS JSON با مسیرهای قیمت/زمان؛ بدون پشتیبانی از API Key/Headers.
+- Widget Designer بومی WPF با Canvas، Grid + Pixel، Snap، Zoom، Drag/Resize، Properties، Duplicate/Delete و Undo/Redo.
+- پیش‌نمایش طراحی بدون بارگذاری داده عملیاتی.
+- ذخیره Draft و Publish نسخه‌دار در SQLite، تاریخچه Snapshot و بازیابی نسخه قبلی به Draft.
+- اتصال TV Wall به Layout منتشرشده با Renderer فقط‌خواندنی.
+- کاتالوگ واقعی فعلی: KPIهای باسکول/عملیات و نرخ‌های Cache بازار؛ صفحات فاقد Ledger همچنان بدون Widget عملیاتی می‌مانند.
 - تغییر پالت اصلی به Executive Dark و دکمه ورود به TV Wall.
 
 ### هنوز پیاده‌سازی نشده یا نیازمند تکمیل
-- Widget Designer واقعی با Drag/Resize و Grid + Pixel.
+- آزمون DPI ترکیبی/Per-monitor و رزولوشن‌های مختلف روی Windows 8.1 واقعی.
 - نمودارهای تحلیلی متصل به Ledgerهای عملیاتی.
 - موتور خرید/فروش، Sorting, Inventory, Basket, Cheque, Banking و Accounting Posting.
 - Threshold Approval Engine و ماتریس کامل نقش/تأیید.
 - Developer RSA challenge-response و فرآیند Recovery/Export امن کلید خصوصی.
 - Secret Store برای API Keyهای اختصاصی.
 - اعتبارسنجی DNS/SSRF مستقل و تست امنیتی تخصصی Custom Provider.
-- تست کامپایل این شاخه و آزمون نصب/اجرا روی Windows 8.1 واقعی.
+- آزمون نصب/اجرا روی Windows 8.1 واقعی، دو مانیتور و DPI ترکیبی.
 
 ### شواهد Build و Test
 - GitHub Actions Run #130: PASS روی Windows Server 2022، کد commit c7bec91a2d12d30845c35e6576eb9590a4819591.
