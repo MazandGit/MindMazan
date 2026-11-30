@@ -4,6 +4,7 @@ using System.Data.SQLite;
 using System.Globalization;
 using System.Linq;
 using System.Web.Script.Serialization;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Services
 {
