@@ -33,6 +33,8 @@ namespace Mazandasht.Desktop.Views
         private DashboardLayoutDocument _layout;
         private DashboardWidgetPlacement _selected;
         private Border _dragElement;
+        private List<DashboardWidgetPlacement> _dragGroupWidgets = new List<DashboardWidgetPlacement>();
+        private Dictionary<string, Point> _dragStartPositions = new Dictionary<string, Point>();
         private bool _dragging;
         private bool _loading;
         private bool _dirty;
