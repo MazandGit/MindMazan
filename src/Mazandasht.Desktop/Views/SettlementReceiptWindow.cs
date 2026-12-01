@@ -242,9 +242,9 @@ namespace Mazandasht.Desktop.Views
         private static void AddKeyValueRow(TableRowGroup group, string key1, string value1, string key2, string value2)
         {
             var row = new TableRow();
-            row.Cells.Add(Cell(key1 + ": " + (value1 ?? "—"), true));
+            row.Cells.Add(Cell(key1 ?? "—", true));
             row.Cells.Add(Cell(value1 ?? "—", false));
-            row.Cells.Add(Cell(key2 + ": " + (value2 ?? "—"), true));
+            row.Cells.Add(Cell(key2 ?? "—", true));
             row.Cells.Add(Cell(value2 ?? "—", false));
             group.Rows.Add(row);
         }
