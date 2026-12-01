@@ -183,7 +183,9 @@ ORDER BY d.Id DESC LIMIT @limit";
                     }
             }
             return rows;
+            }
         }
+
         private static bool HasColumn(SQLiteConnection c, string table, string column)
         {
             using (var cmd = new SQLiteCommand("PRAGMA table_info(" + table + ")", c))
