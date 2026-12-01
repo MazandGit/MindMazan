@@ -118,6 +118,7 @@
      <TextBlock x:Name="CostsText" Text="کرایه/کمیسیون/هزینه‌ها: —" Margin="0,2"/>
      <TextBlock x:Name="FinalAmountText" Text="مبلغ نهایی: —" FontSize="20" FontWeight="Bold" Foreground="#B4D76D" Margin="0,8,0,0"/>
      <TextBlock x:Name="BalanceText" Text="مانده فاکتور: —" Foreground="#D8B36C" TextWrapping="Wrap" Margin="0,6,0,0"/>
+     <TextBlock x:Name="PartyAccountText" Text="مانده حساب تأییدشده شخص: —" Foreground="#91A399" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="10"/>
      <DataGrid x:Name="PaymentRowsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Height="88" Margin="0,6,0,0">
       <DataGrid.Columns>
        <DataGridTextColumn Header="رسید" Binding="{Binding ReceiptNo}" Width="125"/>
@@ -128,7 +129,11 @@
        <DataGridTextColumn Header="سررسید" Binding="{Binding ChequeDueDate}" Width="120"/>
       </DataGrid.Columns>
      </DataGrid>
-     <Button x:Name="ApproveReceiptButton" Content="تأیید رسید انتخاب‌شده" HorizontalAlignment="Left" Margin="0,5,0,0" Padding="10,4" Click="ApproveReceipt_Click"/> 
+     <Button x:Name="ApproveReceiptButton" Content="تأیید رسید انتخاب‌شده" HorizontalAlignment="Left" Margin="0,5,0,0" Padding="10,4" Click="ApproveReceipt_Click"/>
+     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+      <Button x:Name="PrintSettlementButton" Content="چاپ رسید تسویه" Padding="10,5" IsEnabled="False" Click="PrintSettlement_Click"/>
+      <Button x:Name="PartyAccountButton" Content="گردش حساب شخص" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="PartyAccount_Click"/>
+     </StackPanel> 
      <TextBlock x:Name="CalculationErrorText" Foreground="#FF8B83" TextWrapping="Wrap" Margin="0,6,0,0"/>
     </StackPanel>
    </Border>
