@@ -240,6 +240,55 @@ WHERE a.IsActive=1 AND b.IsActive=1 ORDER BY b.Name,a.AccountTitle", c))
             return rows;
         }
 
+        /// <summary>Returns purchase and sales invoices for a party with current balance and allocatable amount.</summary>
+        public static List<PaymentReceiptInvoiceOption> GetPartyInvoices(int partyId, string direction)
+        {
+            if (partyId <= 0) throw new ArgumentOutOfRangeException(nameof(partyId));
+            string normalizedDirection = (direction ?? "").Trim().ToUpperInvariant();
+            if (normalizedDirection != "OUTGOING")
+                throw new ArgumentException("در این فرم فقط پرداخت خروجی به طرف‌حساب پشتیبانی می‌شود.");
+
+            var source = new List<PaymentReceiptInvoiceOption>();
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(@"SELECT pi.DocumentId,d.DocumentNo,d.DocumentDate,d.Status,
+pi.FinalAmountRial,'PURCHASE'
+FROM PurchaseInvoices pi JOIN Documents d ON d.Id=pi.DocumentId
+WHERE pi.PartyId=@party AND d.Status IN ('DRAFT','REVIEW','APPROVED')
+UNION ALL
+SELECT si.DocumentId,d.DocumentNo,d.DocumentDate,d.Status,
+si.FinalNetRial,'SALES'
+FROM SalesInvoices si JOIN Documents d ON d.Id=si.DocumentId
+WHERE si.PartyId=@party AND d.Status IN ('DRAFT','REVIEW','APPROVED')
+ORDER BY 3,1", c))
+            {
+                cmd.Parameters.AddWithValue("@party", partyId);
+                using (var r = cmd.ExecuteReader())
+                    while (r.Read())
+                        source.Add(new PaymentReceiptInvoiceOption
+                        {
+                            InvoiceDocumentId = r.GetInt32(0),
+                            InvoiceNo = r.GetString(1),
+                            InvoiceDate = DateFormattingService.ToPersianDateTime(r.GetString(2)),
+                            Status = r.GetString(3),
+                            StatusLabel = ReceiptStatusText(r.GetString(3)),
+                            InvoiceAmountRial = r.GetInt64(4),
+                            InvoiceType = r.GetString(5),
+                            InvoiceTypeLabel = r.GetString(5) == "PURCHASE" ? "خرید" : "فروش",
+                            AllocationRialText = "0"
+                        });
+            }
+
+            foreach (var option in source)
+            {
+                var balance = GetInvoiceBalance(option.InvoiceDocumentId);
+                option.ApprovedPaidRial = balance.ApprovedPaidRial;
+                option.PendingReceiptRial = balance.PendingReceiptRial;
+                option.OutstandingRial = balance.OutstandingRial;
+                option.AllocatableRial = Math.Max(0L, balance.OutstandingRial - balance.PendingReceiptRial);
+            }
+            return source;
+        }
+
         /// <summary>Returns receipt rows allocated to one invoice, including cheque lifecycle state.</summary>
         public static List<InvoicePaymentRow> GetInvoiceReceipts(int invoiceDocumentId)
         {

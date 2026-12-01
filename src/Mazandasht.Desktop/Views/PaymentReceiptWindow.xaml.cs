@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Mazandasht.Desktop.Models;
 using Mazandasht.Desktop.Services;
 
@@ -12,6 +15,7 @@ namespace Mazandasht.Desktop.Views
         private readonly int _partyId;
         private readonly int _invoiceDocumentId;
         private readonly long _outstandingRial;
+        private List<PaymentReceiptInvoiceOption> _invoiceOptions;
         public string CreatedReceiptNo { get; private set; }
 
         public PaymentReceiptWindow(int partyId, int invoiceDocumentId, string invoiceNo, long suggestedAmountRial)
@@ -30,6 +34,8 @@ namespace Mazandasht.Desktop.Views
             ChequeBankBox.ItemsSource = Database.GetBanks();
             if (ChequeBankBox.Items.Count > 0) ChequeBankBox.SelectedIndex = 0;
             RefreshBankAccounts();
+            LoadInvoiceOptions();
+            UpdateAllocationSummary();
         }
 
         private void RefreshBankAccounts()
@@ -71,15 +77,130 @@ namespace Mazandasht.Desktop.Views
             return value.Replace("٬", "").Replace(",", "").Trim();
         }
 
+        private void LoadInvoiceOptions()
+        {
+            _invoiceOptions = PaymentReceiptService.GetPartyInvoices(_partyId, "OUTGOING");
+            var defaultOption = _invoiceOptions.FirstOrDefault(x => x.InvoiceDocumentId == _invoiceDocumentId);
+            if (defaultOption != null)
+                defaultOption.AllocationRialText = Math.Min(_outstandingRial, defaultOption.AllocatableRial).ToString(CultureInfo.InvariantCulture);
+            AllocationsGrid.ItemsSource = _invoiceOptions;
+        }
+
+        private long ParseWholeRial(string value, string fieldName)
+        {
+            long parsed;
+            if (!long.TryParse(NormalizeDigits(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed) || parsed < 0)
+                throw new ArgumentException(fieldName + " باید عدد صحیح نامنفی ریال باشد.");
+            return parsed;
+        }
+
+        private long GetReceiptAmount()
+        {
+            long amount;
+            if (!long.TryParse(NormalizeDigits(AmountBox.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out amount) || amount <= 0)
+                throw new ArgumentException("مبلغ پرداخت باید عدد صحیح مثبت ریال باشد.");
+            return amount;
+        }
+
+        private void CommitAllocationEdit()
+        {
+            AllocationsGrid.CommitEdit(DataGridEditingUnit.Cell, true);
+            AllocationsGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        }
+
+        private void UpdateAllocationSummary()
+        {
+            if (AllocationSummaryText == null || AmountBox == null) return;
+            try
+            {
+                long receiptAmount = GetReceiptAmount();
+                long allocated = 0;
+                if (_invoiceOptions != null)
+                    foreach (var option in _invoiceOptions)
+                        allocated = checked(allocated + ParseWholeRial(option.AllocationRialText, "مبلغ تخصیص"));
+                long unallocated = receiptAmount - allocated;
+                AllocationSummaryText.Text = "جمع تخصیص: " + allocated.ToString("N0", CultureInfo.GetCultureInfo("fa-IR"))
+                    + " ریال  •  اعتبار تخصیص‌نیافته: " + unallocated.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + " ریال";
+                AllocationSummaryText.Foreground = unallocated < 0 ? System.Windows.Media.Brushes.OrangeRed : System.Windows.Media.Brushes.LightGreen;
+            }
+            catch (Exception ex)
+            {
+                AllocationSummaryText.Text = ex.Message;
+                AllocationSummaryText.Foreground = System.Windows.Media.Brushes.OrangeRed;
+            }
+        }
+
+        private void AmountBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (AllocationSummaryText != null) UpdateAllocationSummary();
+        }
+
+        private void AutoAllocate_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                CommitAllocationEdit();
+                long remaining = GetReceiptAmount();
+                foreach (var option in _invoiceOptions)
+                {
+                    long allocated = 0;
+                    if (string.Equals(option.Status, "APPROVED", StringComparison.OrdinalIgnoreCase))
+                    {
+                        allocated = Math.Min(remaining, option.AllocatableRial);
+                        remaining -= allocated;
+                    }
+                    option.AllocationRialText = allocated.ToString(CultureInfo.InvariantCulture);
+                }
+                AllocationsGrid.Items.Refresh();
+                UpdateAllocationSummary();
+            }
+            catch (Exception ex) { ErrorText.Text = ex.Message; }
+        }
+
+        private void ClearAllocations_Click(object sender, RoutedEventArgs e)
+        {
+            if (_invoiceOptions != null)
+                foreach (var option in _invoiceOptions) option.AllocationRialText = "0";
+            AllocationsGrid.Items.Refresh();
+            UpdateAllocationSummary();
+        }
+
+        private void AllocationsGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(UpdateAllocationSummary), DispatcherPriority.Background);
+        }
+
+        private IList<PaymentReceiptAllocationInput> BuildAllocations(long receiptAmount)
+        {
+            var allocations = new List<PaymentReceiptAllocationInput>();
+            long total = 0;
+            if (_invoiceOptions == null) return allocations;
+            foreach (var option in _invoiceOptions)
+            {
+                long value = ParseWholeRial(option.AllocationRialText, "مبلغ تخصیص");
+                if (value == 0) continue;
+                if (value > option.AllocatableRial)
+                    throw new InvalidOperationException("تخصیص فاکتور " + option.InvoiceNo + " از مانده قابل تخصیص بیشتر است.");
+                total = checked(total + value);
+                allocations.Add(new PaymentReceiptAllocationInput
+                {
+                    InvoiceDocumentId = option.InvoiceDocumentId,
+                    AllocatedAmountRial = value
+                });
+            }
+            if (total > receiptAmount)
+                throw new InvalidOperationException("جمع تخصیص‌ها از مبلغ رسید بیشتر است.");
+            return allocations;
+        }
+
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 var methodItem = MethodBox.SelectedItem as ComboBoxItem;
                 if (methodItem == null) throw new InvalidOperationException("روش پرداخت را انتخاب کنید.");
-                long amount;
-                if (!long.TryParse(NormalizeDigits(AmountBox.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out amount) || amount <= 0)
-                    throw new ArgumentException("مبلغ پرداخت باید عدد صحیح مثبت ریال باشد.");
+                long amount = GetReceiptAmount();
+                CommitAllocationEdit();
                 string method = Convert.ToString(methodItem.Tag, CultureInfo.InvariantCulture);
                 var command = new PaymentReceiptDraftCommand
                 {
@@ -90,9 +211,7 @@ namespace Mazandasht.Desktop.Views
                     PaymentDate = PaymentDateBox.SelectedDate ?? DateTime.Today,
                     Reference = ReferenceBox.Text,
                     Notes = NotesBox.Text,
-                    Allocations = _outstandingRial > 0
-                        ? new[] { new PaymentReceiptAllocationInput { InvoiceDocumentId = _invoiceDocumentId, AllocatedAmountRial = Math.Min(amount, _outstandingRial) } }
-                        : new PaymentReceiptAllocationInput[0]
+                    Allocations = BuildAllocations(amount)
                 };
                 if (method == "BANK_TRANSFER")
                 {
