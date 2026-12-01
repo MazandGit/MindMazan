@@ -150,6 +150,27 @@ namespace Mazandasht.Desktop.Services
     /// <summary>Atomic creation, submission and manager approval for purchase and seller invoice drafts.</summary>
     public static class InvoiceService
     {
+        /// <summary>Reads persisted approval state so reopened invoice screens do not rely on local UI flags.</summary>
+        public static bool IsInvoiceApproved(int documentId, string invoiceType)
+        {
+            if (documentId <= 0) return false;
+            var type = (invoiceType ?? string.Empty).Trim().ToUpperInvariant();
+            string sql;
+            if (type == "PURCHASE")
+                sql = "SELECT CASE WHEN pi.Status='APPROVED' AND d.Status='APPROVED' THEN 1 ELSE 0 END FROM PurchaseInvoices pi JOIN Documents d ON d.Id=pi.DocumentId WHERE pi.DocumentId=@id";
+            else if (type == "SALES")
+                sql = "SELECT CASE WHEN si.Status='APPROVED' AND d.Status='APPROVED' THEN 1 ELSE 0 END FROM SalesInvoices si JOIN Documents d ON d.Id=si.DocumentId WHERE si.DocumentId=@id";
+            else
+                throw new ArgumentException("نوع فاکتور نامعتبر است.", nameof(invoiceType));
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(sql, c))
+            {
+                cmd.Parameters.AddWithValue("@id", documentId);
+                var value = cmd.ExecuteScalar();
+                return value != null && value != DBNull.Value && Convert.ToInt32(value, CultureInfo.InvariantCulture) == 1;
+            }
+        }
+
         /// <summary>Lists approved inbound weigh tickets not already linked to an active purchase invoice.</summary>
         public static List<InvoiceWeighTicketRow> GetAvailablePurchaseWeighTickets(int partyId)
         {
