@@ -305,6 +305,11 @@ namespace Mazandasht.Desktop.Views
             catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
         }
 
+        private void RefreshPayments_Click(object sender, RoutedEventArgs e)
+        {
+            UpdatePaymentSummary();
+        }
+
         private void PrintSettlement_Click(object sender, RoutedEventArgs e)
         {
             try
