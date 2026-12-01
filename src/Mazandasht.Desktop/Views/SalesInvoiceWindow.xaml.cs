@@ -304,7 +304,7 @@ namespace Mazandasht.Desktop.Views
 
                 AddPaymentButton.IsEnabled = balance.OutstandingRial > balance.PendingReceiptRial;
                 PartyAccountButton.IsEnabled = _partyId > 0;
-                ApproveReceiptButton.IsEnabled = _approved;
+                ApproveReceiptButton.IsEnabled = _approved && balance.PendingReceiptRial > 0;
                 PrintSettlementButton.IsEnabled = _approved && balance.IsFullySettled;
             }
             catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
