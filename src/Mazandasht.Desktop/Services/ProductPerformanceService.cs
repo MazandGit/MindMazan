@@ -264,10 +264,12 @@ ORDER BY d.DocumentDate,si.DocumentId,sl.SortOrder,sl.Id";
                 var invoiceLines = invoice.ToList();
                 long gross = invoiceLines.Sum(x => x.LineAmount);
                 decimal allocatedWeight = invoiceLines.Sum(x => x.AllocatedWeight);
-                var commission = Allocate(invoiceLines, gross, x => x.LineAmount, invoiceLines[0].CommissionTotal);
-                var freight = Allocate(invoiceLines, allocatedWeight, x => x.AllocatedWeight, invoiceLines[0].FreightTotal);
-                var other = Allocate(invoiceLines, gross, x => x.LineAmount, invoiceLines[0].OtherDeductionsTotal);
-                var net = Allocate(invoiceLines, gross, x => x.LineAmount, invoiceLines[0].SystemNetTotal);
+                var lineAmounts = invoiceLines.Select(x => (decimal)x.LineAmount).ToList();
+                var lineWeights = invoiceLines.Select(x => x.AllocatedWeight).ToList();
+                var commission = ProportionalAllocation.Distribute(invoiceLines[0].CommissionTotal, lineAmounts);
+                var freight = ProportionalAllocation.Distribute(invoiceLines[0].FreightTotal, lineWeights);
+                var other = ProportionalAllocation.Distribute(invoiceLines[0].OtherDeductionsTotal, lineAmounts);
+                var net = ProportionalAllocation.Distribute(invoiceLines[0].SystemNetTotal, lineAmounts);
                 for (int i = 0; i < invoiceLines.Count; i++)
                 {
                     invoiceLines[i].AllocatedCommission = commission[i];
@@ -277,33 +279,6 @@ ORDER BY d.DocumentDate,si.DocumentId,sl.SortOrder,sl.Id";
                 }
             }
             return result;
-        }
-
-        private static long[] Allocate(IList<RawLine> lines, long denominatorUnused, Func<RawLine, decimal> basis, long total)
-        {
-            decimal basisTotal = lines.Sum(basis);
-            var result = new long[lines.Count];
-            long remaining = total;
-            for (int i = 0; i < lines.Count; i++)
-            {
-                if (i == lines.Count - 1)
-                {
-                    result[i] = remaining;
-                    break;
-                }
-                long value = 0;
-                if (basisTotal > 0m)
-                    value = (long)decimal.Round((decimal)total * basis(lines[i]) / basisTotal, 0, MidpointRounding.AwayFromZero);
-                value = Math.Max(0L, Math.Min(remaining, value));
-                result[i] = value;
-                remaining -= value;
-            }
-            return result;
-        }
-
-        private static long[] Allocate(IList<RawLine> lines, decimal denominatorUnused, Func<RawLine, decimal> basis, long total)
-        {
-            return Allocate(lines, 0L, basis, total);
         }
 
         private static ProductPerformanceRow BuildAggregate(
