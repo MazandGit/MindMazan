@@ -295,8 +295,8 @@ namespace Mazandasht.Desktop.Views
                     account.PendingReceiptsRial > 0 || account.PendingInvoicesRial > 0 ? "مانده قطعی صفر؛ سند در انتظار تأیید" :
                     account.ChequesPendingClearanceRial > 0 ? "تسویه اسنادی؛ چک در انتظار وصول" : "حساب تسویه است";
                 PartyAccountText.Text = "مانده حساب تأییدشده: " + accountLabel + " "
-                    + F(Math.Abs(account.BalanceRial)) + " ریال | رسیدهای در انتظار: "
-                    + F(account.PendingInvoicesRial) + " | فاکتورهای در انتظار تأیید | رسیدهای در انتظار: "
+                    + F(Math.Abs(account.BalanceRial)) + " ریال | فاکتورهای در انتظار تأیید: "
+                    + F(account.PendingInvoicesRial) + " | رسیدهای در انتظار تأیید: "
                     + F(account.PendingReceiptsRial) + " | چک‌های وصول‌نشده: "
                     + F(account.ChequesPendingClearanceRial) + " ریال";
 
