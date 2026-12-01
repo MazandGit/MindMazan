@@ -18,6 +18,7 @@ namespace Mazandasht.Desktop.Views
         private string _invoiceNo;
         private int _partyId;
         private bool _submitted;
+        private bool _approved;
 
         public SalesInvoiceWindow()
         {
@@ -227,7 +228,10 @@ namespace Mazandasht.Desktop.Views
                 StatusText.Text = "پیش‌نویس ذخیره شد: " + _invoiceNo;
                 LockInvoiceFields();
                 SubmitButton.IsEnabled = true;
-                CalculationErrorText.Text = "پیش‌نویس ذخیره شد؛ برای ارسال به صف بررسی مدیر، دکمه ارسال را بزنید.";
+                AddPaymentButton.IsEnabled = true;
+                PartyAccountButton.IsEnabled = true;
+                UpdatePaymentSummary();
+                CalculationErrorText.Text = "پیش‌نویس ذخیره شد؛ اکنون می‌توانید چند پرداخت را ثبت کنید. تأیید رسیدها پس از تأیید فاکتور امکان‌پذیر است.";
             }
             catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
         }
@@ -253,6 +257,7 @@ namespace Mazandasht.Desktop.Views
             {
                 if (!_submitted) throw new InvalidOperationException("فاکتور هنوز ارسال نشده است.");
                 InvoiceService.ApproveSalesInvoice(_invoiceDocumentId);
+                _approved = true;
                 StatusText.Text = "تأیید مدیر شد • " + _invoiceNo + " • بدون Posting دفتر کل/انبار";
                 ApproveButton.IsEnabled = false;
                 UpdatePaymentSummary();
@@ -262,7 +267,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddPayment_Click(object sender, RoutedEventArgs e)
         {
-            if (!_submitted || _invoiceDocumentId <= 0) return;
+            if (_invoiceDocumentId <= 0) return;
             try
             {
                 var balance = PaymentReceiptService.GetInvoiceBalance(_invoiceDocumentId);
@@ -287,10 +292,49 @@ namespace Mazandasht.Desktop.Views
                 BalanceText.Text = "مبلغ صافی " + F(balance.InvoiceAmountRial) + " | پرداخت تأییدشده " + F(balance.ApprovedPaidRial)
                     + " | در انتظار تأیید " + F(balance.PendingReceiptRial) + " | مانده " + F(balance.OutstandingRial)
                     + " ریال | چک تحویلیِ در انتظار پاس " + F(balance.AcceptedChequePendingClearanceRial);
-                if (balance.IsFullySettled) BalanceText.Text += " • تسویه طرف حساب کامل";
+                if (balance.IsFullySettled) BalanceText.Text += " • تسویه فاکتور کامل";
+
+                var account = PartyAccountService.GetSummary(_partyId);
+                var accountLabel = account.BalanceRial > 0 ? "بدهی به شخص" :
+                    account.BalanceRial < 0 ? "اعتبار/پیش‌پرداخت شخص" : "حساب تأییدشده صفر";
+                PartyAccountText.Text = "مانده حساب تأییدشده: " + accountLabel + " "
+                    + F(Math.Abs(account.BalanceRial)) + " ریال | رسیدهای در انتظار: "
+                    + F(account.PendingReceiptsRial) + " | چک‌های وصول‌نشده: "
+                    + F(account.ChequesPendingClearanceRial) + " ریال";
+
+                AddPaymentButton.IsEnabled = balance.OutstandingRial > balance.PendingReceiptRial;
+                PartyAccountButton.IsEnabled = _partyId > 0;
+                ApproveReceiptButton.IsEnabled = _approved;
+                PrintSettlementButton.IsEnabled = _approved && balance.IsFullySettled;
             }
             catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
         }
+
+        private void PrintSettlement_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!_approved || _invoiceDocumentId <= 0)
+                    throw new InvalidOperationException("ابتدا فاکتور را تأیید و تسویه کامل آن را ثبت کنید.");
+                var snapshot = SettlementReceiptService.CreateOrLoadFullReceipt(_invoiceDocumentId, "SALES");
+                var window = new SettlementReceiptWindow(snapshot) { Owner = this };
+                window.ShowDialog();
+            }
+            catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
+        }
+
+        private void PartyAccount_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_partyId <= 0) throw new InvalidOperationException("طرف‌حساب فاکتور مشخص نیست.");
+                var window = new PartyAccountWindow(_partyId) { Owner = this };
+                window.ShowDialog();
+                UpdatePaymentSummary();
+            }
+            catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
+        }
+
 
         private void ApproveReceipt_Click(object sender, RoutedEventArgs e)
         {
