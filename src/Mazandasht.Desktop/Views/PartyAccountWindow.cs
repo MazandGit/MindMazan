@@ -93,17 +93,18 @@ namespace Mazandasht.Desktop.Views
             var amount = Math.Abs(summary.BalanceRial).ToString("N0", culture);
             var label = summary.BalanceRial > 0 ? "بدهی ما به طرف‌حساب" :
                         summary.BalanceRial < 0 ? "بستانکاری/پیش‌پرداخت طرف‌حساب" :
-                        summary.PendingReceiptsRial > 0 ? "مانده قطعی صفر؛ رسید در انتظار تأیید" :
+                        summary.PendingReceiptsRial > 0 || summary.PendingInvoicesRial > 0 ? "مانده قطعی صفر؛ سند در انتظار تأیید" :
                         summary.ChequesPendingClearanceRial > 0 ? "تسویه بر مبنای چک پذیرفته‌شده؛ در انتظار وصول بانکی" :
                         "حساب تسویه است";
             _balanceText.Text = summary.PartyName + "  ·  " + label + ": " + amount + " ریال";
-            _balanceText.Foreground = summary.BalanceRial == 0 && summary.PendingReceiptsRial == 0 && summary.ChequesPendingClearanceRial == 0 ? Brushes.SeaGreen :
+            _balanceText.Foreground = summary.BalanceRial == 0 && summary.PendingReceiptsRial == 0 && summary.PendingInvoicesRial == 0 && summary.ChequesPendingClearanceRial == 0 ? Brushes.SeaGreen :
                 summary.BalanceRial > 0 ? new SolidColorBrush(Color.FromRgb(170, 72, 36)) :
                 summary.BalanceRial < 0 ? new SolidColorBrush(Color.FromRgb(42, 103, 145)) :
                 new SolidColorBrush(Color.FromRgb(160, 105, 28));
             _detailText.Text = "کد: " + summary.PartyCode
                 + "   |   فاکتورهای تأییدشده: " + summary.ApprovedInvoicesRial.ToString("N0", culture) + " ریال"
                 + "   |   پرداخت‌های پذیرفته‌شده: " + summary.ApprovedPaymentsRial.ToString("N0", culture) + " ریال"
+                + "   |   فاکتورهای در انتظار تأیید: " + summary.PendingInvoicesRial.ToString("N0", culture) + " ریال"
                 + "   |   رسیدهای در انتظار تأیید: " + summary.PendingReceiptsRial.ToString("N0", culture) + " ریال"
                 + "   |   چک‌های در انتظار وصول: " + summary.ChequesPendingClearanceRial.ToString("N0", culture) + " ریال";
             _grid.ItemsSource = PartyAccountService.GetEntries(_partyId);
