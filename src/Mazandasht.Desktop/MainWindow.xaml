@@ -201,6 +201,7 @@
        <DataGridTextColumn Header="شماره قبض" Binding="{Binding DocumentNo}" Width="180"/>
        <DataGridTextColumn Header="تاریخ" Binding="{Binding DocumentDate}" Width="2*"/>
        <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
+       <DataGridTextColumn Header="جهت توزین" Binding="{Binding Direction}" Width="110"/>
        <DataGridTextColumn Header="خودرو" Binding="{Binding VehicleNo}" Width="120"/>
        <DataGridTextColumn Header="راننده" Binding="{Binding DriverName}" Width="120"/>
        <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" Width="140"/>
@@ -209,7 +210,7 @@
        <DataGridTextColumn Header="خالص قبل گردکردن kg" Binding="{Binding NetBeforeRoundingKg}" Width="150"/>
        <DataGridTextColumn Header="خالص نهایی kg" Binding="{Binding NetKg}" Width="120"/>
        <DataGridTextColumn Header="روش گردکردن" Binding="{Binding RoundingMode}" Width="130"/>
-       <DataGridTextColumn Header="جهت" Binding="{Binding RoundingDirection}" Width="100"/>
+       <DataGridTextColumn Header="جهت گردکردن" Binding="{Binding RoundingDirection}" Width="110"/>
        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
       </DataGrid.Columns>
      </DataGrid>

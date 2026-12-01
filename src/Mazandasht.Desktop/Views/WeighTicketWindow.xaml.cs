@@ -13,6 +13,7 @@ namespace Mazandasht.Desktop.Views
         public WeighTicketWindow()
         {
             InitializeComponent();
+            DirectionBox.SelectedIndex = -1;
             DateBox.SelectedDate = DateTime.Today;
             TimeBox.Text = DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture);
             RoundingModeBox.SelectedIndex = 0;
@@ -141,11 +142,17 @@ namespace Mazandasht.Desktop.Views
                 var ticketDate = date.Date.Add(time.TimeOfDay);
                 decimal gross = ParseWeight(GrossBox.Text, "وزن ناخالص");
                 decimal tare = ParseWeight(TareBox.Text, "وزن تار");
+                var directionItem = DirectionBox.SelectedItem as System.Windows.Controls.ComboBoxItem;
+                if (directionItem == null) throw new InvalidOperationException("جهت عملیات باسکول را انتخاب کنید.");
+                Mazandasht.Core.Domain.WeighTicketDirection direction;
+                if (!Enum.TryParse(Convert.ToString(directionItem.Tag, CultureInfo.InvariantCulture), true, out direction)
+                    || direction == Mazandasht.Core.Domain.WeighTicketDirection.Unclassified)
+                    throw new InvalidOperationException("جهت ورود یا خروج معتبر نیست.");
                 var roundingPolicy = ReadRoundingPolicy();
                 CreatedTicketNo = WeighbridgeService.CreateTicket(
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),
                     Convert.ToInt32(ProductBox.SelectedValue, CultureInfo.InvariantCulture),
-                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy);
+                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy, direction);
                 DialogResult = true;
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }

@@ -10,6 +10,11 @@
     <StackPanel>
      <TextBlock Text="ثبت قبض باسکول" FontSize="22" FontWeight="Bold"/>
      <TextBlock Text="قبض ابتدا با وضعیت REVIEW ذخیره می‌شود؛ تأیید مدیر جداگانه انجام می‌شود." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,5,0,17"/>
+     <TextBlock Text="جهت عملیات باسکول *"/>
+     <ComboBox x:Name="DirectionBox" Padding="9" Margin="0,5,0,13" Background="#0F1E18" Foreground="#E8F0EA">
+      <ComboBoxItem Content="ورود بار • منبع فاکتور خرید" Tag="Inbound"/>
+      <ComboBoxItem Content="خروج بار • منبع فاکتور فروش بارفروش" Tag="Outbound"/>
+     </ComboBox>
      <TextBlock Text="طرف حساب *"/>
      <DockPanel Margin="0,5,0,13">
       <Button DockPanel.Dock="Left" Content="+ شخص" Padding="12,8" Margin="8,0,0,0" Click="AddParty_Click"/>
