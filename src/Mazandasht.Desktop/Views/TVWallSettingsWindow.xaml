@@ -24,6 +24,33 @@
     </Border>
     <Border Background="#141F27" BorderBrush="#34434E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
      <StackPanel>
+      <TextBlock Text="بازه زمانی پیش‌فرض داشبورد" FontSize="16" FontWeight="SemiBold"/>
+      <TextBlock Text="این بازه هنگام بازشدن نمایشگر دوم فعال می‌شود؛ در خود TV Wall نیز می‌توان بازه موقت را تغییر داد." Foreground="#91A1AB" FontSize="10" Margin="0,5,0,10" TextWrapping="Wrap"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock Text="بازه پیش‌فرض" Foreground="#91A1AB"/>
+        <ComboBox x:Name="DefaultDateRangeBox" Margin="0,5,0,0">
+         <ComboBoxItem Content="امروز" Tag="TODAY"/>
+         <ComboBoxItem Content="دیروز" Tag="YESTERDAY"/>
+         <ComboBoxItem Content="۷ روز اخیر" Tag="LAST_7_DAYS"/>
+         <ComboBoxItem Content="هفته جاری" Tag="THIS_WEEK"/>
+         <ComboBoxItem Content="هفته گذشته" Tag="LAST_WEEK"/>
+         <ComboBoxItem Content="ماه جاری" Tag="THIS_MONTH"/>
+         <ComboBoxItem Content="ماه گذشته" Tag="LAST_MONTH"/>
+         <ComboBoxItem Content="ابتدای دوره تا امروز" Tag="PERIOD_TO_DATE"/>
+        </ComboBox>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Margin="8,0,0,0">
+        <TextBlock Text="تاریخ ابتدای دوره عملیاتی" Foreground="#91A1AB"/>
+        <DatePicker x:Name="PeriodStartDateBox" Margin="0,5,0,0"/>
+       </StackPanel>
+      </Grid>
+      <TextBlock Text="تاریخ شروع دوره مالی/عملیاتی را مطابق سیاست واقعی مجموعه انتخاب کنید؛ نرم‌افزار سال مالی را حدس نمی‌زند." Foreground="#D8B36C" FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Background="#141F27" BorderBrush="#34434E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+     <StackPanel>
       <TextBlock Text="صفحات فعال" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
       <UniformGrid Columns="3">
        <CheckBox x:Name="OpsBox" Content="عملیات زنده"/>

@@ -18,6 +18,11 @@ namespace Mazandasht.Desktop.Views
             RotationBox.ItemsSource = new[] { 5, 10, 15, 30, 60, 120 };
             RotationBox.SelectedItem = _settings.RotationSeconds;
             AutoRotateBox.IsChecked = _settings.AutoRotate;
+            SelectRangePreset(_settings.DefaultDateRangePreset);
+            DateTime periodStart;
+            if (DateTime.TryParseExact(_settings.PeriodStartDateIso ?? "", "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out periodStart))
+                PeriodStartDateBox.SelectedDate = periodStart;
             SetPage(OpsBox, "ops"); SetPage(SortingBox, "sorting"); SetPage(PartnerBox, "partner");
             SetPage(FinanceBox, "finance"); SetPage(InventoryBox, "inventory"); SetPage(ChequesBox, "cheques");
             SetPage(WorkforceBox, "workforce"); SetPage(RiceBox, "rice"); SetPage(MarketBox, "market");
@@ -35,6 +40,18 @@ namespace Mazandasht.Desktop.Views
 
         private void SetPage(CheckBox box, string page) { box.IsChecked = _settings.EnabledPages.Contains(page); }
 
+        private void SelectRangePreset(string key)
+        {
+            string normalized = DashboardDateRangeResolver.NormalizePreset(key);
+            foreach (ComboBoxItem item in DefaultDateRangeBox.Items)
+                if (string.Equals(Convert.ToString(item.Tag), normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    DefaultDateRangeBox.SelectedItem = item;
+                    return;
+                }
+            DefaultDateRangeBox.SelectedIndex = 2;
+        }
+
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -48,6 +65,10 @@ namespace Mazandasht.Desktop.Views
 
                 _settings.RotationSeconds = Convert.ToInt32(RotationBox.SelectedItem);
                 _settings.AutoRotate = AutoRotateBox.IsChecked == true;
+                var rangeItem = DefaultDateRangeBox.SelectedItem as ComboBoxItem;
+                _settings.DefaultDateRangePreset = rangeItem == null ? DashboardDateRangeResolver.Last7Days : Convert.ToString(rangeItem.Tag);
+                _settings.PeriodStartDateIso = PeriodStartDateBox.SelectedDate.HasValue
+                    ? PeriodStartDateBox.SelectedDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "";
                 _settings.EnabledPages = pages;
                 _settings.EnableNerkhAra = NerkhAraBox.IsChecked == true;
                 _settings.EnableFrankfurter = FrankfurterBox.IsChecked == true;

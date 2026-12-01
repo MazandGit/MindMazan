@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Views
 {
@@ -19,9 +20,16 @@ namespace Mazandasht.Desktop.Views
 
         public static FrameworkElement BuildLineChart()
         {
-            var rows = DashboardQueryService.GetLastSevenDaysWeighSummary();
-            var root = CreatePanel("روند خطی وزن خالص • ۷ روز اخیر",
-                "منبع: قبض‌های باسکول ثبت‌شده در SQLite؛ شامل وضعیت REVIEW");
+            var range = DashboardDateRangeResolver.Resolve(DashboardDateRangeResolver.Last7Days, DateTime.Today, null, null, null);
+            return BuildLineChart(range);
+        }
+
+        public static FrameworkElement BuildLineChart(DashboardDateRange range)
+        {
+            if (range == null) throw new ArgumentNullException(nameof(range));
+            var rows = DashboardQueryService.GetWeighSummary(range);
+            var root = CreatePanel("روند خطی وزن خالص • " + range.DisplayLabel,
+                "منبع: قبض‌های باسکول ثبت‌شده در SQLite؛ شامل وضعیت REVIEW؛ گروه‌بندی: " + range.SuggestedGrouping);
             var plot = new Canvas { Width = 1000, Height = 300, ClipToBounds = true, Margin = new Thickness(8, 8, 8, 0) };
             DrawAxes(plot, 1000, 300);
             decimal max = rows.Count == 0 ? 0m : rows.Max(x => x.NetKg);
@@ -39,7 +47,7 @@ namespace Mazandasht.Desktop.Views
                     Canvas.SetLeft(marker, x - 5.5); Canvas.SetTop(marker, y - 5.5); plot.Children.Add(marker);
                     var value = new TextBlock { Text = rows[i].NetKg.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")), FontSize = 11, Foreground = Brush("#B9D98B") };
                     Canvas.SetLeft(value, x - 34); Canvas.SetTop(value, Math.Max(4, y - 28)); plot.Children.Add(value);
-                    var day = new TextBlock { Text = rows[i].LocalDate.ToString("MM/dd", CultureInfo.InvariantCulture), FontSize = 10, Foreground = Brush("#A7B5BE") };
+                    var day = new TextBlock { Text = DashboardDateRangeResolver.FormatPersianDate(rows[i].LocalDate), FontSize = 9, Foreground = Brush("#A7B5BE") };
                     Canvas.SetLeft(day, x - 22); Canvas.SetTop(day, 258); plot.Children.Add(day);
                 }
                 plot.Children.Add(line);
@@ -51,10 +59,17 @@ namespace Mazandasht.Desktop.Views
 
         public static FrameworkElement BuildColumnChart()
         {
-            var rows = DashboardQueryService.GetLastSevenDaysWeighSummary();
-            var root = CreatePanel("نمودار ستونی وزن خالص • ۷ روز اخیر",
-                "مبنای محاسبه: جمع وزن خالص قبض‌های ثبت‌شده؛ نه موجودی قطعی انبار");
-            var plot = new UniformGrid { Columns = 7, Margin = new Thickness(8, 12, 8, 4), VerticalAlignment = VerticalAlignment.Stretch };
+            var range = DashboardDateRangeResolver.Resolve(DashboardDateRangeResolver.Last7Days, DateTime.Today, null, null, null);
+            return BuildColumnChart(range);
+        }
+
+        public static FrameworkElement BuildColumnChart(DashboardDateRange range)
+        {
+            if (range == null) throw new ArgumentNullException(nameof(range));
+            var rows = DashboardQueryService.GetWeighSummary(range);
+            var root = CreatePanel("نمودار ستونی وزن خالص • " + range.DisplayLabel,
+                "مبنای محاسبه: جمع وزن خالص قبض‌های ثبت‌شده؛ نه موجودی قطعی انبار؛ گروه‌بندی: " + range.SuggestedGrouping);
+            var plot = new UniformGrid { Columns = Math.Max(1, rows.Count), Margin = new Thickness(8, 12, 8, 4), VerticalAlignment = VerticalAlignment.Stretch };
             decimal max = rows.Count == 0 ? 0m : rows.Max(x => x.NetKg);
             foreach (var row in rows)
             {
@@ -71,7 +86,7 @@ namespace Mazandasht.Desktop.Views
                 }
                 else barArea.Children.Add(new Border { Height = 1, Background = Brush("#34434E"), VerticalAlignment = VerticalAlignment.Bottom });
                 Grid.SetRow(barArea, 1); col.Children.Add(barArea);
-                var day = new TextBlock { Text = row.LocalDate.ToString("MM/dd", CultureInfo.InvariantCulture), FontSize = 10, Foreground = Brush("#A7B5BE"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 7, 0, 0) };
+                var day = new TextBlock { Text = DashboardDateRangeResolver.FormatPersianDate(row.LocalDate), FontSize = 9, Foreground = Brush("#A7B5BE"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 7, 0, 0) };
                 Grid.SetRow(day, 2); col.Children.Add(day);
                 plot.Children.Add(col);
             }

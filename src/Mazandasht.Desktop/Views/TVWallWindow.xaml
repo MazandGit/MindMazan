@@ -8,6 +8,7 @@
  <Grid Margin="28">
   <Grid.RowDefinitions>
    <RowDefinition Height="76"/>
+   <RowDefinition Height="48"/>
    <RowDefinition Height="*"/>
    <RowDefinition Height="42"/>
   </Grid.RowDefinitions>
@@ -35,8 +36,28 @@
     </StackPanel>
    </Grid>
   </Border>
-  <ContentControl x:Name="PageHost" Grid.Row="1" Margin="0,18,0,14"/>
-  <Border Grid.Row="2" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="14,7">
+  <Border Grid.Row="1" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="8,5" Margin="0,8,0,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <TextBlock Text="بازه گزارش" Foreground="#91A1AB" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <ComboBox x:Name="DateRangePresetBox" Width="170" SelectedIndex="2" SelectionChanged="DateRangePresetBox_SelectionChanged" Margin="0,0,8,0">
+     <ComboBoxItem Content="امروز" Tag="TODAY"/>
+     <ComboBoxItem Content="دیروز" Tag="YESTERDAY"/>
+     <ComboBoxItem Content="۷ روز اخیر" Tag="LAST_7_DAYS"/>
+     <ComboBoxItem Content="هفته جاری" Tag="THIS_WEEK"/>
+     <ComboBoxItem Content="هفته گذشته" Tag="LAST_WEEK"/>
+     <ComboBoxItem Content="ماه جاری" Tag="THIS_MONTH"/>
+     <ComboBoxItem Content="ماه گذشته" Tag="LAST_MONTH"/>
+     <ComboBoxItem Content="ابتدای دوره تا امروز" Tag="PERIOD_TO_DATE"/>
+     <ComboBoxItem Content="بازه دلخواه" Tag="CUSTOM"/>
+    </ComboBox>
+    <DatePicker x:Name="CustomFromDateBox" Width="135" Visibility="Collapsed" Margin="0,0,6,0"/>
+    <DatePicker x:Name="CustomToDateBox" Width="135" Visibility="Collapsed" Margin="0,0,8,0"/>
+    <Button Content="اعمال بازه" Padding="12,5" Click="ApplyDateRange_Click" Margin="0,0,12,0"/>
+    <TextBlock x:Name="ActiveRangeText" Text="۷ روز اخیر" Foreground="#C6D58C" VerticalAlignment="Center" FontWeight="SemiBold"/>
+   </StackPanel>
+  </Border>
+  <ContentControl x:Name="PageHost" Grid.Row="2" Margin="0,12,0,14"/>
+  <Border Grid.Row="3" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="14,7">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <TextBlock x:Name="StatusText" Text="LOCAL DATA  •  READ ONLY" Foreground="#91A1AB" FontSize="10" VerticalAlignment="Center"/>

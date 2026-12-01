@@ -25,6 +25,7 @@ namespace Mazandasht.Desktop.Views
         private bool _paused;
         private bool _refreshingMarket;
         private string _privacyProfile = "PUBLIC";
+        private DashboardDateRange _activeDateRange;
 
         private static readonly Dictionary<string, string> PageNames = new Dictionary<string, string>
         {
@@ -55,6 +56,8 @@ namespace Mazandasht.Desktop.Views
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             _privacyProfile = "PUBLIC";
+            InitializeDateRangeControls();
+            ApplyDateRangeSelection(false);
             UpdatePrivacyButton();
             RenderCurrentPage();
             UpdateClock();
@@ -69,6 +72,60 @@ namespace Mazandasht.Desktop.Views
             UpdateClock();
             if (!_paused) MovePage(1);
             if (_settings.EnabledPages.Contains("market")) RefreshMarketDataAsync();
+        }
+
+        private void InitializeDateRangeControls()
+        {
+            string preset = DashboardDateRangeResolver.NormalizePreset(_settings.DefaultDateRangePreset);
+            foreach (ComboBoxItem item in DateRangePresetBox.Items)
+                if (string.Equals(Convert.ToString(item.Tag), preset, StringComparison.OrdinalIgnoreCase))
+                {
+                    DateRangePresetBox.SelectedItem = item;
+                    break;
+                }
+            if (DateRangePresetBox.SelectedItem == null) DateRangePresetBox.SelectedIndex = 2;
+            CustomFromDateBox.SelectedDate = DateTime.Today.AddDays(-6);
+            CustomToDateBox.SelectedDate = DateTime.Today;
+            UpdateCustomDateVisibility();
+        }
+
+        private void DateRangePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DateRangePresetBox == null) return;
+            UpdateCustomDateVisibility();
+        }
+
+        private void UpdateCustomDateVisibility()
+        {
+            var item = DateRangePresetBox.SelectedItem as ComboBoxItem;
+            bool custom = item != null && string.Equals(Convert.ToString(item.Tag), DashboardDateRangeResolver.Custom, StringComparison.OrdinalIgnoreCase);
+            CustomFromDateBox.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+            CustomToDateBox.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void ApplyDateRange_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyDateRangeSelection(true);
+        }
+
+        private void ApplyDateRangeSelection(bool refreshPage)
+        {
+            try
+            {
+                var item = DateRangePresetBox.SelectedItem as ComboBoxItem;
+                string preset = item == null ? DashboardDateRangeResolver.Last7Days : Convert.ToString(item.Tag);
+                DateTime periodStart;
+                DateTime? configuredStart = DateTime.TryParseExact(_settings.PeriodStartDateIso ?? "", "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out periodStart) ? (DateTime?)periodStart : null;
+                _activeDateRange = DashboardDateRangeResolver.Resolve(preset, DateTime.Today, configuredStart,
+                    CustomFromDateBox.SelectedDate, CustomToDateBox.SelectedDate);
+                ActiveRangeText.Text = _activeDateRange.DisplayLabel;
+                if (refreshPage) RenderCurrentPage();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "بازه زمانی داشبورد", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void UpdateClock()
@@ -97,7 +154,8 @@ namespace Mazandasht.Desktop.Views
             PageTitle.Text = PageNames.ContainsKey(page) ? PageNames[page] : page;
             PageCounterText.Text = ( _pageIndex + 1).ToString("00", CultureInfo.InvariantCulture)
                 + " / " + _settings.EnabledPages.Count.ToString("00", CultureInfo.InvariantCulture);
-            StatusText.Text = "LOCAL SQLITE  •  READ ONLY  •  PROFILE: " + _privacyProfile;
+            StatusText.Text = "LOCAL SQLITE  •  READ ONLY  •  PROFILE: " + _privacyProfile
+                + "  •  RANGE: " + (_activeDateRange == null ? "—" : _activeDateRange.DisplayLabel);
 
             try
             {
@@ -120,7 +178,7 @@ namespace Mazandasht.Desktop.Views
                 case "ops": PageHost.Content = BuildOperationsPage(); break;
                 case "market": PageHost.Content = BuildMarketPage(); break;
                 case "sorting": PageHost.Content = BuildUnavailable("سورتینگ و راندمان", "موتور Batch، خروجی گرید، ضایعات و تراز جرمی هنوز به دیتابیس عملیاتی متصل نشده است. هیچ عدد نمونه‌ای نمایش داده نمی‌شود."); break;
-                case "partner": PageHost.Content = BuildUnavailable("فروش و همکاران", "فایل‌های Excel مرتبط ممیزی شده‌اند، اما هنوز Import و تطبیق آن‌ها تأیید نشده است. گزارش عملکرد و تسویه پس از اتصال Ledger نمایش داده خواهد شد."); break;
+                case "partner": PageHost.Content = BuildPartnerPage(); break;
                 case "finance": PageHost.Content = BuildUnavailable("نبض مالی و نقدینگی", "دفتر کل، بانک و تسویه هنوز Posting عملیاتی کامل ندارند. تا آن زمان مانده مالی یا سود و زیان تخمینی نمایش داده نمی‌شود."); break;
                 case "inventory": PageHost.Content = BuildUnavailable("انبار و گردش سبد", "Ledger موجودی، انتقال انبار و گردش امانی سبد هنوز پیاده‌سازی نشده‌اند."); break;
                 case "cheques": PageHost.Content = BuildUnavailable("چک‌ها و سررسیدها", "چرخه چک، رویدادهای وصول/برگشت و اتصال به بانک هنوز به موتور عملیاتی متصل نشده است."); break;
@@ -173,9 +231,9 @@ namespace Mazandasht.Desktop.Views
                         "اطلاعات پایه محلی", "#9CB8D4");
                 case DashboardWidgetTypes.WeighTrendSevenDays:
                 case DashboardWidgetTypes.WeighTrendColumnSevenDays:
-                    return DashboardWidgetRenderer.BuildColumnChart();
+                    return DashboardWidgetRenderer.BuildColumnChart(_activeDateRange);
                 case DashboardWidgetTypes.WeighTrendLineSevenDays:
-                    return DashboardWidgetRenderer.BuildLineChart();
+                    return DashboardWidgetRenderer.BuildLineChart(_activeDateRange);
                 case DashboardWidgetTypes.DocumentStatusDonut:
                     return DashboardWidgetRenderer.BuildDocumentStatusDonut();
                 case DashboardWidgetTypes.RecentWeighTicketsTable:
@@ -234,7 +292,7 @@ namespace Mazandasht.Desktop.Views
             Grid.SetRow(grid, 1);
             root.Children.Add(grid);
 
-            var trendChart = BuildWeighTrendChart();
+            var trendChart = BuildWeighTrendChart(_activeDateRange);
             Grid.SetRow(trendChart, 2);
             root.Children.Add(trendChart);
 
@@ -266,9 +324,9 @@ namespace Mazandasht.Desktop.Views
             return root;
         }
 
-        private UIElement BuildWeighTrendChart()
+        private UIElement BuildWeighTrendChart(DashboardDateRange range)
         {
-            var points = DashboardQueryService.GetLastSevenDaysWeighSummary();
+            var points = DashboardQueryService.GetWeighSummary(range);
             decimal maximum = points.Count == 0 ? 0m : points.Max(p => p.NetKg);
             decimal total = points.Sum(p => p.NetKg);
             int tickets = points.Sum(p => p.TicketCount);
@@ -289,12 +347,12 @@ namespace Mazandasht.Desktop.Views
             content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var title = new StackPanel();
-            title.Children.Add(new TextBlock { Text = "روند وزن خالص ثبت‌شده • ۷ روز اخیر", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
+            title.Children.Add(new TextBlock { Text = "روند وزن خالص ثبت‌شده • " + range.DisplayLabel, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EAF0F2") });
             title.Children.Add(new TextBlock { Text = "جمع دوره: " + total.ToString("N2", culture) + " کیلوگرم  •  تعداد قبض: " + tickets.ToString("N0", culture), FontSize = 10, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 5, 0, 0) });
             Grid.SetRow(title, 0);
             content.Children.Add(title);
 
-            var columns = new UniformGrid { Columns = 7, Margin = new Thickness(4, 10, 4, 4) };
+            var columns = new UniformGrid { Columns = Math.Max(1, points.Count), Margin = new Thickness(4, 10, 4, 4) };
             var calendar = new PersianCalendar();
             foreach (var point in points)
             {
@@ -335,8 +393,9 @@ namespace Mazandasht.Desktop.Views
                 Grid.SetRow(barArea, 1);
                 column.Children.Add(barArea);
 
-                string dateLabel = calendar.GetDayOfMonth(point.LocalDate).ToString("00", culture)
-                    + "/" + calendar.GetMonth(point.LocalDate).ToString("00", culture);
+                string dateLabel = range.SuggestedGrouping == "MONTH"
+                    ? calendar.GetMonth(point.LocalDate).ToString("00", culture) + "/" + calendar.GetYear(point.LocalDate).ToString("0000", culture)
+                    : calendar.GetDayOfMonth(point.LocalDate).ToString("00", culture) + "/" + calendar.GetMonth(point.LocalDate).ToString("00", culture);
                 var date = new TextBlock { Text = dateLabel, FontSize = 10, Foreground = Brush("#A7B5BE"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
                 Grid.SetRow(date, 2);
                 column.Children.Add(date);
@@ -358,6 +417,82 @@ namespace Mazandasht.Desktop.Views
             content.Children.Add(foot);
             panel.Child = content;
             return panel;
+        }
+
+        private UIElement BuildPartnerPage()
+        {
+            IList<SellerPerformanceRow> rows;
+            try
+            {
+                if (!InvoiceSchemaService.IsCurrent)
+                    return BuildUnavailable("فروش و عملکرد همکاران", "ساختار فاکتور هنوز با تأیید مدیر نصب نشده است.");
+                rows = SellerPerformanceService.GetPerformance(_activeDateRange.FromDate, _activeDateRange.ToDate);
+            }
+            catch (Exception ex)
+            {
+                return BuildUnavailable("فروش و عملکرد همکاران", "گزارش از داده‌های فاکتورهای تأییدشده خوانده می‌شود؛ منبع فعلاً در دسترس نیست: " + ex.Message);
+            }
+
+            var culture = CultureInfo.GetCultureInfo("fa-IR");
+            if (rows.Count == 0)
+                return BuildUnavailable("فروش و عملکرد همکاران", "در بازه " + _activeDateRange.DisplayLabel + " فاکتور فروش تأییدشده‌ای وجود ندارد.");
+
+            long gross = rows.Sum(x => x.GrossSalesRial);
+            long commission = rows.Sum(x => x.CommissionRial);
+            long freight = rows.Sum(x => x.FreightRial);
+            long net = rows.Sum(x => x.SystemNetRial);
+            long variance = rows.Sum(x => x.AbsoluteVarianceRial);
+            long open = rows.Sum(x => x.OpenBalanceRial);
+            decimal weight = rows.Sum(x => x.SaleableWeightKg);
+            int invoices = rows.Sum(x => x.InvoiceCount);
+
+            var root = new Grid { Margin = new Thickness(4, 8, 4, 8) };
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            var heading = new StackPanel { Margin = new Thickness(4, 0, 4, 14) };
+            heading.Children.Add(new TextBlock { Text = "تحلیل فروش بارفروشان • " + _activeDateRange.DisplayLabel, FontSize = 18, Foreground = Brush("#EAF0F2"), FontWeight = FontWeights.SemiBold });
+            heading.Children.Add(new TextBlock { Text = "فقط فاکتورهای تأییدشده؛ مبالغ از فاکتور و مانده از تخصیص رسیدهای تأییدشده استخراج می‌شود.", FontSize = 11, Foreground = Brush("#91A1AB"), Margin = new Thickness(0, 5, 0, 0) });
+            Grid.SetRow(heading, 0); root.Children.Add(heading);
+
+            var cards = new UniformGrid { Columns = 4, Rows = 2, Margin = new Thickness(0, 0, 0, 12) };
+            cards.Children.Add(CreateKpiCard("فروش ناخالص", gross.ToString("N0", culture), "ریال • " + invoices.ToString("N0", culture) + " فاکتور", "#83CFA6"));
+            cards.Children.Add(CreateKpiCard("وزن قابل فروش", weight.ToString("N2", culture), "کیلوگرم", "#9CB8D4"));
+            cards.Children.Add(CreateKpiCard("کمیسیون ثبت‌شده", commission.ToString("N0", culture), "ریال • کسرشده در محاسبه صافی", "#E6A34A"));
+            cards.Children.Add(CreateKpiCard("کرایه ثبت‌شده", freight.ToString("N0", culture), "ریال • کسورات فاکتور", "#B58BD6"));
+            cards.Children.Add(CreateKpiCard("صافی سیستمی", net.ToString("N0", culture), "ریال • قبل از پرداخت", "#83CFA6"));
+            cards.Children.Add(CreateKpiCard("مغایرت قدرمطلق", variance.ToString("N0", culture), "ریال • مجموع قدرمطلق اختلاف‌ها", "#D47B7B"));
+            cards.Children.Add(CreateKpiCard("مانده باز", open.ToString("N0", culture), "ریال • پس از رسیدهای مؤثر", "#E6A34A"));
+            cards.Children.Add(CreateKpiCard("بارفروش دارای فروش", rows.Count.ToString("N0", culture), "طرف‌حساب در بازه", "#9CB8D4"));
+            Grid.SetRow(cards, 1); root.Children.Add(cards);
+
+            if (_privacyProfile == "MANAGEMENT")
+            {
+                var table = new DataGrid { ItemsSource = rows.OrderByDescending(x => x.GrossSalesRial).Take(12).ToList(),
+                    AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false, RowHeight = 30,
+                    Background = Brush("#111A22"), Foreground = Brush("#EAF0F2"), BorderBrush = Brush("#34434E"),
+                    GridLinesVisibility = DataGridGridLinesVisibility.Horizontal, HeadersVisibility = DataGridHeadersVisibility.Column };
+                table.Columns.Add(new DataGridTextColumn { Header = "بارفروش", Binding = new System.Windows.Data.Binding("PartyName"), Width = 150 });
+                table.Columns.Add(new DataGridTextColumn { Header = "فاکتور", Binding = new System.Windows.Data.Binding("InvoiceCount"), Width = 70 });
+                table.Columns.Add(new DataGridTextColumn { Header = "وزن قابل فروش", Binding = new System.Windows.Data.Binding("SaleableWeightKg") { StringFormat = "N2" }, Width = 110 });
+                table.Columns.Add(new DataGridTextColumn { Header = "فروش ناخالص", Binding = new System.Windows.Data.Binding("GrossSalesRial") { StringFormat = "N0" }, Width = 120 });
+                table.Columns.Add(new DataGridTextColumn { Header = "کمیسیون", Binding = new System.Windows.Data.Binding("CommissionRial") { StringFormat = "N0" }, Width = 110 });
+                table.Columns.Add(new DataGridTextColumn { Header = "کرایه", Binding = new System.Windows.Data.Binding("FreightRial") { StringFormat = "N0" }, Width = 100 });
+                table.Columns.Add(new DataGridTextColumn { Header = "صافی", Binding = new System.Windows.Data.Binding("SystemNetRial") { StringFormat = "N0" }, Width = 120 });
+                table.Columns.Add(new DataGridTextColumn { Header = "مغایرت", Binding = new System.Windows.Data.Binding("VarianceRial") { StringFormat = "N0" }, Width = 110 });
+                table.Columns.Add(new DataGridTextColumn { Header = "هشدار", Binding = new System.Windows.Data.Binding("WarningCount"), Width = 70 });
+                table.Columns.Add(new DataGridTextColumn { Header = "مانده", Binding = new System.Windows.Data.Binding("OpenBalanceRial") { StringFormat = "N0" }, Width = 120 });
+                Grid.SetRow(table, 2); root.Children.Add(table);
+            }
+            else
+            {
+                var privacyNote = new Border { Background = Brush("#111A22"), BorderBrush = Brush("#34434E"),
+                    BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(18), Margin = new Thickness(0, 6, 0, 0) };
+                privacyNote.Child = new TextBlock { Text = "نمایش عمومی: فقط شاخص‌های تجمیعی نمایش داده می‌شوند؛ نام اشخاص و جزئیات فاکتورها پنهان است.",
+                    Foreground = Brush("#A7B5BE"), FontSize = 12 };
+                Grid.SetRow(privacyNote, 2); root.Children.Add(privacyNote);
+            }
+            return root;
         }
 
         private UIElement BuildMarketPage()

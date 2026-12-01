@@ -12,6 +12,8 @@ namespace Mazandasht.Desktop.Services
     {
         public int RotationSeconds { get; set; }
         public bool AutoRotate { get; set; }
+        public string DefaultDateRangePreset { get; set; }
+        public string PeriodStartDateIso { get; set; }
         public List<string> EnabledPages { get; set; }
         public bool EnableNerkhAra { get; set; }
         public bool EnableFrankfurter { get; set; }
@@ -30,6 +32,8 @@ namespace Mazandasht.Desktop.Services
             {
                 RotationSeconds = 10,
                 AutoRotate = true,
+                DefaultDateRangePreset = DashboardDateRangeResolver.Last7Days,
+                PeriodStartDateIso = "",
                 EnabledPages = new List<string> { "ops", "sorting", "partner", "finance", "inventory", "cheques", "workforce", "rice", "market" },
                 EnableNerkhAra = true,
                 EnableFrankfurter = true,
@@ -118,6 +122,8 @@ VALUES(@u,'UPDATE_TVWALL_PROFILE','DashboardProfile','EXECUTIVE',@t,@d)", c, tx)
                 .Where(p => AllowedPages.Contains(p, StringComparer.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (settings.RotationSeconds < 5 || settings.RotationSeconds > 600) settings.RotationSeconds = defaults.RotationSeconds;
+            settings.DefaultDateRangePreset = DashboardDateRangeResolver.NormalizePreset(settings.DefaultDateRangePreset);
+            if (settings.PeriodStartDateIso == null) settings.PeriodStartDateIso = "";
             if (settings.CustomEndpoint == null) settings.CustomEndpoint = "";
             if (settings.CustomSymbol == null) settings.CustomSymbol = defaults.CustomSymbol;
             if (settings.CustomName == null) settings.CustomName = defaults.CustomName;
@@ -130,6 +136,16 @@ VALUES(@u,'UPDATE_TVWALL_PROFILE','DashboardProfile','EXECUTIVE',@t,@d)", c, tx)
         private static void Validate(DashboardProfileSettings settings)
         {
             if (settings.EnabledPages.Count == 0) throw new ArgumentException("حداقل یک صفحه باید برای TV Wall انتخاب شود.");
+            if (!string.IsNullOrWhiteSpace(settings.PeriodStartDateIso))
+            {
+                DateTime periodStart;
+                if (!DateTime.TryParseExact(settings.PeriodStartDateIso, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out periodStart))
+                    throw new ArgumentException("تاریخ ابتدای دوره باید به‌صورت تاریخ معتبر ذخیره شود.");
+            }
+            if (settings.DefaultDateRangePreset == DashboardDateRangeResolver.PeriodToDate
+                && string.IsNullOrWhiteSpace(settings.PeriodStartDateIso))
+                throw new ArgumentException("برای انتخاب پیش‌فرض «ابتدای دوره تا امروز»، ابتدا تاریخ ابتدای دوره را تعیین کنید.");
             if (settings.EnableCustom)
             {
                 if (string.IsNullOrWhiteSpace(settings.CustomEndpoint)) throw new ArgumentException("برای فعال‌کردن منبع اختصاصی، آدرس HTTPS الزامی است.");
