@@ -113,14 +113,14 @@ namespace Mazandasht.Desktop.Views
 
             AddSectionTitle(doc, "ریز اقلام فاکتور");
             var lineTable = new Table { CellSpacing = 0 };
-            var lineColumns = s.InvoiceType == "PURCHASE" ? 8 : 9;
+            var lineColumns = 9;
             AddColumns(lineTable, lineColumns);
             var lineHead = new TableRowGroup();
             lineTable.RowGroups.Add(lineHead);
             var lineBody = new TableRowGroup();
             lineTable.RowGroups.Add(lineBody);
             if (s.InvoiceType == "PURCHASE")
-                AddRow(lineHead, "محصول", "ردیف‌های باسکول", "وزن ورودی", "افت٪", "افت وزنی", "ضایعات", "وزن قابل پرداخت", "فی خرید / مبلغ");
+                AddRow(lineHead, "محصول", "ردیف‌های باسکول", "وزن ورودی", "افت٪", "افت وزنی", "ضایعات", "وزن قابل پرداخت", "فی خرید", "مبلغ ردیف");
             else
                 AddRow(lineHead, "محصول", "درجه", "وزن تخصیصی", "افت٪", "افت وزنی", "افت اضافی", "وزن قابل فروش", "فی فروش", "مبلغ");
             foreach (var line in s.Lines)
@@ -128,7 +128,7 @@ namespace Mazandasht.Desktop.Views
                 if (s.InvoiceType == "PURCHASE")
                     AddRow(lineBody, line.ProductName, line.TicketNumbers, Kg(line.SourceWeightKg), Pct(line.LossPercent),
                         Kg(line.PercentageLossKg), Kg(line.WasteKg), Kg(line.PayableWeightKg),
-                        Kg(line.UnitRateRial) + " / " + Rial(line.AmountRial));
+                        Rial((long)Math.Round(line.UnitRateRial, MidpointRounding.AwayFromZero)), Rial(line.AmountRial));
                 else
                     AddRow(lineBody, line.ProductName, line.Grade, Kg(line.AllocatedWeightKg), Pct(line.LossPercent),
                         Kg(line.PercentageLossKg), Kg(line.AdditionalLossKg), Kg(line.SaleableWeightKg),
