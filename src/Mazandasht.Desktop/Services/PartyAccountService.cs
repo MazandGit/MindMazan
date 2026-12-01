@@ -18,6 +18,7 @@ namespace Mazandasht.Desktop.Services
         public long ApprovedPaymentsRial { get; set; }
         public long BalanceRial { get; set; }
         public long PendingReceiptsRial { get; set; }
+        public long PendingInvoicesRial { get; set; }
         public long ChequesPendingClearanceRial { get; set; }
     }
 
@@ -65,6 +66,8 @@ namespace Mazandasht.Desktop.Services
 SELECT
  COALESCE((SELECT SUM(FinalAmountRial) FROM PurchaseInvoices WHERE PartyId=@id AND Status='APPROVED'),0)
  + COALESCE((SELECT SUM(FinalNetRial) FROM SalesInvoices WHERE PartyId=@id AND Status='APPROVED'),0) AS InvoicesRial,
+ COALESCE((SELECT SUM(FinalAmountRial) FROM PurchaseInvoices WHERE PartyId=@id AND Status IN ('DRAFT','REVIEW')),0)
+ + COALESCE((SELECT SUM(FinalNetRial) FROM SalesInvoices WHERE PartyId=@id AND Status IN ('DRAFT','REVIEW')),0) AS PendingInvoicesRial,
  COALESCE((SELECT SUM(pr.AmountRial)
    FROM PaymentReceipts pr JOIN Documents d ON d.Id=pr.DocumentId
    LEFT JOIN Cheques ch ON ch.Id=pr.ChequeId
@@ -95,6 +98,7 @@ SELECT
                             ApprovedPaymentsRial = payments,
                             BalanceRial = checked(invoices - payments),
                             PendingReceiptsRial = Convert.ToInt64(r["PendingRial"], CultureInfo.InvariantCulture),
+                            PendingInvoicesRial = Convert.ToInt64(r["PendingInvoicesRial"], CultureInfo.InvariantCulture),
                             ChequesPendingClearanceRial = Convert.ToInt64(r["PendingChequeRial"], CultureInfo.InvariantCulture)
                         };
                     }
