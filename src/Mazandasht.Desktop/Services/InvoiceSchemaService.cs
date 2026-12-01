@@ -7,11 +7,70 @@ namespace Mazandasht.Desktop.Services
     /// <summary>Versioned, additive schema migration for purchase, sales and settlement foundations.</summary>
     public static class InvoiceSchemaService
     {
-        private const int CurrentVersion = 3;
+        private const int CurrentVersion = 4;
+
+        public static bool IsCurrent
+        {
+            get
+            {
+                using (var c = Database.Open())
+                {
+                    using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='SchemaMigrations'", c))
+                        if (Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 0) return false;
+                    using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM SchemaMigrations WHERE Version=@v", c))
+                    {
+                        cmd.Parameters.AddWithValue("@v", CurrentVersion);
+                        return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
+                    }
+                }
+            }
+        }
+
+        public static string GetMigrationPreview()
+        {
+            using (var c = Database.Open())
+            {
+                long parties, documents, tickets;
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Parties", c)) parties = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Documents", c)) documents = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM WeighTickets", c)) tickets = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                bool hasDirection = ColumnExistsReadOnly(c, "WeighTickets", "Direction");
+                long duplicateGroups = 0;
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='SettlementReceipts'", c))
+                {
+                    if (Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
+                        using (var dup = new SQLiteCommand(@"SELECT COUNT(*) FROM (
+SELECT InvoiceDocumentId FROM SettlementReceipts WHERE ReceiptType='FULL'
+GROUP BY InvoiceDocumentId HAVING COUNT(*)>1)", c))
+                            duplicateGroups = Convert.ToInt64(dup.ExecuteScalar(), CultureInfo.InvariantCulture);
+                }
+                return "پیش‌نمایش مهاجرت ساختار دیتابیس مازندشت\n\n"
+                    + "نسخه مقصد: " + CurrentVersion.ToString(CultureInfo.InvariantCulture) + "\n"
+                    + "طرف‌حساب‌ها: " + parties.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + "\n"
+                    + "اسناد: " + documents.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + "\n"
+                    + "قبض‌های باسکول: " + tickets.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + "\n"
+                    + (hasDirection ? "ستون جهت موجود است.\n" : "ستون Direction اضافه می‌شود؛ قبض‌های قدیمی UNCLASSIFIED می‌مانند.\n")
+                    + "هیچ فاکتور/پرداختی از داده قدیمی ساخته و هیچ قبضی خودکار ورود/خروج نمی‌شود.\n"
+                    + "گروه‌های فاکتور دارای رسید کامل تکراری: " + duplicateGroups.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + "\n"
+                    + "در صورت وجود داده، Backup محلی قبل از تغییر ایجاد می‌شود.\n\n"
+                    + "مهاجرت افزایشی است و رکوردهای عملیاتی قبلی حذف یا بازنویسی نمی‌شوند.";
+            }
+        }
+
+        private static bool ColumnExistsReadOnly(SQLiteConnection c, string table, string column)
+        {
+            using (var cmd = new SQLiteCommand("PRAGMA table_info(" + table + ")", c))
+            using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                    if (string.Equals(r["name"].ToString(), column, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
 
         /// <summary>Applies additive invoice schema migrations after the base database schema is initialized.</summary>
         public static void Initialize()
         {
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+                throw new UnauthorizedAccessException("اعمال مهاجرت ساختار فقط برای مدیر مجاز است.");
             using (var c = Database.Open())
             using (var cmd = new SQLiteCommand(@"CREATE TABLE IF NOT EXISTS SchemaMigrations(
 Version INTEGER PRIMARY KEY, AppliedAt TEXT NOT NULL, Description TEXT NOT NULL,
@@ -203,7 +262,8 @@ CREATE TABLE IF NOT EXISTS SettlementReceipts(
  Id INTEGER PRIMARY KEY AUTOINCREMENT, ReceiptNo TEXT NOT NULL UNIQUE, InvoiceDocumentId INTEGER NOT NULL,
  ReceiptType TEXT NOT NULL CHECK(ReceiptType IN ('PARTIAL','FULL')),
  SnapshotJson TEXT NOT NULL, SnapshotSha256 TEXT NOT NULL, PrintedAt TEXT NULL,
- CreatedAt TEXT NOT NULL, CreatedBy INTEGER NOT NULL,
+ CreatedAt TEXT NOT NULL, CreatedBy INTEGER NOT NULL, Status TEXT NOT NULL DEFAULT 'ACTIVE',
+ VoidedAt TEXT NULL, VoidedBy INTEGER NULL, VoidReason TEXT NULL,
  FOREIGN KEY(InvoiceDocumentId) REFERENCES Documents(Id) ON DELETE RESTRICT,
  FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id));
 CREATE INDEX IF NOT EXISTS IX_SettlementReceipts_Invoice ON SettlementReceipts(InvoiceDocumentId,CreatedAt);
@@ -212,6 +272,28 @@ CREATE INDEX IF NOT EXISTS IX_SettlementReceipts_Invoice ON SettlementReceipts(I
                 if (!ColumnExists(c, tx, "PurchaseInvoices", "AgreementReason"))
                     using (var cmd = new SQLiteCommand("ALTER TABLE PurchaseInvoices ADD COLUMN AgreementReason TEXT NULL", c, tx))
                         cmd.ExecuteNonQuery();
+                if (!ColumnExists(c, tx, "SettlementReceipts", "Status"))
+                    using (var cmd = new SQLiteCommand("ALTER TABLE SettlementReceipts ADD COLUMN Status TEXT NOT NULL DEFAULT 'ACTIVE'", c, tx))
+                        cmd.ExecuteNonQuery();
+                if (!ColumnExists(c, tx, "SettlementReceipts", "VoidedAt"))
+                    using (var cmd = new SQLiteCommand("ALTER TABLE SettlementReceipts ADD COLUMN VoidedAt TEXT NULL", c, tx))
+                        cmd.ExecuteNonQuery();
+                if (!ColumnExists(c, tx, "SettlementReceipts", "VoidedBy"))
+                    using (var cmd = new SQLiteCommand("ALTER TABLE SettlementReceipts ADD COLUMN VoidedBy INTEGER NULL", c, tx))
+                        cmd.ExecuteNonQuery();
+                if (!ColumnExists(c, tx, "SettlementReceipts", "VoidReason"))
+                    using (var cmd = new SQLiteCommand("ALTER TABLE SettlementReceipts ADD COLUMN VoidReason TEXT NULL", c, tx))
+                        cmd.ExecuteNonQuery();
+                long duplicateActiveReceipts;
+                using (var cmd = new SQLiteCommand(@"SELECT COUNT(*) FROM (
+SELECT InvoiceDocumentId FROM SettlementReceipts WHERE ReceiptType='FULL' AND Status='ACTIVE'
+GROUP BY InvoiceDocumentId HAVING COUNT(*)>1)", c, tx))
+                    duplicateActiveReceipts = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                if (duplicateActiveReceipts > 0)
+                    throw new InvalidOperationException("برای یک یا چند فاکتور بیش از یک رسید کامل فعال وجود دارد؛ مهاجرت متوقف شد تا مدیر تعارض را بررسی کند.");
+                using (var cmd = new SQLiteCommand(@"CREATE UNIQUE INDEX IF NOT EXISTS UX_SettlementReceipts_FullActive
+ON SettlementReceipts(InvoiceDocumentId) WHERE ReceiptType='FULL' AND Status='ACTIVE'", c, tx))
+                    cmd.ExecuteNonQuery();
 
                 using (var cmd = new SQLiteCommand(@"INSERT INTO SchemaMigrations(Version,AppliedAt,Description,BackupPath,BackupSha256)
 VALUES(@v,@t,@d,@p,@h)", c, tx))

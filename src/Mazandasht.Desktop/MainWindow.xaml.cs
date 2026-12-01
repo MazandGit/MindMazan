@@ -27,6 +27,40 @@ namespace Mazandasht.Desktop
             ResetDatabaseButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        private void EnsureInvoiceSchema()
+        {
+            if (InvoiceSchemaService.IsCurrent) return;
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("ساختار فاکتور، رسید و چک هنوز با تأیید مدیر نصب نشده است. امکانات پایه برنامه در دسترس می‌ماند.",
+                    "مهاجرت در انتظار مدیر", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            string preview = InvoiceSchemaService.GetMigrationPreview();
+            var answer = MessageBox.Show(preview + "\n\nآیا اکنون Backup محلی ساخته و مهاجرت افزایشی اعمال شود؟",
+                "پیش‌نمایش و تأیید مهاجرت", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes) return;
+            try
+            {
+                InvoiceSchemaService.Initialize();
+                MessageBox.Show("مهاجرت ساختار با موفقیت انجام شد. قبض‌های تاریخی همچنان طبقه‌بندی‌نشده هستند.",
+                    "مهاجرت موفق", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("مهاجرت انجام نشد؛ ساختار قبلی حفظ شده و در صورت وجود داده، Backup قبل از تغییر ایجاد شده است.\n\n" + ex.Message,
+                    "خطای مهاجرت", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private bool RequireInvoiceSchema()
+        {
+            if (InvoiceSchemaService.IsCurrent) return true;
+            MessageBox.Show("این ماژول به مهاجرت ساختار نیاز دارد. مدیر باید ابتدا پیش‌نمایش مهاجرت را بررسی و تأیید کند.",
+                "ماژول هنوز فعال نشده", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
         private static string PersianToday()
         {
             var pc = new PersianCalendar();
@@ -36,6 +70,7 @@ namespace Mazandasht.Desktop
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            EnsureInvoiceSchema();
             LoadDashboard();
             LoadParties();
             LoadBanks();
@@ -182,6 +217,7 @@ namespace Mazandasht.Desktop
 
         private void OpenPurchaseInvoice()
         {
+            if (!RequireInvoiceSchema()) return;
             var dialog = new Views.PurchaseInvoiceWindow { Owner = this };
             dialog.ShowDialog();
             LoadWeighTickets();
@@ -190,6 +226,7 @@ namespace Mazandasht.Desktop
 
         private void OpenSalesInvoice()
         {
+            if (!RequireInvoiceSchema()) return;
             var dialog = new Views.SalesInvoiceWindow { Owner = this };
             dialog.ShowDialog();
             LoadWeighTickets();

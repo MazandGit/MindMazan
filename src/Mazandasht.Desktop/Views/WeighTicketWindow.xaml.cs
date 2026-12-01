@@ -13,7 +13,17 @@ namespace Mazandasht.Desktop.Views
         public WeighTicketWindow()
         {
             InitializeComponent();
-            DirectionBox.SelectedIndex = -1;
+            if (InvoiceSchemaService.IsCurrent)
+            {
+                DirectionBox.SelectedIndex = -1;
+                DirectionBox.IsEnabled = true;
+            }
+            else
+            {
+                DirectionBox.SelectedIndex = 2;
+                DirectionBox.IsEnabled = false;
+                DirectionWarning.Visibility = Visibility.Visible;
+            }
             DateBox.SelectedDate = DateTime.Today;
             TimeBox.Text = DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture);
             RoundingModeBox.SelectedIndex = 0;
@@ -145,9 +155,12 @@ namespace Mazandasht.Desktop.Views
                 var directionItem = DirectionBox.SelectedItem as System.Windows.Controls.ComboBoxItem;
                 if (directionItem == null) throw new InvalidOperationException("جهت عملیات باسکول را انتخاب کنید.");
                 Mazandasht.Core.Domain.WeighTicketDirection direction;
-                if (!Enum.TryParse(Convert.ToString(directionItem.Tag, CultureInfo.InvariantCulture), true, out direction)
-                    || direction == Mazandasht.Core.Domain.WeighTicketDirection.Unclassified)
-                    throw new InvalidOperationException("جهت ورود یا خروج معتبر نیست.");
+                if (!Enum.TryParse(Convert.ToString(directionItem.Tag, CultureInfo.InvariantCulture), true, out direction))
+                    throw new InvalidOperationException("جهت عملیات معتبر نیست.");
+                if (InvoiceSchemaService.IsCurrent && direction == Mazandasht.Core.Domain.WeighTicketDirection.Unclassified)
+                    throw new InvalidOperationException("پس از مهاجرت، جهت ورود یا خروج باید مشخص شود.");
+                if (!InvoiceSchemaService.IsCurrent && direction != Mazandasht.Core.Domain.WeighTicketDirection.Unclassified)
+                    throw new InvalidOperationException("ابتدا مدیر باید مهاجرت ساختار را تأیید کند.");
                 var roundingPolicy = ReadRoundingPolicy();
                 CreatedTicketNo = WeighbridgeService.CreateTicket(
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),

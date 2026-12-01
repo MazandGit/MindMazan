@@ -103,8 +103,7 @@ CREATE INDEX IF NOT EXISTS IX_Parties_Name ON Parties(Name);
                 using (var cmd = new SQLiteCommand(sql, c)) cmd.ExecuteNonQuery();
                 SeedCatalogs(c);
             }
-            InvoiceSchemaService.Initialize();
-        }
+            // Invoice schema migration requires a read-only preview and explicit manager approval.
 
         private static void SeedCatalogs(SQLiteConnection c)
         {

@@ -14,7 +14,10 @@
      <ComboBox x:Name="DirectionBox" Padding="9" Margin="0,5,0,13" Background="#0F1E18" Foreground="#E8F0EA">
       <ComboBoxItem Content="ورود بار • منبع فاکتور خرید" Tag="Inbound"/>
       <ComboBoxItem Content="خروج بار • منبع فاکتور فروش بارفروش" Tag="Outbound"/>
+      <ComboBoxItem Content="طبقه‌بندی‌نشده • فقط ثبت باسکول" Tag="Unclassified"/>
      </ComboBox>
+     <TextBlock x:Name="DirectionWarning" Text="تا زمان تأیید مهاجرت ساختار توسط مدیر، جهت قبض ذخیره نمی‌شود و قبض برای صدور فاکتور قابل انتخاب نخواهد بود."
+      Foreground="#D8B36C" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
      <TextBlock Text="طرف حساب *"/>
      <DockPanel Margin="0,5,0,13">
       <Button DockPanel.Dock="Left" Content="+ شخص" Padding="12,8" Margin="8,0,0,0" Click="AddParty_Click"/>
