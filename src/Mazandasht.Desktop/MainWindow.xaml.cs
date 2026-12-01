@@ -175,8 +175,7 @@ namespace Mazandasht.Desktop
         { ShowComingSoon("انبار", "دفتر گردش موجودی، ورود/خروج، انتقال، تعدیل مجاز و موجودی به تفکیک محصول و Batch."); }
         private void NavBaskets_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
-        private void NavCheques_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("چک‌ها", "ثبت چک دریافتی/پرداختی، سررسید، واگذاری، وصول، پاس، برگشت و پیوند با تسویه."); }
+        private void NavCheques_Click(object sender, RoutedEventArgs e) { OpenChequeRegister(); }
         private void NavAccounting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
         private void NavReports_Click(object sender, RoutedEventArgs e)
@@ -200,6 +199,7 @@ namespace Mazandasht.Desktop
             else if (actions.SelectedAction == "WEIGH") OpenWeighTicket();
             else if (actions.SelectedAction == "PURCHASE") OpenPurchaseInvoice();
             else if (actions.SelectedAction == "SALES") OpenSalesInvoice();
+            else if (actions.SelectedAction == "CHEQUES") OpenChequeRegister();
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
         }
 
@@ -231,6 +231,18 @@ namespace Mazandasht.Desktop
             dialog.ShowDialog();
             LoadWeighTickets();
             LoadDashboard();
+        }
+
+        private void OpenChequeRegister()
+        {
+            if (!RequireInvoiceSchema()) return;
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("دسترسی به دفتر چک‌ها فقط برای مدیر مجاز است.", "دسترسی محدود", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var dialog = new Views.ChequeRegisterWindow { Owner = this };
+            dialog.ShowDialog();
         }
 
         private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }

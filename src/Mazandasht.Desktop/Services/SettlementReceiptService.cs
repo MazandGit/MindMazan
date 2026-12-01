@@ -116,7 +116,7 @@ namespace Mazandasht.Desktop.Services
                 // A reprint must reproduce the exact previously issued snapshot, not create a new receipt number.
                 SettlementReceiptSnapshot existingSnapshot = null;
                 using (var existing = new SQLiteCommand(
-                    "SELECT Id,SnapshotJson,SnapshotSha256 FROM SettlementReceipts WHERE InvoiceDocumentId=@id AND ReceiptType='FULL' ORDER BY Id DESC LIMIT 1", c, tx))
+                    "SELECT Id,SnapshotJson,SnapshotSha256 FROM SettlementReceipts WHERE InvoiceDocumentId=@id AND ReceiptType='FULL' AND Status='ACTIVE' ORDER BY Id DESC LIMIT 1", c, tx))
                 {
                     existing.Parameters.AddWithValue("@id", invoiceDocumentId);
                     using (var r = existing.ExecuteReader())
@@ -149,8 +149,8 @@ namespace Mazandasht.Desktop.Services
                 snapshot.LegalText = BuildLegalText(snapshot);
 
                 using (var insert = new SQLiteCommand(@"
-INSERT INTO SettlementReceipts(ReceiptNo,InvoiceDocumentId,ReceiptType,SnapshotJson,SnapshotSha256,CreatedAt,CreatedBy)
-VALUES(@no,@invoice,'FULL','{}','',@createdAt,@createdBy);", c, tx))
+INSERT INTO SettlementReceipts(ReceiptNo,InvoiceDocumentId,ReceiptType,SnapshotJson,SnapshotSha256,CreatedAt,CreatedBy,Status)
+VALUES(@no,@invoice,'FULL','{}','',@createdAt,@createdBy,'ACTIVE');", c, tx))
                 {
                     insert.Parameters.AddWithValue("@no", snapshot.ReceiptNo);
                     insert.Parameters.AddWithValue("@invoice", invoiceDocumentId);
@@ -177,14 +177,61 @@ VALUES(@no,@invoice,'FULL','{}','',@createdAt,@createdBy);", c, tx))
 
         public static void MarkPrinted(int receiptId)
         {
-            if (receiptId <= 0) return;
+            if (receiptId <= 0) throw new ArgumentOutOfRangeException(nameof(receiptId));
+            if (Session.UserId <= 0) throw new UnauthorizedAccessException("نشست کاربر معتبر نیست.");
             using (var c = Database.Open())
-            using (var cmd = new SQLiteCommand(
-                "UPDATE SettlementReceipts SET PrintedAt=@printedAt WHERE Id=@id", c))
+            using (var tx = c.BeginTransaction())
             {
-                cmd.Parameters.AddWithValue("@printedAt", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-                cmd.Parameters.AddWithValue("@id", receiptId);
-                cmd.ExecuteNonQuery();
+                string printedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                using (var cmd = new SQLiteCommand("UPDATE SettlementReceipts SET PrintedAt=@printedAt WHERE Id=@id AND Status='ACTIVE'", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@printedAt", printedAt);
+                    cmd.Parameters.AddWithValue("@id", receiptId);
+                    if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("رسید فعال برای ثبت چاپ پیدا نشد.");
+                }
+                using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+VALUES(@u,'PRINT_FULL_SETTLEMENT_RECEIPT','SettlementReceipt',@id,@t,'Print request submitted to Windows print queue')", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@u", Session.UserId);
+                    cmd.Parameters.AddWithValue("@id", receiptId.ToString(CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@t", printedAt);
+                    cmd.ExecuteNonQuery();
+                }
+                tx.Commit();
+            }
+        }
+
+        public static void VoidReceipt(int receiptId, string reason)
+        {
+            if (receiptId <= 0) throw new ArgumentOutOfRangeException(nameof(receiptId));
+            if (Session.UserId <= 0) throw new UnauthorizedAccessException("نشست کاربر معتبر نیست.");
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+                throw new UnauthorizedAccessException("ابطال رسید تسویه فقط برای مدیر مجاز است.");
+            if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("علت ابطال رسید الزامی است.");
+            using (var c = Database.Open())
+            using (var tx = c.BeginTransaction())
+            {
+                string when = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                using (var cmd = new SQLiteCommand(@"UPDATE SettlementReceipts
+SET Status='VOID',VoidedAt=@t,VoidedBy=@u,VoidReason=@reason
+WHERE Id=@id AND Status='ACTIVE'", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@t", when);
+                    cmd.Parameters.AddWithValue("@u", Session.UserId);
+                    cmd.Parameters.AddWithValue("@reason", reason.Trim());
+                    cmd.Parameters.AddWithValue("@id", receiptId);
+                    if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("رسید فعال برای ابطال پیدا نشد.");
+                }
+                using (var cmd = new SQLiteCommand(@"INSERT INTO AuditEvents(ActorUserId,Action,EntityType,EntityId,EventAt,Details)
+VALUES(@u,'VOID_FULL_SETTLEMENT_RECEIPT','SettlementReceipt',@id,@t,@reason)", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@u", Session.UserId);
+                    cmd.Parameters.AddWithValue("@id", receiptId.ToString(CultureInfo.InvariantCulture));
+                    cmd.Parameters.AddWithValue("@t", when);
+                    cmd.Parameters.AddWithValue("@reason", reason.Trim());
+                    cmd.ExecuteNonQuery();
+                }
+                tx.Commit();
             }
         }
 

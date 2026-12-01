@@ -11,6 +11,7 @@ namespace Mazandasht.Desktop.Views
         private void Weigh_Click(object sender, RoutedEventArgs e) { SelectedAction = "WEIGH"; DialogResult = true; }
         private void Purchase_Click(object sender, RoutedEventArgs e) { SelectedAction = "PURCHASE"; DialogResult = true; }
         private void Sales_Click(object sender, RoutedEventArgs e) { SelectedAction = "SALES"; DialogResult = true; }
+        private void Cheques_Click(object sender, RoutedEventArgs e) { SelectedAction = "CHEQUES"; DialogResult = true; }
         private void Document_Click(object sender, RoutedEventArgs e) { SelectedAction = "DOCUMENT"; DialogResult = true; }
     }
 }
