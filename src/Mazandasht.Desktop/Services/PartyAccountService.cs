@@ -72,7 +72,7 @@ SELECT
    AND (pr.PaymentMethod NOT IN ('ISSUED_CHEQUE','RECEIVED_CHEQUE') OR ch.Status IN (" + AcceptedChequeStatuses + @"))),0) AS PaymentsRial,
  COALESCE((SELECT SUM(pr.AmountRial)
    FROM PaymentReceipts pr JOIN Documents d ON d.Id=pr.DocumentId
-   WHERE pr.PartyId=@id AND pr.Direction='OUTGOING' AND pr.Status<>'APPROVED' AND d.Status<>'VOID'),0) AS PendingRial,
+   WHERE pr.PartyId=@id AND pr.Direction='OUTGOING' AND (pr.Status<>'APPROVED' OR d.Status<>'APPROVED') AND d.Status<>'VOID'),0) AS PendingRial,
  COALESCE((SELECT SUM(pr.AmountRial)
    FROM PaymentReceipts pr JOIN Documents d ON d.Id=pr.DocumentId
    JOIN Cheques ch ON ch.Id=pr.ChequeId
@@ -115,9 +115,9 @@ FROM (
         COALESCE(pi.Notes,'') AS Detail
  FROM PurchaseInvoices pi WHERE pi.PartyId=@id
  UNION ALL
- SELECT si.DocumentId,si.InvoiceDate,si.InvoiceNo,'فاکتور فروش بارفروش',si.FinalNetRial,si.Status,1,
-        CASE WHEN si.Status='APPROVED' THEN 1 ELSE 0 END,
-        COALESCE(si.Notes,'') FROM SalesInvoices si WHERE si.PartyId=@id
+ SELECT si.DocumentId,d.DocumentDate,si.InvoiceNo,'فاکتور فروش بارفروش',si.FinalNetRial,si.Status,1,
+        CASE WHEN si.Status='APPROVED' AND d.Status='APPROVED' THEN 1 ELSE 0 END,
+        COALESCE(si.Notes,'') FROM SalesInvoices si JOIN Documents d ON d.Id=si.DocumentId WHERE si.PartyId=@id
  UNION ALL
  SELECT pr.DocumentId,pr.PaymentDate,pr.ReceiptNo,'پرداخت به طرف‌حساب',pr.AmountRial,
         pr.Status || CASE WHEN ch.Status IS NOT NULL THEN ' / ' || ch.Status ELSE '' END,-1,
