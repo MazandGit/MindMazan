@@ -248,16 +248,10 @@ WHERE si.DocumentId=@id;";
                     snapshot.FinalAmountRial = Convert.ToInt64(r["FinalAmountRial"], CultureInfo.InvariantCulture);
                     if (invoiceType == "SALES")
                     {
-                        snapshot.BaseAmountRial = Convert.ToInt64(r["GrossSalesRial"], CultureInfo.InvariantCulture);
-                        snapshot.DiscountRial = 0;
-                        snapshot.VatRial = 0;
-                        snapshot.OtherCostsRial = Convert.ToInt64(r["OtherDeductionsRial"], CultureInfo.InvariantCulture);
                         snapshot.SystemNetRial = Convert.ToInt64(r["SystemNetRial"], CultureInfo.InvariantCulture);
                         snapshot.DeclaredNetRial = Convert.ToInt64(r["SellerDeclaredNetRial"], CultureInfo.InvariantCulture);
                         snapshot.VarianceRial = Convert.ToInt64(r["VarianceRial"], CultureInfo.InvariantCulture);
-                        snapshot.FinalAmountRial = Convert.ToInt64(r["FinalNetRial"], CultureInfo.InvariantCulture);
                         snapshot.SourceWeighTicketNo = Convert.ToString(r["SourceWeighTicketNo"], CultureInfo.InvariantCulture);
-                        snapshot.AgreementReason = Convert.ToString(r["VarianceReason"], CultureInfo.InvariantCulture);
                     }
                 }
             }
