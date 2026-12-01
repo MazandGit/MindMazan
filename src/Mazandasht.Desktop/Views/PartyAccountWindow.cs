@@ -92,11 +92,15 @@ namespace Mazandasht.Desktop.Views
             var culture = CultureInfo.GetCultureInfo("fa-IR");
             var amount = Math.Abs(summary.BalanceRial).ToString("N0", culture);
             var label = summary.BalanceRial > 0 ? "بدهی ما به طرف‌حساب" :
-                        summary.BalanceRial < 0 ? "بستانکاری/پیش‌پرداخت طرف‌حساب" : "حساب تسویه است";
+                        summary.BalanceRial < 0 ? "بستانکاری/پیش‌پرداخت طرف‌حساب" :
+                        summary.PendingReceiptsRial > 0 ? "مانده قطعی صفر؛ رسید در انتظار تأیید" :
+                        summary.ChequesPendingClearanceRial > 0 ? "تسویه بر مبنای چک پذیرفته‌شده؛ در انتظار وصول بانکی" :
+                        "حساب تسویه است";
             _balanceText.Text = summary.PartyName + "  ·  " + label + ": " + amount + " ریال";
-            _balanceText.Foreground = summary.BalanceRial == 0 ? Brushes.SeaGreen :
+            _balanceText.Foreground = summary.BalanceRial == 0 && summary.PendingReceiptsRial == 0 && summary.ChequesPendingClearanceRial == 0 ? Brushes.SeaGreen :
                 summary.BalanceRial > 0 ? new SolidColorBrush(Color.FromRgb(170, 72, 36)) :
-                new SolidColorBrush(Color.FromRgb(42, 103, 145));
+                summary.BalanceRial < 0 ? new SolidColorBrush(Color.FromRgb(42, 103, 145)) :
+                new SolidColorBrush(Color.FromRgb(160, 105, 28));
             _detailText.Text = "کد: " + summary.PartyCode
                 + "   |   فاکتورهای تأییدشده: " + summary.ApprovedInvoicesRial.ToString("N0", culture) + " ریال"
                 + "   |   پرداخت‌های پذیرفته‌شده: " + summary.ApprovedPaymentsRial.ToString("N0", culture) + " ریال"
