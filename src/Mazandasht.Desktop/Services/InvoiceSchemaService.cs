@@ -7,7 +7,7 @@ namespace Mazandasht.Desktop.Services
     /// <summary>Versioned, additive schema migration for purchase, sales and settlement foundations.</summary>
     public static class InvoiceSchemaService
     {
-        private const int CurrentVersion = 2;
+        private const int CurrentVersion = 3;
 
         /// <summary>Applies additive invoice schema migrations after the base database schema is initialized.</summary>
         public static void Initialize()
@@ -44,7 +44,6 @@ BackupPath TEXT NULL, BackupSha256 TEXT NULL)", c))
                 if (!ColumnExists(c, tx, "WeighTickets", "Direction"))
                     using (var cmd = new SQLiteCommand("ALTER TABLE WeighTickets ADD COLUMN Direction TEXT NOT NULL DEFAULT 'UNCLASSIFIED'", c, tx))
                         cmd.ExecuteNonQuery();
-
                 string sql = @"
 CREATE TABLE IF NOT EXISTS BankAccounts(
  Id INTEGER PRIMARY KEY AUTOINCREMENT, BankId INTEGER NOT NULL, AccountTitle TEXT NOT NULL,
@@ -70,7 +69,7 @@ CREATE TABLE IF NOT EXISTS PurchaseInvoices(
  FreightRial INTEGER NOT NULL DEFAULT 0, CommissionRial INTEGER NOT NULL DEFAULT 0, AdditionalCostsRial INTEGER NOT NULL DEFAULT 0,
  CalculatedFinalRawRial TEXT NOT NULL DEFAULT '0', CalculatedFinalRial INTEGER NOT NULL DEFAULT 0,
  AgreedFinalRial INTEGER NULL, FinalAmountRial INTEGER NOT NULL DEFAULT 0, AgreementDifferenceRial INTEGER NOT NULL DEFAULT 0,
- Notes TEXT NULL, CreatedBy INTEGER NOT NULL, CreatedAt TEXT NOT NULL, ApprovedBy INTEGER NULL, ApprovedAt TEXT NULL,
+ AgreementReason TEXT NULL, Notes TEXT NULL, CreatedBy INTEGER NOT NULL, CreatedAt TEXT NOT NULL, ApprovedBy INTEGER NULL, ApprovedAt TEXT NULL,
  FOREIGN KEY(DocumentId) REFERENCES Documents(Id) ON DELETE RESTRICT,
  FOREIGN KEY(PartyId) REFERENCES Parties(Id), FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id),
  FOREIGN KEY(ApprovedBy) REFERENCES AppUsers(Id));
@@ -210,13 +209,16 @@ CREATE TABLE IF NOT EXISTS SettlementReceipts(
 CREATE INDEX IF NOT EXISTS IX_SettlementReceipts_Invoice ON SettlementReceipts(InvoiceDocumentId,CreatedAt);
 ";
                 using (var cmd = new SQLiteCommand(sql, c, tx)) cmd.ExecuteNonQuery();
+                if (!ColumnExists(c, tx, "PurchaseInvoices", "AgreementReason"))
+                    using (var cmd = new SQLiteCommand("ALTER TABLE PurchaseInvoices ADD COLUMN AgreementReason TEXT NULL", c, tx))
+                        cmd.ExecuteNonQuery();
 
                 using (var cmd = new SQLiteCommand(@"INSERT INTO SchemaMigrations(Version,AppliedAt,Description,BackupPath,BackupSha256)
 VALUES(@v,@t,@d,@p,@h)", c, tx))
                 {
                     cmd.Parameters.AddWithValue("@v", CurrentVersion);
                     cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
-                    cmd.Parameters.AddWithValue("@d", "Align both supplier purchases and seller-net invoices to outgoing payment allocations");
+                    cmd.Parameters.AddWithValue("@d", "Add explicit purchase agreement reason and retain outgoing seller settlement direction");
                     cmd.Parameters.AddWithValue("@p", backup == null ? (object)DBNull.Value : backup.FilePath);
                     cmd.Parameters.AddWithValue("@h", backup == null ? (object)DBNull.Value : backup.Sha256);
                     cmd.ExecuteNonQuery();

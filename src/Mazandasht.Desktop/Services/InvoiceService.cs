@@ -74,6 +74,8 @@ namespace Mazandasht.Desktop.Services
         public long AdditionalCostsRial { get; set; }
         /// <summary>Gets or sets optional agreed final amount in Rial.</summary>
         public long? AgreedFinalRial { get; set; }
+        /// <summary>Gets or sets the reason for an agreed amount that differs from system calculation.</summary>
+        public string AgreementReason { get; set; }
         /// <summary>Gets or sets explanatory notes.</summary>
         public string Notes { get; set; }
     }
@@ -247,9 +249,9 @@ ORDER BY d.DocumentDate,d.Id";
 DocumentId,InvoiceNo,PartyId,InvoiceDate,Status,BaseAmountRawRial,BaseAmountRial,
 DiscountMode,DiscountPercent,DiscountRawRial,DiscountRial,VatMode,VatPercent,VatTaxableBaseRial,VatRawRial,VatRial,
 FreightRial,CommissionRial,AdditionalCostsRial,CalculatedFinalRawRial,CalculatedFinalRial,
-AgreedFinalRial,FinalAmountRial,AgreementDifferenceRial,Notes,CreatedBy,CreatedAt)
+AgreedFinalRial,FinalAmountRial,AgreementDifferenceRial,AgreementReason,Notes,CreatedBy,CreatedAt)
 VALUES(@id,@no,@party,@date,'DRAFT',@baseRaw,@base,@discountMode,@discountPercent,@discountRaw,@discount,
-@vatMode,@vatPercent,@vatBase,@vatRaw,@vat,@freight,@commission,@costs,@finalRaw,@calculated,@agreed,@final,@difference,@notes,@user,@created)", c, tx))
+@vatMode,@vatPercent,@vatBase,@vatRaw,@vat,@freight,@commission,@costs,@finalRaw,@calculated,@agreed,@final,@difference,@agreementReason,@notes,@user,@created)", c, tx))
                 {
                     cmd.Parameters.AddWithValue("@id", documentId);
                     cmd.Parameters.AddWithValue("@no", invoiceNo);
@@ -274,6 +276,7 @@ VALUES(@id,@no,@party,@date,'DRAFT',@baseRaw,@base,@discountMode,@discountPercen
                     cmd.Parameters.AddWithValue("@agreed", command.AgreedFinalRial.HasValue ? (object)command.AgreedFinalRial.Value : DBNull.Value);
                     cmd.Parameters.AddWithValue("@final", calculation.FinalAmountRial);
                     cmd.Parameters.AddWithValue("@difference", calculation.AgreementDifferenceRial);
+                    cmd.Parameters.AddWithValue("@agreementReason", command.AgreementReason ?? "");
                     cmd.Parameters.AddWithValue("@notes", command.Notes ?? "");
                     cmd.Parameters.AddWithValue("@user", Session.UserId);
                     cmd.Parameters.AddWithValue("@created", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
@@ -455,6 +458,17 @@ VALUES(@invoice,@product,@name,@grade,@allocated,@loss,@percentageLoss,@addition
         /// <summary>Manager approval for a purchase invoice. This does not claim general-ledger posting.</summary>
         public static void ApprovePurchaseInvoice(int documentId)
         {
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand("SELECT AgreementDifferenceRial,AgreementReason FROM PurchaseInvoices WHERE DocumentId=@id", c))
+            {
+                cmd.Parameters.AddWithValue("@id", documentId);
+                using (var r = cmd.ExecuteReader())
+                {
+                    if (!r.Read()) throw new InvalidOperationException("فاکتور خرید پیدا نشد.");
+                    if (r.GetInt64(0) != 0 && string.IsNullOrWhiteSpace(r.GetString(1)))
+                        throw new InvalidOperationException("برای مبلغ توافقی متفاوت از محاسبه سیستم، علت توافق الزامی است.");
+                }
+            }
             ApproveInvoice(documentId, "PurchaseInvoices", "PurchaseInvoice");
         }
 
@@ -462,14 +476,16 @@ VALUES(@invoice,@product,@name,@grade,@allocated,@loss,@percentageLoss,@addition
         public static void ApproveSalesInvoice(int documentId)
         {
             using (var c = Database.Open())
-            using (var cmd = new SQLiteCommand("SELECT VarianceRial,VarianceReason FROM SalesInvoices WHERE DocumentId=@id", c))
+            using (var cmd = new SQLiteCommand("SELECT VarianceRial,VarianceReason,AgreementDifferenceRial FROM SalesInvoices WHERE DocumentId=@id", c))
             {
                 cmd.Parameters.AddWithValue("@id", documentId);
                 using (var r = cmd.ExecuteReader())
                 {
                     if (!r.Read()) throw new InvalidOperationException("فاکتور فروش پیدا نشد.");
-                    if (!r.IsDBNull(0) && r.GetInt64(0) != 0 && string.IsNullOrWhiteSpace(r.GetString(1)))
-                        throw new InvalidOperationException("برای تأیید فاکتور دارای مغایرت، علت مغایرت الزامی است.");
+                    bool hasVariance = !r.IsDBNull(0) && r.GetInt64(0) != 0;
+                    bool hasAgreementDifference = !r.IsDBNull(2) && r.GetInt64(2) != 0;
+                    if ((hasVariance || hasAgreementDifference) && string.IsNullOrWhiteSpace(r.GetString(1)))
+                        throw new InvalidOperationException("برای تأیید مغایرت یا صافی توافقی متفاوت از محاسبه سیستم، علت ثبت‌شده الزامی است.");
                 }
             }
             ApproveInvoice(documentId, "SalesInvoices", "SalesInvoice");

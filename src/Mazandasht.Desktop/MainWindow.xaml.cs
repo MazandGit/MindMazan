@@ -132,10 +132,8 @@ namespace Mazandasht.Desktop
             ShowPage("دفتر باسکول", WeighPanel);
             LoadWeighTickets();
         }
-        private void NavPurchase_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
-        private void NavSales_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("فروش و فاکتور", "فاکتور فروش، اقلام و گریدها، قیمت، تخفیف، کرایه، کمیسیون، صافی و تسویه مشتری."); }
+        private void NavPurchase_Click(object sender, RoutedEventArgs e) { OpenPurchaseInvoice(); }
+        private void NavSales_Click(object sender, RoutedEventArgs e) { OpenSalesInvoice(); }
         private void NavSorting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
         private void NavInventory_Click(object sender, RoutedEventArgs e)
@@ -156,6 +154,8 @@ namespace Mazandasht.Desktop
             if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
             else if (actions.SelectedAction == "PRODUCT") OpenProductQuickAdd();
             else if (actions.SelectedAction == "WEIGH") OpenWeighTicket();
+            else if (actions.SelectedAction == "PURCHASE") OpenPurchaseInvoice();
+            else if (actions.SelectedAction == "SALES") OpenSalesInvoice();
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
         }
 
@@ -169,6 +169,22 @@ namespace Mazandasht.Desktop
                 MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
+        }
+
+        private void OpenPurchaseInvoice()
+        {
+            var dialog = new Views.PurchaseInvoiceWindow { Owner = this };
+            dialog.ShowDialog();
+            LoadWeighTickets();
+            LoadDashboard();
+        }
+
+        private void OpenSalesInvoice()
+        {
+            var dialog = new Views.SalesInvoiceWindow { Owner = this };
+            dialog.ShowDialog();
+            LoadWeighTickets();
+            LoadDashboard();
         }
 
         private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }

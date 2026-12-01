@@ -89,9 +89,96 @@ namespace Mazandasht.Desktop.Services
         public bool IsFullySettled { get; set; }
     }
 
+    /// <summary>Active bank account option for payment entry.</summary>
+    public sealed class BankAccountOption
+    {
+        /// <summary>Gets or sets account identifier.</summary>
+        public int Id { get; set; }
+        /// <summary>Gets or sets display label.</summary>
+        public string DisplayName { get; set; }
+    }
+
+    /// <summary>Payment receipt allocated to a specific invoice.</summary>
+    public sealed class InvoicePaymentRow
+    {
+        /// <summary>Gets or sets receipt document identifier.</summary>
+        public int DocumentId { get; set; }
+        /// <summary>Gets or sets receipt number.</summary>
+        public string ReceiptNo { get; set; }
+        /// <summary>Gets or sets payment method.</summary>
+        public string PaymentMethod { get; set; }
+        /// <summary>Gets or sets receipt amount.</summary>
+        public long AmountRial { get; set; }
+        /// <summary>Gets or sets amount allocated to this invoice.</summary>
+        public long AllocatedAmountRial { get; set; }
+        /// <summary>Gets or sets payment date.</summary>
+        public string PaymentDate { get; set; }
+        /// <summary>Gets or sets receipt approval status.</summary>
+        public string Status { get; set; }
+        /// <summary>Gets or sets cheque number when applicable.</summary>
+        public string ChequeNumber { get; set; }
+        /// <summary>Gets or sets cheque due date when applicable.</summary>
+        public string ChequeDueDate { get; set; }
+        /// <summary>Gets or sets cheque lifecycle status when applicable.</summary>
+        public string ChequeStatus { get; set; }
+    }
+
     /// <summary>Creates auditable payment receipts and calculates invoice balances from active allocations.</summary>
     public static class PaymentReceiptService
     {
+        /// <summary>Returns active local bank accounts; no cloud service is required.</summary>
+        public static List<BankAccountOption> GetActiveBankAccounts()
+        {
+            var rows = new List<BankAccountOption>();
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(@"SELECT a.Id,b.Name,a.AccountTitle,a.AccountNumber
+FROM BankAccounts a JOIN Banks b ON b.Id=a.BankId
+WHERE a.IsActive=1 AND b.IsActive=1 ORDER BY b.Name,a.AccountTitle", c))
+            using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                {
+                    string account = r.IsDBNull(3) ? "" : r.GetString(3);
+                    string suffix = account.Length > 4 ? account.Substring(account.Length - 4) : account;
+                    rows.Add(new BankAccountOption
+                    {
+                        Id = r.GetInt32(0),
+                        DisplayName = r.GetString(1) + " • " + r.GetString(2) + (suffix.Length == 0 ? "" : " • ****" + suffix)
+                    });
+                }
+            return rows;
+        }
+
+        /// <summary>Returns receipt rows allocated to one invoice, including cheque lifecycle state.</summary>
+        public static List<InvoicePaymentRow> GetInvoiceReceipts(int invoiceDocumentId)
+        {
+            if (invoiceDocumentId <= 0) throw new ArgumentOutOfRangeException(nameof(invoiceDocumentId));
+            var rows = new List<InvoicePaymentRow>();
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(@"SELECT pr.DocumentId,pr.ReceiptNo,pr.PaymentMethod,pr.AmountRial,
+a.AllocatedAmountRial,pr.PaymentDate,pr.Status,COALESCE(ch.ChequeNumber,''),COALESCE(ch.DueDate,''),COALESCE(ch.Status,'')
+FROM PaymentReceiptAllocations a
+JOIN PaymentReceipts pr ON pr.DocumentId=a.ReceiptDocumentId
+LEFT JOIN Cheques ch ON ch.Id=pr.ChequeId
+WHERE a.InvoiceDocumentId=@invoice AND a.Status='ACTIVE'
+ORDER BY pr.PaymentDate,pr.DocumentId", c))
+            {
+                cmd.Parameters.AddWithValue("@invoice", invoiceDocumentId);
+                using (var r = cmd.ExecuteReader())
+                    while (r.Read())
+                        rows.Add(new InvoicePaymentRow
+                        {
+                            DocumentId = r.GetInt32(0), ReceiptNo = r.GetString(1),
+                            PaymentMethod = r.GetString(2), AmountRial = r.GetInt64(3),
+                            AllocatedAmountRial = r.GetInt64(4),
+                            PaymentDate = DateFormattingService.ToPersianDateTime(r.GetString(5)),
+                            Status = r.GetString(6), ChequeNumber = r.GetString(7),
+                            ChequeDueDate = string.IsNullOrEmpty(r.GetString(8)) ? "" : DateFormattingService.ToPersianDateTime(r.GetString(8)),
+                            ChequeStatus = r.GetString(9)
+                        });
+            }
+            return rows;
+        }
+
         /// <summary>Creates a draft receipt and its explicit allocations in one SQLite transaction.</summary>
         public static PaymentReceiptCreateResult CreateDraft(PaymentReceiptDraftCommand command)
         {
@@ -211,6 +298,17 @@ VALUES(@receipt,@invoice,@amount,'ACTIVE',@created,@user)", c, tx))
                         method = r.GetString(0);
                         direction = r.GetString(1);
                     }
+                }
+                using (var cmd = new SQLiteCommand(@"SELECT COUNT(*) FROM PaymentReceiptAllocations a
+LEFT JOIN PurchaseInvoices pi ON pi.DocumentId=a.InvoiceDocumentId
+LEFT JOIN SalesInvoices si ON si.DocumentId=a.InvoiceDocumentId
+WHERE a.ReceiptDocumentId=@id AND a.Status='ACTIVE'
+AND ((pi.DocumentId IS NOT NULL AND pi.Status<>'APPROVED')
+ OR (si.DocumentId IS NOT NULL AND si.Status<>'APPROVED'))", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@id", documentId);
+                    if (Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
+                        throw new InvalidOperationException("ابتدا فاکتورهای تخصیص‌یافته باید توسط مدیر تأیید شوند؛ سپس رسید پرداخت تأیید می‌شود.");
                 }
                 using (var cmd = new SQLiteCommand("UPDATE PaymentReceipts SET Status='APPROVED' WHERE DocumentId=@id AND Status='REVIEW'", c, tx))
                 {
