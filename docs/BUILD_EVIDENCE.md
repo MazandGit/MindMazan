@@ -35,3 +35,9 @@ This is a Foundation Alpha installer. It is not the final accounting/sorting pro
 - Upload desktop build artifact: success
 
 این نتیجه، موفقیت تست‌های کتابخانه Domain و کامپایل نسخه دسکتاپ x64 را ثابت می‌کند؛ به‌تنهایی تست پذیرش میدانی روی داده واقعی، چاپگر واقعی، تلویزیون 4K یا عملیات حسابداری دوبل‌انتری را ثابت نمی‌کند.
+## Final code verification — ۱ دسامبر ۲۰۲۶
+
+- Commit tested: `37835a7ba7ea244c083a56f48d3e0f12e79db9c5`
+- GitHub Actions run: `46590039968` — success
+- Restore, Domain library tests, Desktop x64 build and artifact upload: all successful.
+- This validates compilation and the current automated test suite, not a live operational acceptance test against the customer's production database or printer.
