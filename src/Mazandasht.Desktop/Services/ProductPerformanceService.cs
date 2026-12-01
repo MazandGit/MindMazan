@@ -97,8 +97,11 @@ namespace Mazandasht.Desktop.Services
             var result = new List<ProductAnalyticsOption> { new ProductAnalyticsOption { Id = 0, Name = "همه بارفروشان" } };
             using (var c = Database.Open())
             using (var cmd = new SQLiteCommand(@"SELECT DISTINCT p.Id,p.Name
-FROM Parties p JOIN SalesInvoices si ON si.PartyId=p.Id
-WHERE p.IsActive=1 ORDER BY p.Name", c))
+FROM Parties p
+JOIN SalesInvoices si ON si.PartyId=p.Id
+JOIN Documents d ON d.Id=si.DocumentId
+WHERE p.IsActive=1 AND si.Status='APPROVED' AND d.Status='APPROVED'
+ORDER BY p.Name", c))
             using (var r = cmd.ExecuteReader())
                 while (r.Read())
                     result.Add(new ProductAnalyticsOption { Id = r.GetInt32(0), Name = r.GetString(1) });
