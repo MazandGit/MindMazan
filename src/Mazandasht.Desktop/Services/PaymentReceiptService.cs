@@ -131,14 +131,16 @@ namespace Mazandasht.Desktop.Services
         public long AllocatedAmountRial { get; set; }
         /// <summary>Gets or sets payment date.</summary>
         public string PaymentDate { get; set; }
-        /// <summary>Gets or sets receipt approval status.</summary>
+        /// <summary>Gets or sets raw receipt approval status.</summary>
         public string Status { get; set; }
+        public string StatusLabel { get; set; }
         /// <summary>Gets or sets cheque number when applicable.</summary>
         public string ChequeNumber { get; set; }
         /// <summary>Gets or sets cheque due date when applicable.</summary>
         public string ChequeDueDate { get; set; }
-        /// <summary>Gets or sets cheque lifecycle status when applicable.</summary>
+        /// <summary>Gets or sets raw cheque lifecycle status when applicable.</summary>
         public string ChequeStatus { get; set; }
+        public string ChequeStatusLabel { get; set; }
     }
 
     /// <summary>Creates auditable payment receipts and calculates invoice balances from active allocations.</summary>
@@ -289,6 +291,42 @@ ORDER BY 3,1", c))
             return source;
         }
 
+        private static string PaymentMethodText(string value)
+        {
+            switch (value)
+            {
+                case "CASH": return "نقدی";
+                case "BANK_TRANSFER": return "انتقال بانکی";
+                case "ISSUED_CHEQUE": return "چک صادره";
+                case "RECEIVED_CHEQUE": return "چک دریافتی";
+                default: return value;
+            }
+        }
+        private static string ReceiptStatusText(string value)
+        {
+            switch (value)
+            {
+                case "DRAFT": return "پیش‌نویس";
+                case "REVIEW": return "در انتظار تأیید";
+                case "APPROVED": return "تأیید شده";
+                case "VOID": return "باطل";
+                default: return value;
+            }
+        }
+        private static string ChequeStatusText(string value)
+        {
+            switch (value)
+            {
+                case "ISSUED": return "صادرشده";
+                case "RECEIVED": return "دریافت‌شده";
+                case "DEPOSITED": return "واگذار‌شده";
+                case "ENDORSED": return "ظهرنویسی‌شده";
+                case "CLEARED": return "پاس‌شده";
+                case "BOUNCED": return "برگشتی";
+                default: return value;
+            }
+        }
+
         /// <summary>Returns receipt rows allocated to one invoice, including cheque lifecycle state.</summary>
         public static List<InvoicePaymentRow> GetInvoiceReceipts(int invoiceDocumentId)
         {
@@ -309,12 +347,13 @@ ORDER BY pr.PaymentDate,pr.DocumentId", c))
                         rows.Add(new InvoicePaymentRow
                         {
                             DocumentId = r.GetInt32(0), ReceiptNo = r.GetString(1),
-                            PaymentMethod = r.GetString(2), AmountRial = r.GetInt64(3),
+                            PaymentMethod = PaymentMethodText(r.GetString(2)), AmountRial = r.GetInt64(3),
                             AllocatedAmountRial = r.GetInt64(4),
                             PaymentDate = DateFormattingService.ToPersianDateTime(r.GetString(5)),
-                            Status = r.GetString(6), ChequeNumber = r.GetString(7),
+                            Status = r.GetString(6), StatusLabel = ReceiptStatusText(r.GetString(6)),
+                            ChequeNumber = r.GetString(7),
                             ChequeDueDate = string.IsNullOrEmpty(r.GetString(8)) ? "" : DateFormattingService.ToPersianDateTime(r.GetString(8)),
-                            ChequeStatus = r.GetString(9)
+                            ChequeStatus = r.GetString(9), ChequeStatusLabel = ChequeStatusText(r.GetString(9))
                         });
             }
             return rows;
