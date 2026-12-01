@@ -317,9 +317,11 @@ namespace Mazandasht.Desktop.Views
         private void RefreshTicketOptions()
         {
             if (!_fromDate.SelectedDate.HasValue || !_toDate.SelectedDate.HasValue) return;
-            _ticketBox.ItemsSource = ProductPerformanceService.GetSourceTicketOptions(
+            int previous = SelectedInt(_ticketBox);
+            var options = ProductPerformanceService.GetSourceTicketOptions(
                 _fromDate.SelectedDate.Value, _toDate.SelectedDate.Value, SelectedInt(_sellerBox));
-            _ticketBox.SelectedValue = 0;
+            _ticketBox.ItemsSource = options;
+            _ticketBox.SelectedValue = options.Any(x => x.Id == previous) ? previous : 0;
         }
 
         private void LoadData()
@@ -341,6 +343,7 @@ namespace Mazandasht.Desktop.Views
 
                 int productId = SelectedInt(_productBox);
                 int sellerId = SelectedInt(_sellerBox);
+                RefreshTicketOptions();
                 int ticketId = SelectedInt(_ticketBox);
                 string grade = _gradeBox.SelectedValue == null ? "" : Convert.ToString(_gradeBox.SelectedValue);
                 string grouping = SelectedTag(_groupingBox);
@@ -357,7 +360,6 @@ namespace Mazandasht.Desktop.Views
                     + "  •  " + (trend ? "روند زمانی محصول انتخابی" : "رتبه‌بندی همه محصولات و درجات")
                     + "  •  " + rows.Count.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + " ردیف"
                     + "  •  فقط فاکتورهای APPROVED";
-                RefreshTicketOptions();
             }
             catch (Exception ex)
             {
@@ -368,7 +370,7 @@ namespace Mazandasht.Desktop.Views
 
         private void RenderChart(IList<ProductPerformanceRow> rows, string metric, string chartType)
         {
-            var points = rows.Take(24).ToList();
+            var points = chartType == "BAR" ? rows.Take(24).ToList() : rows.ToList();
             if (points.Count == 0)
             {
                 _chartHost.Content = new TextBlock { Text = "برای فیلترهای انتخاب‌شده داده فروش تأییدشده‌ای وجود ندارد.",

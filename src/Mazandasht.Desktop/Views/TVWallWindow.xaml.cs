@@ -641,6 +641,8 @@ namespace Mazandasht.Desktop.Views
             if (dialog.ShowDialog() == true)
             {
                 _settings = DashboardProfileService.Load();
+                InitializeDateRangeControls();
+                ApplyDateRangeSelection(false);
                 _paused = false;
                 PauseButton.IsEnabled = _settings.AutoRotate;
                 _pageIndex = 0;
