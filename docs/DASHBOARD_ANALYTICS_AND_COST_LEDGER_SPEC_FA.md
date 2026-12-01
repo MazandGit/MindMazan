@@ -193,3 +193,9 @@ SalesInvoices فعلی فقط CommissionRial، FreightRial و OtherDeductionsRia
 - Artifact: `mazandasht-foundation-win-x64`، ID `15480972490`، حجم ۲٬۴۹۲٬۳۲۱ بایت، اعتبار تا ۲۰۲۶-۱۲-۱۵ ساعت ۱۱:۱۴ UTC.
 - هشدارهای XML documentation قدیمی در PurchaseInvoiceMath و WeightMath باقی‌اند؛ این‌ها خطای Build نیستند.
 - تست میدانی دیتابیس واقعی، نصب Windows 8.1 x64، DPI و دو نمایشگر انجام‌شده تلقی نمی‌شود.
+ 
+### کنترل دسترسی و آخرین CI
+- پنجره گزارش بارفروشان و پنجره تحلیل محصول/قیمت فقط برای ADMIN/DEVELOPER/MANAGER باز می‌شوند.
+- Commit کد اعتبارسنجی‌شده: `4f47b74d6083230e5ca845c30754c647fdd85382`
+- Run #264: SUCCESS؛ ۹۶/۹۶ تست دامنه موفق؛ Build دسکتاپ WPF x64 موفق.
+- Artifact ID: `15480448805`؛ اعتبار تا ۲۰۲۶-۱۲-۱۵ ساعت ۱۱:۲۰ UTC.

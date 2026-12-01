@@ -234,3 +234,12 @@ Executive Dark، دو نمایشگر، Grid + Pixel، چرخش 10 ثانیه، �
 - Artifact: `mazandasht-foundation-win-x64`، شناسه `15480972490`، حجم ۲٬۴۹۲٬۳۲۱ بایت؛ اعتبار تا ۲۰۲۶-۱۲-۱۵ ساعت ۱۱:۱۴ UTC.
 - چند هشدار XML documentation از فایل‌های قدیمی `PurchaseInvoiceMath.cs` و `WeightMath.cs` همچنان وجود دارد؛ خطای کامپایل گزارش نشده است.
 - این نتیجه تست واحد و Build را اثبات می‌کند؛ اجرای واقعی دیتابیس عملیاتی، صحت داده‌های واقعی، تعامل کاربر، رزولوشن/DPI نمایشگر دوم و نصب Windows 8.1 x64 هنوز آزمون میدانی نشده‌اند.
+ 
+### آخرین اعتبارسنجی کد — ۲۰۲۶-۱۲-۰۱
+- Commit: `4f47b74d6083230e5ca845c30754c647fdd85382`
+- GitHub Actions Run #264: SUCCESS — [مشاهده نتیجه ساخت](https://github.com/MazandGit/Mazandasht/actions/runs/46635389265)
+- تست‌های دامنه: ۹۶/۹۶ موفق، بدون شکست و Skip.
+- Build دسکتاپ WPF x64 موفق.
+- Artifact: `mazandasht-foundation-win-x64`، شناسه `15480448805`، حجم ۲٬۴۹۲٬۵۱۶ بایت؛ اعتبار تا ۲۰۲۶-۱۲-۱۵ ساعت ۱۱:۲۰ UTC.
+- گزارش‌های عملکرد بارفروشان و تحلیل محصول/قیمت اکنون به نقش‌های ADMIN/DEVELOPER/MANAGER محدود شده‌اند.
+- هشدارهای XML documentation قدیمی در PurchaseInvoiceMath و WeightMath باقی‌اند؛ خطای Build وجود ندارد.
