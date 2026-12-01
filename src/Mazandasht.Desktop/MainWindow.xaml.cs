@@ -180,6 +180,12 @@ namespace Mazandasht.Desktop
         { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
         private void NavReports_Click(object sender, RoutedEventArgs e)
         {
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
+            {
+                MessageBox.Show("دسترسی به گزارش‌های مالی و عملکردی فقط برای مدیر مجاز است.",
+                    "کنترل دسترسی", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             var window = new Views.SellerPerformanceWindow { Owner = this };
             window.ShowDialog();
         }

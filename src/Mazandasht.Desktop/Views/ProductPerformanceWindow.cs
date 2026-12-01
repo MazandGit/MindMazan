@@ -32,6 +32,8 @@ namespace Mazandasht.Desktop.Views
 
         public ProductPerformanceWindow()
         {
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
+                throw new UnauthorizedAccessException("تحلیل فروش، قیمت و اطلاعات طرف‌حساب فقط برای مدیر مجاز است.");
             Title = "تحلیل محصولات و قیمت فروش | مازندشت";
             Width = 1600;
             Height = 980;

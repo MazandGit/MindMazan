@@ -29,6 +29,8 @@ namespace Mazandasht.Desktop.Views
 
         public SellerPerformanceWindow()
         {
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
+                throw new UnauthorizedAccessException("گزارش عملکرد بارفروشان و مانده‌های مالی فقط برای مدیر مجاز است.");
             Title = "تحلیل عملکرد بارفروشان";
             Width = 1480;
             Height = 860;
