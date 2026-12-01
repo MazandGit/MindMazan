@@ -271,6 +271,7 @@ namespace Mazandasht.Desktop.Views
             if (_invoiceDocumentId <= 0) return;
             try
             {
+                _approved = InvoiceService.IsInvoiceApproved(_invoiceDocumentId, "SALES");
                 var balance = PaymentReceiptService.GetInvoiceBalance(_invoiceDocumentId);
                 long allocatable = Math.Max(0L, balance.OutstandingRial - balance.PendingReceiptRial);
                 var dialog = new PaymentReceiptWindow(_partyId, _invoiceDocumentId, _invoiceNo, allocatable) { Owner = this };
