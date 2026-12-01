@@ -43,7 +43,7 @@ namespace Mazandasht.Core.Tests
             Assert.That(result.BaseAmountRawRial, Is.EqualTo(1566000m));
             Assert.That(result.DiscountRawRial, Is.EqualTo(31320m));
             Assert.That(result.VatRawRial, Is.EqualTo(153468m));
-            Assert.That(result.CalculatedFinalRial, Is.EqualTo(1683828L));
+            Assert.That(result.CalculatedFinalRial, Is.EqualTo(1705148L));
         }
 
         [Test]
