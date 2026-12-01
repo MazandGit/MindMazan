@@ -184,4 +184,12 @@ SalesInvoices فعلی فقط CommissionRial، FreightRial و OtherDeductionsRia
 4. آیا یک رسید پرداخت می‌تواند هم‌زمان به فاکتور و هزینه تخصیص داده شود یا این دو جریان باید جدا بمانند.
 5. مبنای بازیافت کرایه و هزینه از بارفروش و نحوه ثبت اختلاف/اضافه‌دریافت.
 6. کدینگ و Posting Rules حسابداری پس از تصویب Chart of Accounts.
-
+ 
+## 8. شواهد آزمون آخرین نسخه کد
+- Commit: `c8dc37b627e466661bf4015d663d6f5e614ee283`
+- GitHub Actions Run: `46634390467` — SUCCESS.
+- تست‌های دامنه: ۹۶/۹۶ موفق، بدون شکست و Skip.
+- Build دسکتاپ x64 روی Windows Server 2022 / .NET Framework 4.8 موفق.
+- Artifact: `mazandasht-foundation-win-x64`، ID `15480972490`، حجم ۲٬۴۹۲٬۳۲۱ بایت، اعتبار تا ۲۰۲۶-۱۲-۱۵ ساعت ۱۱:۱۴ UTC.
+- هشدارهای XML documentation قدیمی در PurchaseInvoiceMath و WeightMath باقی‌اند؛ این‌ها خطای Build نیستند.
+- تست میدانی دیتابیس واقعی، نصب Windows 8.1 x64، DPI و دو نمایشگر انجام‌شده تلقی نمی‌شود.
