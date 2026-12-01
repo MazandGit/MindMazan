@@ -124,6 +124,14 @@ VALUES(@u,'UPDATE_TVWALL_PROFILE','DashboardProfile','EXECUTIVE',@t,@d)", c, tx)
             if (settings.RotationSeconds < 5 || settings.RotationSeconds > 600) settings.RotationSeconds = defaults.RotationSeconds;
             settings.DefaultDateRangePreset = DashboardDateRangeResolver.NormalizePreset(settings.DefaultDateRangePreset);
             if (settings.PeriodStartDateIso == null) settings.PeriodStartDateIso = "";
+            DateTime configuredPeriodStart;
+            if (!string.IsNullOrWhiteSpace(settings.PeriodStartDateIso)
+                && !DateTime.TryParseExact(settings.PeriodStartDateIso, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out configuredPeriodStart))
+                settings.PeriodStartDateIso = "";
+            if (settings.DefaultDateRangePreset == DashboardDateRangeResolver.PeriodToDate
+                && string.IsNullOrWhiteSpace(settings.PeriodStartDateIso))
+                settings.DefaultDateRangePreset = DashboardDateRangeResolver.Last7Days;
             if (settings.CustomEndpoint == null) settings.CustomEndpoint = "";
             if (settings.CustomSymbol == null) settings.CustomSymbol = defaults.CustomSymbol;
             if (settings.CustomName == null) settings.CustomName = defaults.CustomName;
