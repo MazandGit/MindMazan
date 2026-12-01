@@ -70,6 +70,24 @@ namespace Mazandasht.Desktop.Services
         public long UnallocatedAmountRial { get; set; }
     }
 
+    /// <summary>Open invoice that can receive an allocation from a party payment receipt.</summary>
+    public sealed class PaymentReceiptInvoiceOption
+    {
+        public int InvoiceDocumentId { get; set; }
+        public string InvoiceNo { get; set; }
+        public string InvoiceType { get; set; }
+        public string InvoiceTypeLabel { get; set; }
+        public string InvoiceDate { get; set; }
+        public string Status { get; set; }
+        public string StatusLabel { get; set; }
+        public long InvoiceAmountRial { get; set; }
+        public long ApprovedPaidRial { get; set; }
+        public long PendingReceiptRial { get; set; }
+        public long OutstandingRial { get; set; }
+        public long AllocatableRial { get; set; }
+        public string AllocationRialText { get; set; }
+    }
+
     /// <summary>Derived invoice balance; approved cheque instruments count as accepted settlement but remain separately uncleared.</summary>
     public sealed class InvoiceBalanceSummary
     {
@@ -126,6 +144,80 @@ namespace Mazandasht.Desktop.Services
     /// <summary>Creates auditable payment receipts and calculates invoice balances from active allocations.</summary>
     public static class PaymentReceiptService
     {
+        /// <summary>
+        /// Lists the party's draft, review and approved invoices that still have allocatable outgoing balance.
+        /// Approved and pending allocations are subtracted separately to prevent duplicate allocation.
+        /// </summary>
+        public static List<PaymentReceiptInvoiceOption> GetOpenInvoicesForParty(int partyId)
+        {
+            if (partyId <= 0) throw new ArgumentOutOfRangeException(nameof(partyId));
+            const string sql = @"
+WITH PayAgg AS (
+ SELECT a.InvoiceDocumentId,
+  SUM(CASE WHEN pr.Status='APPROVED' AND d.Status='APPROVED'
+       AND (pr.PaymentMethod NOT IN ('ISSUED_CHEQUE','RECEIVED_CHEQUE')
+            OR ch.Status IN ('ISSUED','RECEIVED','ENDORSED','DEPOSITED','CLEARED'))
+       THEN a.AllocatedAmountRial ELSE 0 END) AS PaidRial,
+  SUM(CASE WHEN pr.Status<>'APPROVED' OR d.Status<>'APPROVED'
+       THEN a.AllocatedAmountRial ELSE 0 END) AS PendingRial
+ FROM PaymentReceiptAllocations a
+ JOIN PaymentReceipts pr ON pr.DocumentId=a.ReceiptDocumentId
+ JOIN Documents d ON d.Id=pr.DocumentId
+ LEFT JOIN Cheques ch ON ch.Id=pr.ChequeId
+ WHERE a.Status='ACTIVE' AND pr.PartyId=@party AND pr.Direction='OUTGOING'
+ GROUP BY a.InvoiceDocumentId
+),
+Invoices AS (
+ SELECT pi.DocumentId,pi.InvoiceNo,'PURCHASE' AS InvoiceType,d.DocumentDate AS InvoiceDate,
+        pi.Status,pi.FinalAmountRial AS InvoiceAmount
+ FROM PurchaseInvoices pi JOIN Documents d ON d.Id=pi.DocumentId
+ WHERE pi.PartyId=@party AND pi.Status IN ('DRAFT','REVIEW','APPROVED') AND d.Status<>'VOID'
+ UNION ALL
+ SELECT si.DocumentId,si.InvoiceNo,'SALES' AS InvoiceType,d.DocumentDate AS InvoiceDate,
+        si.Status,si.FinalNetRial AS InvoiceAmount
+ FROM SalesInvoices si JOIN Documents d ON d.Id=si.DocumentId
+ WHERE si.PartyId=@party AND si.Status IN ('DRAFT','REVIEW','APPROVED') AND d.Status<>'VOID'
+)
+SELECT i.DocumentId,i.InvoiceNo,i.InvoiceType,i.InvoiceDate,i.Status,i.InvoiceAmount,
+       COALESCE(p.PaidRial,0) AS PaidRial,COALESCE(p.PendingRial,0) AS PendingRial,
+       MAX(0,i.InvoiceAmount-COALESCE(p.PaidRial,0)) AS OutstandingRial,
+       MAX(0,i.InvoiceAmount-COALESCE(p.PaidRial,0)-COALESCE(p.PendingRial,0)) AS AllocatableRial
+FROM Invoices i LEFT JOIN PayAgg p ON p.InvoiceDocumentId=i.DocumentId
+WHERE i.InvoiceAmount-COALESCE(p.PaidRial,0)-COALESCE(p.PendingRial,0)>0
+ORDER BY i.InvoiceDate,i.InvoiceNo";
+            var rows = new List<PaymentReceiptInvoiceOption>();
+            using (var c = Database.Open())
+            using (var cmd = new SQLiteCommand(sql, c))
+            {
+                cmd.Parameters.AddWithValue("@party", partyId);
+                using (var r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        string type = r.GetString(2);
+                        string status = r.GetString(4);
+                        rows.Add(new PaymentReceiptInvoiceOption
+                        {
+                            InvoiceDocumentId = r.GetInt32(0),
+                            InvoiceNo = r.GetString(1),
+                            InvoiceType = type,
+                            InvoiceTypeLabel = type == "PURCHASE" ? "خرید" : "فروش بارفروش",
+                            InvoiceDate = r.IsDBNull(3) ? "" : r.GetString(3),
+                            Status = status,
+                            StatusLabel = status == "APPROVED" ? "تأییدشده" : status == "REVIEW" ? "در صف بررسی" : "پیش‌نویس",
+                            InvoiceAmountRial = r.GetInt64(5),
+                            ApprovedPaidRial = r.GetInt64(6),
+                            PendingReceiptRial = r.GetInt64(7),
+                            OutstandingRial = r.GetInt64(8),
+                            AllocatableRial = r.GetInt64(9),
+                            AllocationRialText = "0"
+                        });
+                    }
+                }
+            }
+            return rows;
+        }
+
         /// <summary>Returns active local bank accounts; no cloud service is required.</summary>
         public static List<BankAccountOption> GetActiveBankAccounts()
         {
