@@ -4,6 +4,7 @@ using System.Windows;
 using Microsoft.Win32;
 using System.Windows.Controls;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop
 {
