@@ -74,10 +74,13 @@ InvoiceRows AS (
  SELECT si.DocumentId,si.PartyId,si.GrossSalesRial,si.CommissionRial,si.FreightRial,
         si.OtherDeductionsRial,si.SystemNetRial,COALESCE(si.SellerDeclaredNetRial,0) AS DeclaredNetRial,
         COALESCE(si.VarianceRial,0) AS VarianceRial,
-        CASE WHEN si.VarianceRial IS NOT NULL AND (
-          (si.VarianceThresholdRial IS NOT NULL AND ABS(si.VarianceRial)>si.VarianceThresholdRial)
+        CASE WHEN si.VarianceRial IS NOT NULL AND si.VarianceRial<>0 AND (
+          (si.VarianceThresholdRial IS NULL AND si.VarianceThresholdPercent IS NULL)
+          OR (si.VarianceThresholdRial IS NOT NULL AND ABS(si.VarianceRial)>si.VarianceThresholdRial)
           OR (si.VarianceThresholdPercent IS NOT NULL
-              AND CAST(COALESCE(si.VariancePercent,'0') AS REAL)>CAST(si.VarianceThresholdPercent AS REAL))
+              AND (ABS(CAST(si.VarianceRial AS REAL)) /
+                   CASE WHEN ABS(CAST(si.SystemNetRial AS REAL))>0 THEN ABS(CAST(si.SystemNetRial AS REAL)) ELSE 1 END * 100)
+                  > CAST(si.VarianceThresholdPercent AS REAL))
         ) THEN 1 ELSE 0 END AS IsWarning,
         COALESCE(la.AllocatedWeightKg,0) AS AllocatedWeightKg,
         COALESCE(la.SaleableWeightKg,0) AS SaleableWeightKg,
