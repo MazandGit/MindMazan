@@ -86,13 +86,13 @@ InvoiceRows AS (
         CASE WHEN si.FinalNetRial-COALESCE(pa.PaidRial,0)>0 THEN 1 ELSE 0 END AS IsOpen,
         COALESCE(pa.PendingRial,0) AS PendingReceiptRial,
         COALESCE(pa.PendingChequeRial,0) AS PendingChequeRial,
-        si.InvoiceDate
+        d.DocumentDate
  FROM SalesInvoices si
  JOIN Documents d ON d.Id=si.DocumentId
  LEFT JOIN LineAgg la ON la.InvoiceDocumentId=si.DocumentId
  LEFT JOIN PayAgg pa ON pa.InvoiceDocumentId=si.DocumentId
  WHERE si.Status='APPROVED' AND d.Status='APPROVED'
-   AND si.InvoiceDate>=@fromDate AND si.InvoiceDate<@toDateExclusive
+   AND d.DocumentDate>=@fromDate AND d.DocumentDate<@toDateExclusive
 )
 SELECT p.Id AS PartyId,p.Code AS PartyCode,p.Name AS PartyName,
        COUNT(*) AS InvoiceCount,
