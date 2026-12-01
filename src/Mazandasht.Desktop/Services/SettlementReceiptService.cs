@@ -114,8 +114,9 @@ namespace Mazandasht.Desktop.Services
                         + pending.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + " ریال.");
 
                 // A reprint must reproduce the exact previously issued snapshot, not create a new receipt number.
+                SettlementReceiptSnapshot existingSnapshot = null;
                 using (var existing = new SQLiteCommand(
-                    "SELECT Id,SnapshotJson FROM SettlementReceipts WHERE InvoiceDocumentId=@id AND ReceiptType='FULL' ORDER BY Id DESC LIMIT 1", c, tx))
+                    "SELECT Id,SnapshotJson,SnapshotSha256 FROM SettlementReceipts WHERE InvoiceDocumentId=@id AND ReceiptType='FULL' ORDER BY Id DESC LIMIT 1", c, tx))
                 {
                     existing.Parameters.AddWithValue("@id", invoiceDocumentId);
                     using (var r = existing.ExecuteReader())
@@ -123,14 +124,20 @@ namespace Mazandasht.Desktop.Services
                         if (r.Read())
                         {
                             var json = Convert.ToString(r["SnapshotJson"], CultureInfo.InvariantCulture);
-                            var saved = Serializer.Deserialize<SettlementReceiptSnapshot>(json);
-                            if (saved == null || saved.InvoiceDocumentId != invoiceDocumentId)
+                            var savedHash = Convert.ToString(r["SnapshotSha256"], CultureInfo.InvariantCulture);
+                            if (!string.Equals(savedHash, ComputeSha256(json), StringComparison.OrdinalIgnoreCase))
+                                throw new InvalidOperationException("اعتبارسنجی هش رسید ذخیره‌شده ناموفق بود؛ نسخه چاپی دست‌کاری شده یا آسیب دیده است.");
+                            existingSnapshot = Serializer.Deserialize<SettlementReceiptSnapshot>(json);
+                            if (existingSnapshot == null || existingSnapshot.InvoiceDocumentId != invoiceDocumentId)
                                 throw new InvalidOperationException("نسخه ذخیره‌شده رسید معتبر نیست.");
-                            saved.ReceiptId = Convert.ToInt32(r["Id"], CultureInfo.InvariantCulture);
-                            tx.Commit();
-                            return saved;
+                            existingSnapshot.ReceiptId = Convert.ToInt32(r["Id"], CultureInfo.InvariantCulture);
                         }
                     }
+                }
+                if (existingSnapshot != null)
+                {
+                    tx.Commit();
+                    return existingSnapshot;
                 }
 
                 snapshot.ReceiptType = "FULL";
@@ -151,7 +158,8 @@ VALUES(@no,@invoice,'FULL','{}','',@createdAt,@createdBy);", c, tx))
                     insert.Parameters.AddWithValue("@createdBy", Session.UserId);
                     insert.ExecuteNonQuery();
                 }
-                snapshot.ReceiptId = Convert.ToInt32(new SQLiteCommand("SELECT last_insert_rowid()", c, tx).ExecuteScalar(), CultureInfo.InvariantCulture);
+                using (var idCommand = new SQLiteCommand("SELECT last_insert_rowid()", c, tx))
+                    snapshot.ReceiptId = Convert.ToInt32(idCommand.ExecuteScalar(), CultureInfo.InvariantCulture);
                 var jsonSnapshot = Serializer.Serialize(snapshot);
                 var hash = ComputeSha256(jsonSnapshot);
                 using (var update = new SQLiteCommand(
@@ -195,14 +203,17 @@ VALUES(@no,@invoice,'FULL','{}','',@createdAt,@createdBy);", c, tx))
 SELECT pi.DocumentId,pi.InvoiceNo,pi.InvoiceDate,pi.PartyId,p.Code,p.Name,p.NationalId,p.Phone,p.Address,
        pi.Status,pi.BaseAmountRial,pi.DiscountRial,pi.VatRial,pi.CommissionRial,pi.FreightRial,
        pi.AdditionalCostsRial,pi.FinalAmountRial,pi.AgreementDifferenceRial,pi.AgreementReason,pi.Notes,
-       d.DocumentNo
+       d.DocumentNo,d.Status AS DocumentStatus
 FROM PurchaseInvoices pi JOIN Parties p ON p.Id=pi.PartyId JOIN Documents d ON d.Id=pi.DocumentId
 WHERE pi.DocumentId=@id;" : @"
 SELECT si.DocumentId,si.InvoiceNo,d.DocumentDate,si.PartyId,p.Code,p.Name,p.NationalId,p.Phone,p.Address,
-       si.Status,si.GrossSalesRial,0 AS DiscountRial,0 AS VatRial,si.CommissionRial,si.FreightRial,
-       si.OtherDeductionsRial,si.FinalNetRial,si.AgreementDifferenceRial,si.VarianceReason,si.Notes,
-       d.DocumentNo,si.SystemNetRial,COALESCE(si.SellerDeclaredNetRial,0) AS SellerDeclaredNetRial,
-       COALESCE(si.VarianceRial,0) AS VarianceRial,si.SourceOutboundWeighTicketId,si.SourceOutboundNetWeightKg
+       si.Status,si.GrossSalesRial AS BaseAmountRial,0 AS DiscountRial,0 AS VatRial,si.CommissionRial,si.FreightRial,
+       si.OtherDeductionsRial AS AdditionalCostsRial,si.FinalNetRial AS FinalAmountRial,si.AgreementDifferenceRial,
+       si.VarianceReason AS AgreementReason,si.Notes,d.DocumentNo,d.Status AS DocumentStatus,
+       si.SystemNetRial,COALESCE(si.SellerDeclaredNetRial,0) AS SellerDeclaredNetRial,
+       COALESCE(si.VarianceRial,0) AS VarianceRial,si.SourceOutboundWeighTicketId,si.SourceOutboundNetWeightKg,
+       COALESCE((SELECT d2.DocumentNo FROM WeighTickets wt JOIN Documents d2 ON d2.Id=wt.DocumentId
+                 WHERE wt.DocumentId=si.SourceOutboundWeighTicketId),'') AS SourceWeighTicketNo
 FROM SalesInvoices si JOIN Parties p ON p.Id=si.PartyId JOIN Documents d ON d.Id=si.DocumentId
 WHERE si.DocumentId=@id;";
 
@@ -213,9 +224,10 @@ WHERE si.DocumentId=@id;";
                 {
                     if (!r.Read()) throw new InvalidOperationException("فاکتور موردنظر پیدا نشد.");
                     var status = Convert.ToString(r["Status"], CultureInfo.InvariantCulture);
-                    var documentStatus = Convert.ToString(r["DocumentNo"], CultureInfo.InvariantCulture);
-                    if (!string.Equals(status, "APPROVED", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidOperationException("برای صدور رسید تسویه، فاکتور باید ابتدا تأیید شده باشد.");
+                    var documentStatus = Convert.ToString(r["DocumentStatus"], CultureInfo.InvariantCulture);
+                    if (!string.Equals(status, "APPROVED", StringComparison.OrdinalIgnoreCase)
+                        || !string.Equals(documentStatus, "APPROVED", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("برای صدور رسید تسویه، فاکتور و سند مبنا باید ابتدا تأیید شده باشند.");
 
                     snapshot.InvoiceNo = Convert.ToString(r["InvoiceNo"], CultureInfo.InvariantCulture);
                     snapshot.InvoiceDate = Convert.ToString(r[2], CultureInfo.InvariantCulture);
@@ -244,7 +256,7 @@ WHERE si.DocumentId=@id;";
                         snapshot.DeclaredNetRial = Convert.ToInt64(r["SellerDeclaredNetRial"], CultureInfo.InvariantCulture);
                         snapshot.VarianceRial = Convert.ToInt64(r["VarianceRial"], CultureInfo.InvariantCulture);
                         snapshot.FinalAmountRial = Convert.ToInt64(r["FinalNetRial"], CultureInfo.InvariantCulture);
-                        snapshot.SourceWeighTicketNo = Convert.ToString(r["DocumentNo"], CultureInfo.InvariantCulture);
+                        snapshot.SourceWeighTicketNo = Convert.ToString(r["SourceWeighTicketNo"], CultureInfo.InvariantCulture);
                         snapshot.AgreementReason = Convert.ToString(r["VarianceReason"], CultureInfo.InvariantCulture);
                     }
                 }
@@ -389,7 +401,7 @@ WHERE a.InvoiceDocumentId=@id AND a.Status='ACTIVE';";
                 : string.Empty;
             return "اینجانب " + (s.PartyName ?? "................................") + " به‌عنوان طرف‌حساب این صورت‌حساب، پس از بررسی مشخصات طرفین، شماره و تاریخ فاکتور، شرح کالاها، اوزان، نرخ‌ها، افت و ضایعات، کسورات و جمع مبالغ مندرج در این سند، صحت محاسبات و مفاد صورت‌حساب شماره "
                 + (s.InvoiceNo ?? "................") + " را تأیید می‌نمایم. مبلغ نهایی " + amount + " ریال (به حروف: " + words
-                + ") از طریق ریز پرداخت‌های مندرج در این رسید دریافت/تحویل شده و مانده این فاکتور بر مبنای ابزارهای پرداخت پذیرفته‌شده صفر است. اینجانب نسبت به اقلام و محاسبات همین فاکتور ادعای دیگری ندارم و تسویه همین فاکتور را تأیید می‌کنم."
+                + ") را از طریق ریز پرداخت‌های مندرج در این رسید دریافت کرده‌ام و مانده این فاکتور بر مبنای ابزارهای پرداخت پذیرفته‌شده صفر است. اینجانب نسبت به اقلام و محاسبات همین فاکتور ادعای دیگری ندارم و تسویه همین فاکتور را تأیید می‌کنم."
                 + chequeClause
                 + " این اقرار صرفاً ناظر به فاکتور و پرداخت‌های مشخص‌شده در این رسید است و به سایر حساب‌ها یا اسناد طرفین تسری ندارد.";
         }
@@ -425,7 +437,8 @@ WHERE a.InvoiceDocumentId=@id AND a.Status='ACTIVE';";
         public static string PersianNumberToWords(long value)
         {
             if (value == 0) return "صفر";
-            if (value < 0) return "منفی " + PersianNumberToWords(value == long.MinValue ? long.MaxValue : -value);
+            if (value == long.MinValue) return "منفی " + PersianNumberToWords(long.MaxValue) + " و یک";
+            if (value < 0) return "منفی " + PersianNumberToWords(-value);
             string[] scales = { "", "هزار", "میلیون", "میلیارد", "تریلیون", "کوادریلیون", "کوینتیلیون" };
             var parts = new List<string>();
             int scale = 0;
