@@ -114,9 +114,14 @@ namespace Mazandasht.Desktop.Views
             AddColumn("صافی سیستمی", "SystemNetRial", 125, "{0:N0}");
             AddColumn("صافی اعلامی", "DeclaredNetRial", 125, "{0:N0}");
             AddColumn("مغایرت خالص", "VarianceRial", 115, "{0:N0}");
+            AddColumn("مغایرت قدرمطلق", "AbsoluteVarianceRial", 120, "{0:N0}");
+            AddColumn("تعداد مغایرت", "VarianceCount", 90, "{0:N0}");
             AddColumn("موارد هشدار", "WarningCount", 88, "{0:N0}");
             AddColumn("مانده باز", "OpenBalanceRial", 115, "{0:N0}");
+            AddColumn("فاکتور باز", "OpenInvoiceCount", 85, "{0:N0}");
+            AddColumn("رسید در انتظار", "PendingReceiptRial", 115, "{0:N0}");
             AddColumn("چک وصول‌نشده", "ChequesPendingClearanceRial", 125, "{0:N0}");
+            AddColumn("میانگین فی فروش", "AverageSaleRateRialPerKg", 125, "{0:N0}");
             body.Children.Add(_grid);
             root.Children.Add(body);
             Content = root;
