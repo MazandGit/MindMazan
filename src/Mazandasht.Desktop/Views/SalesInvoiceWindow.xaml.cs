@@ -238,6 +238,7 @@ namespace Mazandasht.Desktop.Views
 
         private void Submit_Click(object sender, RoutedEventArgs e)
         {
+            if (_invoiceDocumentId <= 0) return;
             try
             {
                 InvoiceService.SubmitSalesDraft(_invoiceDocumentId);
@@ -275,7 +276,7 @@ namespace Mazandasht.Desktop.Views
                 var dialog = new PaymentReceiptWindow(_partyId, _invoiceDocumentId, _invoiceNo, allocatable) { Owner = this };
                 if (dialog.ShowDialog() == true)
                 {
-                    CalculationErrorText.Text = "رسید " + dialog.CreatedReceiptNo + " ثبت و به صف بررسی مدیر ارسال شد.";
+                    CalculationErrorText.Text = "رسید " + dialog.CreatedReceiptNo + " ثبت شد؛ تأیید نهایی آن پس از تأیید فاکتور امکان‌پذیر است.";
                     UpdatePaymentSummary();
                 }
             }
