@@ -292,10 +292,11 @@ namespace Mazandasht.Desktop.Views
                 var account = PartyAccountService.GetSummary(_partyId);
                 var accountLabel = account.BalanceRial > 0 ? "بدهی به شخص" :
                     account.BalanceRial < 0 ? "اعتبار/پیش‌پرداخت شخص" :
-                    account.PendingReceiptsRial > 0 ? "مانده قطعی صفر؛ رسید در انتظار تأیید" :
+                    account.PendingReceiptsRial > 0 || account.PendingInvoicesRial > 0 ? "مانده قطعی صفر؛ سند در انتظار تأیید" :
                     account.ChequesPendingClearanceRial > 0 ? "تسویه اسنادی؛ چک در انتظار وصول" : "حساب تسویه است";
                 PartyAccountText.Text = "مانده حساب تأییدشده: " + accountLabel + " "
                     + F(Math.Abs(account.BalanceRial)) + " ریال | رسیدهای در انتظار: "
+                    + F(account.PendingInvoicesRial) + " | فاکتورهای در انتظار تأیید | رسیدهای در انتظار: "
                     + F(account.PendingReceiptsRial) + " | چک‌های وصول‌نشده: "
                     + F(account.ChequesPendingClearanceRial) + " ریال";
 
