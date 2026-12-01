@@ -61,6 +61,7 @@
      <Button Content="▣   چک‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavCheques_Click"/>
      <Button Content="∑   حسابداری" HorizontalContentAlignment="Right" Margin="0,2" Click="NavAccounting_Click"/>
      <Button Content="▥   گزارش‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavReports_Click"/>
+     <Button Content="▦   طراح داشبورد و ویجت‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavWidgetDesigner_Click"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <Border Height="1" Background="#293740" Margin="4,10"/>
