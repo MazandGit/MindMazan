@@ -262,8 +262,6 @@ ORDER BY d.DocumentDate,si.DocumentId,sl.SortOrder,sl.Id";
             foreach (var invoice in result.GroupBy(x => x.InvoiceId))
             {
                 var invoiceLines = invoice.ToList();
-                long gross = invoiceLines.Sum(x => x.LineAmount);
-                decimal allocatedWeight = invoiceLines.Sum(x => x.AllocatedWeight);
                 var lineAmounts = invoiceLines.Select(x => (decimal)x.LineAmount).ToList();
                 var lineWeights = invoiceLines.Select(x => x.AllocatedWeight).ToList();
                 var commission = ProportionalAllocation.Distribute(invoiceLines[0].CommissionTotal, lineAmounts);
