@@ -382,6 +382,8 @@ VALUES(@line,@ticket,1)", c, tx))
                     AgreedNetRial = command.AgreedNetRial
                 };
                 var calculation = SalesInvoiceMath.Calculate(mathInput);
+                if (calculation.UnallocatedWeightKg > 0m && string.IsNullOrWhiteSpace(command.VarianceReason))
+                    throw new InvalidOperationException("برای وزن تخصیص‌نیافته خروجی، ثبت علت یا توضیح پیش از ذخیره پیش‌نویس الزامی است.");
                 string invoiceNo = NextDocumentNumber(c, tx, "SALES_INVOICE", "SAL");
                 int documentId = InsertDocument(c, tx, invoiceNo, "SALES_INVOICE", command.InvoiceDate,
                     command.PartyId, calculation.FinalNetRial, command.Notes, "CREATE_SALES_DRAFT");
@@ -497,7 +499,7 @@ VALUES(@invoice,@product,@name,@grade,@allocated,@loss,@percentageLoss,@addition
         public static void ApproveSalesInvoice(int documentId)
         {
             using (var c = Database.Open())
-            using (var cmd = new SQLiteCommand("SELECT VarianceRial,VarianceReason,AgreementDifferenceRial FROM SalesInvoices WHERE DocumentId=@id", c))
+            using (var cmd = new SQLiteCommand("SELECT VarianceRial,VarianceReason,AgreementDifferenceRial,UnallocatedWeightKg FROM SalesInvoices WHERE DocumentId=@id", c))
             {
                 cmd.Parameters.AddWithValue("@id", documentId);
                 using (var r = cmd.ExecuteReader())
@@ -505,8 +507,10 @@ VALUES(@invoice,@product,@name,@grade,@allocated,@loss,@percentageLoss,@addition
                     if (!r.Read()) throw new InvalidOperationException("فاکتور فروش پیدا نشد.");
                     bool hasVariance = !r.IsDBNull(0) && r.GetInt64(0) != 0;
                     bool hasAgreementDifference = !r.IsDBNull(2) && r.GetInt64(2) != 0;
-                    if ((hasVariance || hasAgreementDifference) && string.IsNullOrWhiteSpace(r.GetString(1)))
-                        throw new InvalidOperationException("برای تأیید مغایرت یا صافی توافقی متفاوت از محاسبه سیستم، علت ثبت‌شده الزامی است.");
+                    bool hasUnallocatedWeight = !r.IsDBNull(3) && decimal.Parse(r.GetString(3), NumberStyles.Number, CultureInfo.InvariantCulture) > 0m;
+                    if ((hasVariance || hasAgreementDifference || hasUnallocatedWeight)
+                        && (r.IsDBNull(1) || string.IsNullOrWhiteSpace(r.GetString(1))))
+                        throw new InvalidOperationException("برای تأیید مغایرت مبلغی، صافی توافقی یا وزن تخصیص‌نیافته، علت ثبت‌شده الزامی است.");
                 }
             }
             ApproveInvoice(documentId, "SalesInvoices", "SalesInvoice");

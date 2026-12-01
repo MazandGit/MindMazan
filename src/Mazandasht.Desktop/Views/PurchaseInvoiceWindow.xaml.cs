@@ -38,7 +38,13 @@ namespace Mazandasht.Desktop.Views
 
         private void PartyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_invoiceDocumentId == 0) ClearSources();
+            if (_invoiceDocumentId == 0)
+            {
+                ClearSources();
+                _lineRows.Clear();
+                LineCountText.Text = "۰ ردیف";
+                RecalculatePreview();
+            }
         }
 
         private void AddParty_Click(object sender, RoutedEventArgs e)

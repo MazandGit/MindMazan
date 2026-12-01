@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -39,7 +40,10 @@ namespace Mazandasht.Desktop.Views
             {
                 _sourceTicket = null;
                 SourceGrid.ItemsSource = null;
+                _lineRows.Clear();
+                LineCountText.Text = "۰ ردیف";
                 SelectedSourceText.Text = "هنوز خروجی انتخاب نشده است.";
+                RecalculatePreview();
             }
         }
 
@@ -61,6 +65,9 @@ namespace Mazandasht.Desktop.Views
                 if (PartyBox.SelectedValue == null) throw new InvalidOperationException("بارفروش را انتخاب کنید.");
                 _partyId = Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture);
                 var rows = InvoiceService.GetAvailableSalesOutboundWeighTickets(_partyId);
+                _sourceTicket = null;
+                _lineRows.Clear();
+                LineCountText.Text = "۰ ردیف";
                 SourceGrid.ItemsSource = rows;
                 SourceCountText.Text = rows.Count.ToString("N0", CultureInfo.GetCultureInfo("fa-IR")) + " خروجی فاکتورنشده";
                 _sourceTicket = null;
@@ -73,6 +80,13 @@ namespace Mazandasht.Desktop.Views
         {
             var selected = SourceGrid.SelectedItem as InvoiceWeighTicketRow;
             if (selected == null) { CalculationErrorText.Text = "یک خروجی باسکول را انتخاب کنید."; return; }
+            if (_sourceTicket != null && _sourceTicket.DocumentId != selected.DocumentId && _lineRows.Count > 0)
+            {
+                if (MessageBox.Show("با تغییر خروجی، ریزمحصولات فعلی حذف می‌شوند. ادامه می‌دهید؟",
+                    "تغییر خروجی مرجع", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                _lineRows.Clear();
+                LineCountText.Text = "۰ ردیف";
+            }
             _sourceTicket = selected;
             SelectedSourceText.Text = "خروجی منتخب: " + selected.DocumentNo + " • " + selected.ProductName
                 + " • خالص مرجع " + F(selected.NetKg) + " kg";
@@ -201,6 +215,9 @@ namespace Mazandasht.Desktop.Views
                 if (PartyBox.SelectedValue == null) throw new InvalidOperationException("بارفروش را انتخاب کنید.");
                 if (_sourceTicket == null) throw new InvalidOperationException("یک خروجی باسکول را انتخاب کنید.");
                 if (_lineRows.Count == 0) throw new InvalidOperationException("حداقل یک ریزمحصول لازم است.");
+                var preview = SalesInvoiceMath.Calculate(BuildMathInput());
+                if (preview.UnallocatedWeightKg > 0m && string.IsNullOrWhiteSpace(VarianceReasonBox.Text))
+                    throw new InvalidOperationException("وزن تخصیص‌نیافته خروجی باقی مانده است؛ علت یا توضیح آن را در قسمت علت مغایرت وارد کنید.");
                 _partyId = Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture);
                 var math = BuildMathInput();
                 var command = new SalesInvoiceDraftCommand
@@ -414,18 +431,35 @@ namespace Mazandasht.Desktop.Views
 
         private void Close_Click(object sender, RoutedEventArgs e) { Close(); }
 
-        private sealed class SalesLineEditorRow
+        private sealed class SalesLineEditorRow : INotifyPropertyChanged
         {
+            private decimal _allocatedWeightKg;
+            private decimal _lossPercent;
+            private decimal _additionalLossKg;
+            private decimal _saleRateRialPerKg;
             public int ProductId { get; set; }
             public string ProductName { get; set; }
             public string GradeSnapshot { get; set; }
-            public decimal AllocatedWeightKg { get; set; }
-            public decimal LossPercent { get; set; }
-            public decimal AdditionalLossKg { get; set; }
+            public decimal AllocatedWeightKg { get { return _allocatedWeightKg; } set { if (_allocatedWeightKg == value) return; _allocatedWeightKg = value; NotifyAll(); } }
+            public decimal LossPercent { get { return _lossPercent; } set { if (_lossPercent == value) return; _lossPercent = value; NotifyAll(); } }
+            public decimal AdditionalLossKg { get { return _additionalLossKg; } set { if (_additionalLossKg == value) return; _additionalLossKg = value; NotifyAll(); } }
             public decimal SaleableWeightKg { get { return AllocatedWeightKg - (AllocatedWeightKg * LossPercent / 100m) - AdditionalLossKg; } }
             public decimal PercentageLossKg { get { return AllocatedWeightKg * LossPercent / 100m; } }
-            public decimal SaleRateRialPerKg { get; set; }
+            public decimal SaleRateRialPerKg { get { return _saleRateRialPerKg; } set { if (_saleRateRialPerKg == value) return; _saleRateRialPerKg = value; NotifyAll(); } }
             public decimal RawAmountRial { get { return Math.Max(0m, SaleableWeightKg * SaleRateRialPerKg); } }
+            public event PropertyChangedEventHandler PropertyChanged;
+            private void NotifyAll()
+            {
+                var handler = PropertyChanged;
+                if (handler == null) return;
+                handler(this, new PropertyChangedEventArgs("AllocatedWeightKg"));
+                handler(this, new PropertyChangedEventArgs("LossPercent"));
+                handler(this, new PropertyChangedEventArgs("AdditionalLossKg"));
+                handler(this, new PropertyChangedEventArgs("PercentageLossKg"));
+                handler(this, new PropertyChangedEventArgs("SaleableWeightKg"));
+                handler(this, new PropertyChangedEventArgs("SaleRateRialPerKg"));
+                handler(this, new PropertyChangedEventArgs("RawAmountRial"));
+            }
         }
     }
 }

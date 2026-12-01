@@ -77,16 +77,16 @@
      <StackPanel Grid.Column="5" Margin="6,0"><TextBlock Text="فی فروش ریال/kg"/><TextBox x:Name="SaleRateBox" Margin="0,4,0,0"/></StackPanel>
      <Button Grid.Column="6" Content="+ افزودن ریزمحصول" Padding="13,7" VerticalAlignment="Bottom" Click="AddLine_Click"/>
     </Grid>
-    <DataGrid x:Name="LinesGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+    <DataGrid x:Name="LinesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CellEditEnding="LinesGrid_CellEditEnding">
      <DataGrid.Columns>
-      <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" Width="*"/>
-      <DataGridTextColumn Header="درجه/سایز" Binding="{Binding GradeSnapshot}" Width="120"/>
-      <DataGridTextColumn Header="وزن تخصیصی" Binding="{Binding AllocatedWeightKg}" Width="120"/>
-      <DataGridTextColumn Header="افت %" Binding="{Binding LossPercent}" Width="75"/>
+      <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" IsReadOnly="True" Width="*"/>
+      <DataGridTextColumn Header="درجه/سایز" Binding="{Binding GradeSnapshot}" IsReadOnly="True" Width="120"/>
+      <DataGridTextColumn Header="وزن تخصیصی" Binding="{Binding AllocatedWeightKg,UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+      <DataGridTextColumn Header="افت %" Binding="{Binding LossPercent,UpdateSourceTrigger=PropertyChanged}" Width="75"/>
       <DataGridTextColumn Header="افت درصدی kg" Binding="{Binding PercentageLossKg}" Width="120"/>
-      <DataGridTextColumn Header="افت اضافی kg" Binding="{Binding AdditionalLossKg}" Width="110"/>
+      <DataGridTextColumn Header="افت اضافی kg" Binding="{Binding AdditionalLossKg,UpdateSourceTrigger=PropertyChanged}" Width="110"/>
       <DataGridTextColumn Header="قابل فروش kg" Binding="{Binding SaleableWeightKg}" Width="115"/>
-      <DataGridTextColumn Header="فی فروش ریال/kg" Binding="{Binding SaleRateRialPerKg}" Width="135"/>
+      <DataGridTextColumn Header="فی فروش ریال/kg" Binding="{Binding SaleRateRialPerKg,UpdateSourceTrigger=PropertyChanged}" Width="135"/>
       <DataGridTextColumn Header="مبلغ ردیف" Binding="{Binding RawAmountRial}" Width="135"/>
      </DataGrid.Columns>
     </DataGrid>
