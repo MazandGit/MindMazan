@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Views
 {
@@ -23,6 +24,8 @@ namespace Mazandasht.Desktop.Views
         private readonly TextBlock _variance;
         private readonly TextBlock _openBalance;
         private readonly TextBlock _pendingCheques;
+        private readonly ComboBox _rangePreset;
+        private bool _updatingDates;
 
         public SellerPerformanceWindow()
         {
@@ -55,18 +58,36 @@ namespace Mazandasht.Desktop.Views
             header.Children.Add(subtitle);
 
             var filter = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            filter.Children.Add(new TextBlock { Text = "دوره", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+            _rangePreset = new ComboBox { Width = 145, Margin = new Thickness(0, 0, 10, 0) };
+            AddRangePreset("امروز", DashboardDateRangeResolver.Today);
+            AddRangePreset("دیروز", DashboardDateRangeResolver.Yesterday);
+            AddRangePreset("۷ روز اخیر", DashboardDateRangeResolver.Last7Days);
+            AddRangePreset("هفته جاری", DashboardDateRangeResolver.ThisWeek);
+            AddRangePreset("هفته گذشته", DashboardDateRangeResolver.LastWeek);
+            AddRangePreset("ماه جاری", DashboardDateRangeResolver.ThisMonth);
+            AddRangePreset("ماه گذشته", DashboardDateRangeResolver.LastMonth);
+            AddRangePreset("ابتدای دوره تا امروز", DashboardDateRangeResolver.PeriodToDate);
+            AddRangePreset("بازه دلخواه", DashboardDateRangeResolver.Custom);
+            _rangePreset.SelectionChanged += RangePreset_SelectionChanged;
+            filter.Children.Add(_rangePreset);
             filter.Children.Add(new TextBlock { Text = "از تاریخ", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
-            _fromDate = new DatePicker { SelectedDate = DateTime.Today.AddDays(-30), Width = 145, Margin = new Thickness(0, 0, 14, 0) };
+            _fromDate = new DatePicker { SelectedDate = DateTime.Today.AddDays(-6), Width = 135, Margin = new Thickness(0, 0, 10, 0) };
+            _fromDate.SelectedDateChanged += DatePicker_SelectedDateChanged;
             filter.Children.Add(_fromDate);
             filter.Children.Add(new TextBlock { Text = "تا تاریخ", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
-            _toDate = new DatePicker { SelectedDate = DateTime.Today, Width = 145, Margin = new Thickness(0, 0, 14, 0) };
+            _toDate = new DatePicker { SelectedDate = DateTime.Today, Width = 135, Margin = new Thickness(0, 0, 10, 0) };
+            _toDate.SelectedDateChanged += DatePicker_SelectedDateChanged;
             filter.Children.Add(_toDate);
             var apply = new Button { Content = "اعمال فیلتر", Padding = new Thickness(18, 7, 18, 7), Margin = new Thickness(0, 0, 8, 0) };
             apply.Click += (s, e) => LoadData();
             filter.Children.Add(apply);
-            var account = new Button { Content = "گردش حساب بارفروش", Padding = new Thickness(18, 7, 18, 7) };
+            var account = new Button { Content = "گردش حساب بارفروش", Padding = new Thickness(14, 7, 14, 7) };
             account.Click += (s, e) => OpenSelectedAccount();
             filter.Children.Add(account);
+            var products = new Button { Content = "تحلیل محصولات و قیمت", Padding = new Thickness(14, 7, 14, 7), Margin = new Thickness(8, 0, 0, 0) };
+            products.Click += (s, e) => { var window = new ProductPerformanceWindow { Owner = this }; window.ShowDialog(); };
+            filter.Children.Add(products);
             header.Children.Add(filter);
             DockPanel.SetDock(header, Dock.Top);
             root.Children.Add(header);
@@ -125,7 +146,80 @@ namespace Mazandasht.Desktop.Views
             body.Children.Add(_grid);
             root.Children.Add(body);
             Content = root;
+            SelectDefaultRange();
             LoadData();
+        }
+
+        private void AddRangePreset(string label, string key)
+        {
+            _rangePreset.Items.Add(new ComboBoxItem { Content = label, Tag = key });
+        }
+
+        private string SelectedRangePreset()
+        {
+            var item = _rangePreset.SelectedItem as ComboBoxItem;
+            return item == null ? DashboardDateRangeResolver.Last7Days : Convert.ToString(item.Tag);
+        }
+
+        private void SelectDefaultRange()
+        {
+            string key = DashboardDateRangeResolver.Last7Days;
+            try
+            {
+                var settings = DashboardProfileService.Load();
+                key = DashboardDateRangeResolver.NormalizePreset(settings.DefaultDateRangePreset);
+            }
+            catch { /* Reports remain usable with the safe seven-day default. */ }
+
+            foreach (ComboBoxItem item in _rangePreset.Items)
+                if (string.Equals(Convert.ToString(item.Tag), key, StringComparison.OrdinalIgnoreCase))
+                {
+                    _rangePreset.SelectedItem = item;
+                    break;
+                }
+            if (_rangePreset.SelectedItem == null) _rangePreset.SelectedIndex = 2;
+            ApplyPresetToDates(false);
+        }
+
+        private void RangePreset_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_rangePreset == null || _fromDate == null || _toDate == null) return;
+            ApplyPresetToDates(true);
+        }
+
+        private void DatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_updatingDates || _rangePreset == null) return;
+            foreach (ComboBoxItem item in _rangePreset.Items)
+                if (string.Equals(Convert.ToString(item.Tag), DashboardDateRangeResolver.Custom, StringComparison.OrdinalIgnoreCase))
+                {
+                    _rangePreset.SelectedItem = item;
+                    break;
+                }
+        }
+
+        private void ApplyPresetToDates(bool reload)
+        {
+            string key = SelectedRangePreset();
+            if (key == DashboardDateRangeResolver.Custom) return;
+            try
+            {
+                DateTime periodStart;
+                var settings = DashboardProfileService.Load();
+                DateTime? start = DateTime.TryParseExact(settings.PeriodStartDateIso ?? "", "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out periodStart) ? (DateTime?)periodStart : null;
+                var range = DashboardDateRangeResolver.Resolve(key, DateTime.Today, start, null, null);
+                _updatingDates = true;
+                _fromDate.SelectedDate = range.FromDate;
+                _toDate.SelectedDate = range.ToDate;
+                _updatingDates = false;
+                if (reload) LoadData();
+            }
+            catch (Exception ex)
+            {
+                _updatingDates = false;
+                if (reload) MessageBox.Show(ex.Message, "بازه گزارش", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private static TextBlock AddMetricCard(System.Windows.Controls.Primitives.UniformGrid host, string label)
@@ -164,6 +258,16 @@ namespace Mazandasht.Desktop.Views
             }
             try
             {
+                if (SelectedRangePreset() == DashboardDateRangeResolver.PeriodToDate
+                    || SelectedRangePreset() == DashboardDateRangeResolver.Custom)
+                {
+                    var settings = DashboardProfileService.Load();
+                    DateTime periodStart;
+                    DateTime? start = DateTime.TryParseExact(settings.PeriodStartDateIso ?? "", "yyyy-MM-dd",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out periodStart) ? (DateTime?)periodStart : null;
+                    DashboardDateRangeResolver.Resolve(SelectedRangePreset(), DateTime.Today, start,
+                        _fromDate.SelectedDate, _toDate.SelectedDate);
+                }
                 var rows = SellerPerformanceService.GetPerformance(_fromDate.SelectedDate.Value, _toDate.SelectedDate.Value);
                 _grid.ItemsSource = rows;
                 var culture = CultureInfo.GetCultureInfo("fa-IR");

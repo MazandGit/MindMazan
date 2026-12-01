@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop.Views
 {
