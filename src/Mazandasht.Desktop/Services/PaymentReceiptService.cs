@@ -250,7 +250,7 @@ WHERE Id=@id AND Status='REVIEW' AND DocumentType='PAYMENT_RECEIPT'", c, tx))
             using (var c = Database.Open())
             {
                 using (var cmd = new SQLiteCommand(@"SELECT PartyId,FinalAmountRial,'OUTGOING' FROM PurchaseInvoices WHERE DocumentId=@id
-UNION ALL SELECT PartyId,FinalNetRial,'INCOMING' FROM SalesInvoices WHERE DocumentId=@id", c))
+UNION ALL SELECT PartyId,FinalNetRial,'OUTGOING' FROM SalesInvoices WHERE DocumentId=@id", c))
                 {
                     cmd.Parameters.AddWithValue("@id", invoiceDocumentId);
                     using (var r = cmd.ExecuteReader())

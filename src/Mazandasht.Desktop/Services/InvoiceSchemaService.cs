@@ -7,7 +7,7 @@ namespace Mazandasht.Desktop.Services
     /// <summary>Versioned, additive schema migration for purchase, sales and settlement foundations.</summary>
     public static class InvoiceSchemaService
     {
-        private const int CurrentVersion = 1;
+        private const int CurrentVersion = 2;
 
         /// <summary>Applies additive invoice schema migrations after the base database schema is initialized.</summary>
         public static void Initialize()
@@ -170,6 +170,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS UX_PaymentReceiptAllocation_Active
  ON PaymentReceiptAllocations(ReceiptDocumentId,InvoiceDocumentId) WHERE Status='ACTIVE';
 CREATE INDEX IF NOT EXISTS IX_PaymentReceiptAllocations_Invoice
  ON PaymentReceiptAllocations(InvoiceDocumentId,Status);
+DROP TRIGGER IF EXISTS TR_PaymentReceiptAllocations_Validate;
 CREATE TRIGGER IF NOT EXISTS TR_PaymentReceiptAllocations_Validate
 BEFORE INSERT ON PaymentReceiptAllocations
 BEGIN
@@ -179,7 +180,7 @@ BEGIN
    (pr.Direction='OUTGOING' AND EXISTS(SELECT 1 FROM PurchaseInvoices pi
      WHERE pi.DocumentId=NEW.InvoiceDocumentId AND pi.PartyId=pr.PartyId AND pi.Status NOT IN ('REVERSED','VOID')))
    OR
-   (pr.Direction='INCOMING' AND EXISTS(SELECT 1 FROM SalesInvoices si
+   (pr.Direction='OUTGOING' AND EXISTS(SELECT 1 FROM SalesInvoices si
      WHERE si.DocumentId=NEW.InvoiceDocumentId AND si.PartyId=pr.PartyId AND si.Status NOT IN ('REVERSED','VOID')))
   )
  ) THEN RAISE(ABORT,'Receipt direction, party or invoice type does not match allocation.') END;
@@ -215,7 +216,7 @@ VALUES(@v,@t,@d,@p,@h)", c, tx))
                 {
                     cmd.Parameters.AddWithValue("@v", CurrentVersion);
                     cmd.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
-                    cmd.Parameters.AddWithValue("@d", "Add weigh-ticket direction, invoice, cheque, receipt and allocation schema");
+                    cmd.Parameters.AddWithValue("@d", "Align both supplier purchases and seller-net invoices to outgoing payment allocations");
                     cmd.Parameters.AddWithValue("@p", backup == null ? (object)DBNull.Value : backup.FilePath);
                     cmd.Parameters.AddWithValue("@h", backup == null ? (object)DBNull.Value : backup.Sha256);
                     cmd.ExecuteNonQuery();
