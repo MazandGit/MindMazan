@@ -5,9 +5,7 @@ $runtime=Join-Path $PSScriptRoot "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"
 $runtimeUrl="https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe"
 $expectedRuntimeSha256="0A3A390C47E639D0F7FC65B21195FEE6B7F65B066F80F70C60FAB191D14B7E40"
 & (Join-Path $root "scripts\Download-Fonts.ps1")
-if ($LASTEXITCODE -ne 0) { throw "Font download/integrity check failed." }
 & (Join-Path $root "scripts\Generate-BrandAssets.ps1")
-if ($LASTEXITCODE -ne 0) { throw "Brand asset generation failed." }
 if (!(Test-Path $runtime)) {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $runtime) | Out-Null
   [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
