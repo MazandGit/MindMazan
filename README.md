@@ -1,4 +1,5 @@
-# MAZANDASHT
+# MindMazan مازن
+Financial operations system 
 
 نرم‌افزار دسکتاپ مدیریت سورتینگ و بازرگانی محصولات کشاورزی؛ طراحی‌شده برای اجرای آفلاین روی Windows 8.1 x64 به بالا.
 
