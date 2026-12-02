@@ -29,7 +29,7 @@ try {
 $output=Join-Path $root "src\Mazandasht.Desktop\bin\Release\net48"
 $exe=Join-Path $output "MindMazand.exe"
 if (!(Test-Path $exe)) { throw "MindMazand.exe was not produced." }
-$sqliteX64=Join-Path $output "x64\\SQLite.Interop.dll"
+$sqliteX64=Join-Path (Join-Path $output "x64") "SQLite.Interop.dll"
 if (!(Test-Path $sqliteX64)) { throw "SQLite.Interop.dll x64 native dependency was not found in the build output." }
 # The target is x64-only; omit the unused x86 native payload from the installer.
 $x86NativeFolder=Join-Path $output "x86"

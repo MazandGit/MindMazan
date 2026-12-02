@@ -79,24 +79,31 @@ Section "MindMazand" SEC_MAIN
   ${EndIf}
 
   ${If} $0 < 528040
-    DetailPrint "Installing Microsoft .NET Framework 4.8 offline prerequisite..."
+    DetailPrint "در حال نصب پیش‌نیاز Microsoft .NET Framework 4.8 به‌صورت آفلاین..."
     SetOutPath "$PLUGINSDIR"
     File "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"
+    StrCpy $2 0
     ExecWait '"$PLUGINSDIR\NDP48-x86-x64-AllOS-ENU.exe" /q /norestart' $1
     ${If} $1 == 3010
       SetRebootFlag true
+      StrCpy $2 1
+    ${ElseIf} $1 == 1641
+      SetRebootFlag true
+      StrCpy $2 1
     ${ElseIf} $1 != 0
       MessageBox MB_ICONSTOP|MB_OK "نصب .NET Framework 4.8 موفق نبود. کد خطا: $1"
       Abort
     ${EndIf}
-    ClearErrors
-    ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Release"
-    ${If} ${Errors}
-      StrCpy $0 0
-    ${EndIf}
-    ${If} $0 < 528040
-      MessageBox MB_ICONSTOP|MB_OK "نسخه مورد نیاز .NET Framework 4.8 نصب نشده است. Windows Update و KB2919355 را بررسی کنید."
-      Abort
+    ${If} $2 == 0
+      ClearErrors
+      ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Release"
+      ${If} ${Errors}
+        StrCpy $0 0
+      ${EndIf}
+      ${If} $0 < 528040
+        MessageBox MB_ICONSTOP|MB_OK "نسخه مورد نیاز .NET Framework 4.8 نصب نشده است. Windows Update و KB2919355 را بررسی کنید."
+        Abort
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
