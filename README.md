@@ -33,7 +33,7 @@ GitHub Actions روی Windows Server 2022، 22 تست دامنه را PASS کر�
 - شاخه انتشار: `release/mindmazand-windows81`
 - Workflow: `Package MindMazand Windows 8.1 x64 Offline Installer`
 - خروجی: `MindMazand-Setup-<version>-Windows81-x64.exe` به‌همراه ZIP راهنمای نصب و SHA-256.
-- نصب‌کننده .NET Framework 4.8 Offline Runtime را در خود دارد؛ عملیات روزمره برنامه به اینترنت وابسته نیست.
+- نصب‌کننده NSIS با رابط فارسی، .NET Framework 4.8 Offline Runtime را در خود دارد؛ عملیات روزمره برنامه به اینترنت وابسته نیست.
 - موفقیت CI روی Windows Server جدیدتر به‌تنهایی اثبات اجرای واقعی روی Windows 8.1 نیست؛ Gate آزمون میدانی در `docs/RELEASE_WINDOWS81.md` تعریف شده است.
 
 ## مستندات اصلی

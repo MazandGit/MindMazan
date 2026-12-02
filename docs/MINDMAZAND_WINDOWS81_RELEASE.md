@@ -19,11 +19,11 @@ Tauri 2 + WebView2 انتخاب نشده است؛ مستندات Microsoft، Web
 - SIL Open Font License 1.1
 - .NET Framework 4.8 offline installer
 - blank CSV import templates and Persian installation guide
-- Inno Setup uninstaller and Start Menu shortcut
+- NSIS 3.12.0 uninstaller and Start Menu shortcut
 
 ## ساخت محلی
 1. Windows 10/11 یا Windows Server برای محیط Build استفاده کن.
-2. .NET SDK 8، Git و Inno Setup 6 را نصب کن.
+2. .NET SDK 8، Git و NSIS 3.12.0 6 را نصب کن.
 3. `installer/build.ps1 -AppVersion 0.2.0` را اجرا کن.
 4. اسکریپت فونت‌ها و آیکون را تولید، .NET Framework Offline Installer را با SHA-256 و Authenticode اعتبارسنجی، تست‌ها را اجرا، برنامه x64 را Build و Setup را کامپایل می‌کند.
 5. خروجی در `installer/Output` قرار می‌گیرد.
@@ -44,3 +44,7 @@ Artifact شامل Setup مستقل و ZIP آفلاین به‌همراه راه�
 
 ## هشدار امنیتی
 Windows 8.1 از ۱۰ ژانویه ۲۰۲۳ پشتیبانی امنیتی Microsoft را دریافت نمی‌کند. این بسته فقط سازگاری برنامه را هدف می‌گیرد و پشتیبانی امنیتی سیستم‌عامل را بازنمی‌گرداند. دستگاه عملیاتی را از اینترنت عمومی جدا یا محدود و Backupهای مستقل و آزموده نگهداری کنید.
+
+
+## Installer License
+NSIS 3.12.0 is used with zlib compression only. The installer does not use the LZMA module. NSIS COPYING is included in the release bundle. Inno Setup is not used for commercial release because current Inno Setup terms request a commercial license from commercial users.

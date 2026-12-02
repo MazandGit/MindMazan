@@ -15,6 +15,7 @@ $runtimeHash=(Get-FileHash $runtime -Algorithm SHA256).Hash.ToUpperInvariant()
 if ($runtimeHash -ne $expectedRuntimeSha256) { throw "Microsoft .NET Framework 4.8 installer SHA-256 mismatch: $runtimeHash" }
 $signature=Get-AuthenticodeSignature $runtime
 if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "Microsoft") { throw "Invalid Microsoft Authenticode signature on .NET Framework installer." }
+
 Push-Location $root
 try {
   dotnet restore (Join-Path $root "Mazandasht.sln")
@@ -24,35 +25,51 @@ try {
   dotnet build (Join-Path $root "src\Mazandasht.Desktop\Mazandasht.Desktop.csproj") -c Release -p:PlatformTarget=x64
   if ($LASTEXITCODE -ne 0) { throw "WPF x64 build failed: $LASTEXITCODE" }
 } finally { Pop-Location }
+
 $output=Join-Path $root "src\Mazandasht.Desktop\bin\Release\net48"
 $exe=Join-Path $output "MindMazand.exe"
 if (!(Test-Path $exe)) { throw "MindMazand.exe was not produced." }
 $sqliteNative=Get-ChildItem $output -Recurse -Filter "SQLite.Interop.dll" -ErrorAction SilentlyContinue
 if (!$sqliteNative) { throw "SQLite.Interop.dll native dependency was not found in the x64 build output." }
-$pf86=[Environment]::GetFolderPath("ProgramFilesX86")
-$isccCandidates=@((Join-Path $pf86 "Inno Setup 6\ISCC.exe"),(Join-Path $pf86 "Inno Setup 7\ISCC.exe"),"C:\Program Files\Inno Setup 6\ISCC.exe","C:\Program Files\Inno Setup 7\ISCC.exe")
-$iscc=$isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (!$iscc) { throw "Inno Setup 6/7 ISCC.exe not found." }
+
+$nsisCandidates=@(
+  "$env:ProgramFiles\NSIS\makensis.exe",
+  "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+  "$env:ChocolateyInstall\lib\nsis.install\tools\NSIS\makensis.exe",
+  "$env:ChocolateyInstall\lib\nsis\tools\NSIS\makensis.exe"
+)
+$makensisCmd=Get-Command makensis.exe -ErrorAction SilentlyContinue
+$makensis=$null
+if($makensisCmd){$makensis=$makensisCmd.Source}
+if(!$makensis){$makensis=$nsisCandidates | Where-Object {Test-Path $_} | Select-Object -First 1}
+if(!$makensis){throw "NSIS 3.12.0 makensis.exe not found."}
+
+New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot "Output") | Out-Null
 Push-Location $PSScriptRoot
-try { & $iscc "/DAppVersion=$AppVersion" (Join-Path $PSScriptRoot "MindMazand.iss"); if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" } }
-finally { Pop-Location }
+try {
+  & $makensis "/DAPP_VERSION=$AppVersion" "/V3" (Join-Path $PSScriptRoot "MindMazand.nsi")
+  if($LASTEXITCODE -ne 0){throw "NSIS compilation failed: $LASTEXITCODE"}
+} finally {Pop-Location}
+
 $setup=Join-Path $PSScriptRoot ("Output\MindMazand-Setup-"+$AppVersion+"-Windows81-x64.exe")
-if (!(Test-Path $setup)) { throw "Installer output not found: $setup" }
+if(!(Test-Path $setup)){throw "Installer output not found: $setup"}
 $setupHash=(Get-FileHash $setup -Algorithm SHA256).Hash.ToUpperInvariant()
 $bundle=Join-Path $PSScriptRoot "Output\MindMazand-Windows81-Offline-Bundle"
 New-Item -ItemType Directory -Force -Path $bundle | Out-Null
-Copy-Item $setup $bundle -Force;Copy-Item (Join-Path $root "README.md") $bundle -Force
+Copy-Item $setup $bundle -Force
+Copy-Item (Join-Path $root "README.md") $bundle -Force
 Copy-Item (Join-Path $root "docs\MINDMAZAND_WINDOWS81_RELEASE.md") $bundle -Force
 Copy-Item (Join-Path $PSScriptRoot "README_INSTALL_FA.md") $bundle -Force
 Copy-Item (Join-Path $PSScriptRoot "ACCEPTANCE_CHECKLIST_WINDOWS81_FA.md") $bundle -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $bundle "Licenses") | Out-Null
 Copy-Item (Join-Path $root "assets\brand\OFL.txt") (Join-Path $bundle "Licenses\OFL.txt") -Force
+Copy-Item (Join-Path $root "assets\brand\NSIS-COPYING.txt") (Join-Path $bundle "Licenses\NSIS-COPYING.txt") -Force
 @"
 $setupHash  $(Split-Path -Leaf $setup)
 Runtime .NET Framework 4.8 SHA-256: $runtimeHash
 "@ | Set-Content (Join-Path $bundle "SHA256SUMS.txt") -Encoding ASCII
 $zip=Join-Path $PSScriptRoot ("Output\MindMazand-Windows81-Offline-v"+$AppVersion+".zip")
-if (Test-Path $zip) { Remove-Item $zip -Force }
+if(Test-Path $zip){Remove-Item $zip -Force}
 Compress-Archive -Path (Join-Path $bundle "*") -DestinationPath $zip -CompressionLevel Optimal
 Write-Host "Installer: $setup" -ForegroundColor Green
 Write-Host "SHA-256: $setupHash" -ForegroundColor Green
