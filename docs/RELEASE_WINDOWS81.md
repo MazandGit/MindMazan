@@ -1,4 +1,4 @@
-# Build و انتشار Windows 8.1 x64
+# Build و انتشار MindMazand برای Windows 8.1 x64
 
 ## هدف سازگاری
 Windows 8.1 Update x64؛ RAM مرجع 4GB؛ اجرای آفلاین. پشته هدف .NET Framework 4.8 و WPF x64 است.
@@ -27,3 +27,18 @@ Windows 8.1 Update x64؛ RAM مرجع 4GB؛ اجرای آفلاین. پشته ه
 
 ## وضعیت فعلی
 هیچ Installer یا Release تست‌شده‌ای در این مخزن وجود ندارد. Workflow CI پس از افزوده‌شدن پروژه واقعی می‌تواند Build روی Windows runner را انجام دهد؛ آزمون روی Windows 8.1 باید جداگانه مستند شود.
+
+
+## تصمیم سازگاری WebView2/Tauri
+Microsoft Edge و WebView2 Runtime نسخه 109 را آخرین نسخه سازگار با Windows 8/8.1 اعلام کرده است؛ نسخه‌های بعدی Runtime/SDK این سیستم‌عامل را هدف نمی‌گیرند و WebView2 109 نیز دیگر به‌روزرسانی امنیتی و رفع اشکال دریافت نمی‌کند. به همین دلیل، Tauri 2 + WebView2 برای الزام قطعی Windows 8.1 انتخاب نشده است. WPF Native از WebView2 مستقل است.
+
+## نام محصول و پروفایل شرکت
+- Product/App/Setup: MindMazand.
+- CompanyProfile پیش‌فرض: مازندشت؛ نام حقوقی، شناسه‌ها، لوگو و تماس‌ها در دیتابیس و از طریق تنظیمات شرکت قابل تغییرند.
+- مسیر داده قدیمی `%LocalAppData%\\Mazandasht` حفظ می‌شود تا نصب جدید دیتابیس قبلی را گم نکند.
+
+## بسته آفلاین
+- `MindMazand-Setup-<version>-Windows81-x64.exe` شامل برنامه، فونت فارسی محلی، SQLite native x64، فایل‌های راهنما و .NET Framework 4.8 Offline Installer است.
+- فایل نصب به‌صورت x64 و با `MinVersion=6.3.9600` کامپایل می‌شود.
+- هیچ دیتابیس عملیاتی یا رکورد نمونه واقعی در Installer قرار نمی‌گیرد.
+- .NET Framework 4.8 آخرین نسخه .NET Framework قابل نصب روی Windows 8.1 است؛ این موضوع به معنای پشتیبانی امنیتی خود Windows 8.1 نیست.

@@ -8,9 +8,16 @@
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <RootNamespace>Mazandasht.Desktop</RootNamespace>
-    <AssemblyName>Mazandasht</AssemblyName>
+    <AssemblyName>MindMazand</AssemblyName>
+    <AssemblyTitle>MindMazand</AssemblyTitle>
+    <Version>0.2.0</Version>
+    <FileVersion>0.2.0.0</FileVersion>
+    <ApplicationIcon>..\..\assets\brand\mindmazand.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\Vazirmatn-*.ttf" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Mazandasht.Core\Mazandasht.Core.csproj" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119.0" />

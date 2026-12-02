@@ -1,9 +1,9 @@
 <Window x:Class="Mazandasht.Desktop.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="MAZANDASHT | مازندشت" WindowState="Maximized" MinWidth="1120" MinHeight="700"
+ Title="MindMazand" WindowState="Maximized" MinWidth="1120" MinHeight="700"
  Background="{StaticResource Forest}" Foreground="{StaticResource TextMain}"
- FlowDirection="RightToLeft" FontFamily="Tahoma" Loaded="Window_Loaded">
+ FlowDirection="RightToLeft" FontFamily="{StaticResource AppFont}" Loaded="Window_Loaded">
  <Grid>
   <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition Height="*"/></Grid.RowDefinitions>
   <Grid.ColumnDefinitions><ColumnDefinition Width="242"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -14,11 +14,11 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
      <Border Width="42" Height="42" CornerRadius="13" Background="#16865A" Margin="0,0,12,0">
-      <TextBlock Text="م" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <TextBlock Text="M" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
      <StackPanel VerticalAlignment="Center">
-      <TextBlock Text="MAZANDASHT" FontSize="17" FontWeight="Bold" Foreground="#B4D76D"/>
-      <TextBlock Text="سامانه مدیریت سورتینگ و بازرگانی" FontSize="10" Foreground="#94A2AC"/>
+      <TextBlock Text="MindMazand" FontSize="17" FontWeight="Bold" Foreground="#B4D76D"/>
+      <TextBlock x:Name="CompanyNameText" Text="مازندشت" FontSize="10" Foreground="#94A2AC"/>
      </StackPanel>
     </StackPanel>
     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="26,0,0,0">
@@ -251,10 +251,11 @@
        <TextBlock x:Name="SettingsUserText" FontSize="15" Margin="0,3,0,14"/>
        <TextBlock Text="مسیر پایگاه داده" Foreground="#94A2AC"/>
        <TextBlock x:Name="DatabasePathText" TextWrapping="Wrap" Margin="0,3,0,14"/>
+       <Button x:Name="CompanyProfileButton" Content="پروفایل شرکت و سربرگ‌ها" HorizontalAlignment="Right" Margin="0,0,0,8" Click="EditCompanyProfile_Click"/>
        <Button x:Name="UserManagementButton" Content="مدیریت کاربران و کلیدها" HorizontalAlignment="Right" Margin="0,0,0,8" Click="UserManagement_Click"/>
        <Button x:Name="ResetDatabaseButton" Content="پاکسازی کنترل‌شده دیتابیس" HorizontalAlignment="Right" Background="#69342D" Margin="0,0,0,16" Click="ResetDatabase_Click"/>
        <TextBlock Text="نسخه نرم‌افزار" Foreground="#94A2AC"/>
-       <TextBlock Text="0.1.0-foundation · WPF · Offline" Margin="0,3,0,14"/>
+       <TextBlock Text="0.2.0 · MindMazand · Offline" Margin="0,3,0,14"/>
        <Border Height="1" Background="#293740" Margin="0,4,0,14"/>
        <TextBlock Text="پشتیبان‌گیری خودکار و دستی" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
        <TextBlock Text="مسیر مقصد (می‌تواند پوشه محلی یا پوشه Syncشده باشد)" Foreground="#94A2AC"/>

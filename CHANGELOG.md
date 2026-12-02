@@ -1,3 +1,11 @@
+## 0.2.0 — MindMazand Windows 8.1 Release Foundation
+- تغییر نام محصول در رابط و فایل اجرایی به MindMazand.
+- افزودن پروفایل قابل ویرایش شرکت و ذخیره اطلاعات/لوگوی شرکت در AppSettings دیتابیس.
+- افزودن فونت فارسی Vazirmatn به‌صورت Resource محلی و آفلاین همراه مجوز OFL.
+- افزودن تولید آیکون و تصویر Wizard نصب در Build.
+- افزودن Installer مستقل Windows 8.1 x64 با .NET Framework 4.8 Offline Prerequisite.
+- حذف وابستگی به WebView2 و Tauri از مسیر سازگار با Windows 8.1.
+
 # Changelog
 
 ## 0.1.0-foundation — 2026-11-29

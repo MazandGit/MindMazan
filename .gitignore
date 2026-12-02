@@ -37,3 +37,10 @@ appsettings.local.json
 # OS
 Thumbs.db
 .DS_Store
+
+# Generated local release assets and downloaded font resources
+src/Mazandasht.Desktop/Assets/Fonts/*.ttf
+assets/brand/mindmazand.ico
+assets/brand/mindmazand-wizard.bmp
+installer/prerequisites/*.exe
+installer/Output/

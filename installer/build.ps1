@@ -1,23 +1,61 @@
-$ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $PSScriptRoot
-$runtime = Join-Path $PSScriptRoot "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"
-$runtimeUrl = "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe"
-
+param([string]$AppVersion = "0.2.0")
+$ErrorActionPreference="Stop"
+$root=Split-Path -Parent $PSScriptRoot
+$runtime=Join-Path $PSScriptRoot "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"
+$runtimeUrl="https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe"
+$expectedRuntimeSha256="0A3A390C47E639D0F7FC65B21195FEE6B7F65B066F80F70C60FAB191D14B7E40"
+& (Join-Path $root "scripts\Download-Fonts.ps1")
+if ($LASTEXITCODE -ne 0) { throw "Font download/integrity check failed." }
+& (Join-Path $root "scripts\Generate-BrandAssets.ps1")
+if ($LASTEXITCODE -ne 0) { throw "Brand asset generation failed." }
 if (!(Test-Path $runtime)) {
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $runtime) | Out-Null
-    Invoke-WebRequest -Uri $runtimeUrl -OutFile $runtime
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $runtime) | Out-Null
+  [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+  Invoke-WebRequest -Uri $runtimeUrl -OutFile $runtime
 }
-
-dotnet restore (Join-Path $root "Mazandasht.sln")
-dotnet test (Join-Path $root "tests\Mazandasht.Core.Tests\Mazandasht.Core.Tests.csproj") -c Release
-dotnet build (Join-Path $root "src\Mazandasht.Desktop\Mazandasht.Desktop.csproj") -c Release -p:PlatformTarget=x64
-
-$pf86 = [Environment]::GetFolderPath("ProgramFilesX86")
-$iscc = Join-Path $pf86 "Inno Setup 6\ISCC.exe"
-if (!(Test-Path $iscc)) { throw "Inno Setup 6 ISCC.exe not found. Install Inno Setup 6 first." }
-& $iscc "/DAppVersion=0.1.0-foundation" (Join-Path $PSScriptRoot "Mazandasht.iss")
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
-
-$setup = Join-Path $PSScriptRoot "Output\MAZANDASHT-Setup-0.1.0-foundation-x64.exe"
+$runtimeHash=(Get-FileHash $runtime -Algorithm SHA256).Hash.ToUpperInvariant()
+if ($runtimeHash -ne $expectedRuntimeSha256) { throw "Microsoft .NET Framework 4.8 installer SHA-256 mismatch: $runtimeHash" }
+$signature=Get-AuthenticodeSignature $runtime
+if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "Microsoft") { throw "Invalid Microsoft Authenticode signature on .NET Framework installer." }
+Push-Location $root
+try {
+  dotnet restore (Join-Path $root "Mazandasht.sln")
+  if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed: $LASTEXITCODE" }
+  dotnet test (Join-Path $root "tests\Mazandasht.Core.Tests\Mazandasht.Core.Tests.csproj") -c Release
+  if ($LASTEXITCODE -ne 0) { throw "Domain tests failed: $LASTEXITCODE" }
+  dotnet build (Join-Path $root "src\Mazandasht.Desktop\Mazandasht.Desktop.csproj") -c Release -p:PlatformTarget=x64
+  if ($LASTEXITCODE -ne 0) { throw "WPF x64 build failed: $LASTEXITCODE" }
+} finally { Pop-Location }
+$output=Join-Path $root "src\Mazandasht.Desktop\bin\Release\net48"
+$exe=Join-Path $output "MindMazand.exe"
+if (!(Test-Path $exe)) { throw "MindMazand.exe was not produced." }
+$sqliteNative=Get-ChildItem $output -Recurse -Filter "SQLite.Interop.dll" -ErrorAction SilentlyContinue
+if (!$sqliteNative) { throw "SQLite.Interop.dll native dependency was not found in the x64 build output." }
+$pf86=[Environment]::GetFolderPath("ProgramFilesX86")
+$isccCandidates=@((Join-Path $pf86 "Inno Setup 6\ISCC.exe"),(Join-Path $pf86 "Inno Setup 7\ISCC.exe"),"C:\Program Files\Inno Setup 6\ISCC.exe","C:\Program Files\Inno Setup 7\ISCC.exe")
+$iscc=$isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (!$iscc) { throw "Inno Setup 6/7 ISCC.exe not found." }
+Push-Location $PSScriptRoot
+try { & $iscc "/DAppVersion=$AppVersion" (Join-Path $PSScriptRoot "MindMazand.iss"); if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" } }
+finally { Pop-Location }
+$setup=Join-Path $PSScriptRoot ("Output\MindMazand-Setup-"+$AppVersion+"-Windows81-x64.exe")
 if (!(Test-Path $setup)) { throw "Installer output not found: $setup" }
-Get-FileHash $setup -Algorithm SHA256 | Format-List
+$setupHash=(Get-FileHash $setup -Algorithm SHA256).Hash.ToUpperInvariant()
+$bundle=Join-Path $PSScriptRoot "Output\MindMazand-Windows81-Offline-Bundle"
+New-Item -ItemType Directory -Force -Path $bundle | Out-Null
+Copy-Item $setup $bundle -Force;Copy-Item (Join-Path $root "README.md") $bundle -Force
+Copy-Item (Join-Path $root "docs\MINDMAZAND_WINDOWS81_RELEASE.md") $bundle -Force
+Copy-Item (Join-Path $PSScriptRoot "README_INSTALL_FA.md") $bundle -Force
+New-Item -ItemType Directory -Force -Path (Join-Path $bundle "Licenses") | Out-Null
+Copy-Item (Join-Path $root "assets\brand\OFL.txt") (Join-Path $bundle "Licenses\OFL.txt") -Force
+@"
+$setupHash  $(Split-Path -Leaf $setup)
+Runtime .NET Framework 4.8 SHA-256: $runtimeHash
+"@ | Set-Content (Join-Path $bundle "SHA256SUMS.txt") -Encoding ASCII
+$zip=Join-Path $PSScriptRoot ("Output\MindMazand-Windows81-Offline-v"+$AppVersion+".zip")
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $bundle "*") -DestinationPath $zip -CompressionLevel Optimal
+Write-Host "Installer: $setup" -ForegroundColor Green
+Write-Host "SHA-256: $setupHash" -ForegroundColor Green
+Write-Host "Offline bundle: $zip" -ForegroundColor Green
+Write-Host "SQLite native dependency: $($sqliteNative.FullName)" -ForegroundColor Green

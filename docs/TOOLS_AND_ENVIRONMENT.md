@@ -15,3 +15,14 @@ RAM مرجع 4GB؛ SSD توصیه می‌شود؛ نمایشگر 1366×768 یا 
 - هیچ سرویس آنلاین برای عملیات روزمره اجباری نیست.
 - فایل واقعی Excel/CSV و دیتابیس عملیاتی وارد Git نشود.
 - از افزونه‌ها و وابستگی‌های غیرضروری، WebView2 اجباری و Runtimeهای ناسازگار Windows 8.1 اجتناب شود.
+
+
+## انتشار MindMazand برای Windows 8.1
+- Desktop UI: WPF Native؛ بدون WebView2.
+- Runtime برنامه: .NET Framework 4.8 (آخرین نسخه سازگار .NET Framework برای Windows 8.1؛ خود سیستم‌عامل خارج از پشتیبانی امنیتی Microsoft است).
+- SQLite: System.Data.SQLite.Core x64 با native interop در کنار برنامه.
+- Installer: Inno Setup 6، x64، MinVersion=6.3.9600.
+- فونت: Vazirmatn TTFهای محلی در Resource اسمبلی؛ مجوز OFL همراه محصول.
+- برای توسعه از Windows 10/11 یا Windows Server runner استفاده می‌شود؛ پذیرش نهایی باید روی Windows 8.1 Update x64 واقعی یا VM تمیز انجام شود.
+
+**عدم استفاده از Tauri 2/WebView2:** Microsoft اعلام کرده WebView2 Runtime نسخه 109 آخرین نسخه Windows 8/8.1 است و SDK نسخه‌های بالاتر از 1.0.1519.0 این سیستم‌عامل‌ها را پشتیبانی نمی‌کند. بنابراین Tauri 2 + WebView2 مسیر معتبر و قابل نگهداری برای الزام Windows 8.1 نیست.

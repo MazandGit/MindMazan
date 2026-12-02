@@ -9,6 +9,8 @@ namespace Mazandasht.Desktop.Services
 {
     public static class Database
     {
+        // Legacy data folder is intentionally retained across the MindMazand product rename.
+        // This prevents existing installations from appearing to lose their local database and backups.
         private static readonly string Folder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mazandasht");
         public static string DatabasePath { get { return Path.Combine(Folder, "mazandasht.db"); } }

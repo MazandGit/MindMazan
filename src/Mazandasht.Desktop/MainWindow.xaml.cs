@@ -15,6 +15,9 @@ namespace Mazandasht.Desktop
         public MainWindow()
         {
             InitializeComponent();
+            var companyProfile = CompanyProfileService.Load();
+            CompanyNameText.Text = companyProfile.DisplayName;
+            CompanyProfileButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
             UserNameText.Text = Session.DisplayName + "  ·  " + Session.Role;
             SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
             DatabasePathText.Text = Database.DatabasePath;
@@ -156,6 +159,18 @@ namespace Mazandasht.Desktop
 
         private void NavSettings_Click(object sender, RoutedEventArgs e) { ShowPage("تنظیمات", SettingsPanel); }
 
+        private void EditCompanyProfile_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Session.IsAdministrator)
+            {
+                MessageBox.Show("فقط مدیر اصلی مجاز به تغییر هویت شرکت است.", "MindMazand", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var dialog = new Views.CompanyProfileWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+                CompanyNameText.Text = CompanyProfileService.Load().DisplayName;
+        }
+
         private void ShowComingSoon(string title, string description)
         {
             ComingSoonTitle.Text = title;
@@ -217,7 +232,7 @@ namespace Mazandasht.Desktop
             {
                 LoadWeighTickets();
                 LoadDashboard();
-                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
+                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "MindMazand",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -374,7 +389,7 @@ namespace Mazandasht.Desktop
         private void RestoreBackup_Click(object sender, RoutedEventArgs e)
         {
             if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
-            var dialog = new OpenFileDialog { Filter = "MAZANDASHT SQLite Backup (*.db)|*.db", CheckFileExists = true, Multiselect = false };
+            var dialog = new OpenFileDialog { Filter = "MindMazand SQLite Backup (*.db)|*.db", CheckFileExists = true, Multiselect = false };
             if (dialog.ShowDialog(this) != true) return;
             if (MessageBox.Show("دیتابیس جاری ابتدا Backup می‌شود و سپس با فایل انتخاب‌شده جایگزین خواهد شد. پس از بازیابی، برنامه برای ورود مجدد بسته می‌شود. ادامه می‌دهید؟",
                 "تأیید بازیابی", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;

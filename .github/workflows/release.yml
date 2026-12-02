@@ -1,48 +1,29 @@
-name: Build and Publish Tagged Release
-
+name: Build and Publish MindMazand Windows Release
 on:
   push:
-    tags:
-      - 'v*'
-
+    tags: ['v*']
 permissions:
   contents: write
-
 jobs:
   release:
     runs-on: windows-2022
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Restore
-        run: dotnet restore Mazandasht.sln
-      - name: Test
-        run: dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release --no-restore
-      - name: Build x64
-        run: dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release --no-restore -p:PlatformTarget=x64
-      - name: Download offline .NET Framework 4.8 installer
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force installer/prerequisites | Out-Null
-          Invoke-WebRequest -Uri "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe" -OutFile "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe"
       - name: Install Inno Setup
-        run: choco install innosetup --no-progress --yes
-      - name: Compile release installer
         shell: pwsh
-        run: |
-          $tag = "$env:GITHUB_REF_NAME"
-          $version = $tag.TrimStart("v")
-          $pf86 = [Environment]::GetFolderPath("ProgramFilesX86")
-          $iscc = Join-Path $pf86 "Inno Setup 6\ISCC.exe"
-          & $iscc "/DAppVersion=$version" "installer/Mazandasht.iss"
-          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
-          Get-FileHash "installer/Output/MAZANDASHT-Setup-$version-x64.exe" -Algorithm SHA256
+        run: choco install innosetup --yes --no-progress
+      - name: Build, test and package
+        shell: powershell
+        run: .\installer\build.ps1 -AppVersion "$($env:GITHUB_REF_NAME.TrimStart('v'))"
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: MAZANDASHT ${{ github.ref_name }}
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
-          files: installer/Output/MAZANDASHT-Setup-*-x64.exe
+          name: MindMazand Release
+          files: |
+            installer/Output/MindMazand-Setup-*-Windows81-x64.exe
+            installer/Output/MindMazand-Windows81-Offline-v*.zip
           generate_release_notes: true
