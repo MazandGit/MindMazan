@@ -14,4 +14,9 @@
     <ProjectReference Include="..\Mazandasht.Core\Mazandasht.Core.csproj" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119.0" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\database\migrations\*.sql">
+      <LogicalName>Mazandasht.Desktop.Migrations.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

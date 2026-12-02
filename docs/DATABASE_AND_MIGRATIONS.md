@@ -1,27 +1,55 @@
 # پایگاه داده و Migration
 
-## اصول
-SQLite محلی؛ PRAGMA foreign_keys=ON؛ WAL در صورت سازگاری فایل‌سیستم؛ busy_timeout؛ تراکنش صریح؛ Migrationهای افزایشی و نسخه‌دار؛ Backup قبل از Migrationهای مخرب.
+## فناوری و قواعد پایه
+- SQLite محلی، مناسب WPF / .NET Framework 4.8 و Windows 8.1 x64.
+- PRAGMA foreign_keys=ON، busy_timeout، WAL و synchronous=FULL در اتصال/راه‌اندازی.
+- Migration افزایشی، نسخه‌دار، EmbeddedResource و immutable است.
+- هر Migration در یک تراکنش مستقل اجرا می‌شود؛ خطا باعث Rollback همان Migration می‌شود.
+- دیتابیس موجود پیش از هر Migration در %LOCALAPPDATA%/Mazandasht/MigrationBackups با SQLite Online Backup و SHA-256 ذخیره می‌شود.
+- دیتابیس تازه و خالی برای Migration شماره ۱ Backup غیرضروری نمی‌سازد.
+- بعد از هر Migration، PRAGMA foreign_key_check اجرا می‌شود.
+- جدول SchemaMigrations نسخه، نام، زمان و SHA-256 اسکریپت را نگه می‌دارد.
+- تغییر اسکریپت Migration منتشرشده مجاز نیست؛ تغییر بعدی باید با شماره جدید ارائه شود.
 
-## جداول پایه پیشنهادی
-AppUsers, Roles, Permissions, UserRoles, RolePermissions, UserKeys, AuditEvents, AppSettings, SchemaMigrations, NumberSequences, Parties, PartyContacts, ProductGroups, Products, Units, PackagingTypes, BasketTypes, Banks, BankAccounts, Warehouses, Vehicles, Drivers, Employees, Partners, ExpenseGroups, PaymentMethods, OperationTypes, AccountGroups, Accounts.
+## نسخه‌های فعلی
+| نسخه | فایل | محدوده |
+|---:|---|---|
+| 0001 | 0001_foundation.sql | ساختار Foundation فعلی و SchemaMigrations؛ سازگار با دیتابیس‌های قبلی به‌واسطه CREATE IF NOT EXISTS |
+| 0002 | 0002_weighbridge_workforce_tvwall.sql | قرائت‌ها و عملیات باسکول، کارکرد روزانه، گروه کاری، سربار، TV Wall و Provider |
+| 0003 | 0003_invoice_sorting_cheques.sql | فاکتور خرید/فروش، گرید، سورتینگ، پرداخت، تخصیص پرداخت و چرخه چک |
+| 0004 | 0004_accounting_posting.sql | کدینگ حساب، Posting Rules، دفتر روزنامه/کل، حساب بانکی، هزینه و منبع قبض خرید |
 
-## اسناد و گردش کالا
-Documents, DocumentLines, DocumentApprovals, WeighTickets, PurchaseDocuments, SalesDocuments, SortingBatches, SortingOutputs, InventoryMovements, InventoryBalances, BasketMovements, PartnerAllocations, ExpenseDocuments.
+## مسیر اجرای برنامه
+App.OnStartup → Database.Initialize → MigrationRunner.ApplyPending → Database.SeedCatalogs → Admin/Login
 
-## مالی
-BankTransactions, Cheques, Settlements, JournalEntries, JournalLines, AccountBalances (در صورت استفاده صرفاً Projection قابل بازسازی).
+Database.Initialize ابتدا وجود نشانگر Rollback را کنترل می‌کند، سپس WAL را فعال می‌کند، Migrationها را اعمال می‌کند و در پایان فقط Master Dataهای عمومی را Seed می‌کند. هیچ فاکتور، قبض، مانده، چک یا تراکنش عملیاتی Seed نمی‌شود.
 
-## فیلدهای مشترک سند
-Id, DocumentNo, DocumentDate, Status (DRAFT/REVIEW/APPROVED/REJECTED/REVERSED), SourceType, SourceId, CreatedBy, CreatedAt, ApprovedBy, ApprovedAt, ReversalOfId, IdempotencyKey, Notes, RowVersion.
+## Backup و Rollback
+- پیش از هر Migration روی دیتابیس دارای جدول، یک Backup جداگانه با نام pre_migration_vNNNN_*.db ساخته می‌شود.
+- فایل .sha256 کنار Backup، Hash همان نسخه را نگه می‌دارد.
+- Backupهای Migration از Retention عادی حذف نمی‌شوند.
+- در صورت خطای SQL، تراکنش همان Migration Rollback می‌شود و Backup باقی می‌ماند.
+- MigrationRunner.RollbackLastMigration فقط برای Administrator است؛ ابتدا Backup ایمنی از دیتابیس جاری می‌گیرد، Hash و integrity نسخه پیش از Migration را بررسی می‌کند و سپس فایل را جایگزین می‌کند.
+- پس از Rollback دستی، فایل .rollback-required کنار دیتابیس ایجاد می‌شود تا Binary جدید همان Migration را بلافاصله دوباره اجرا نکند. برای ادامه کار باید نسخه قبلی برنامه که با Schema بازیابی‌شده سازگار است اجرا شود. نشانگر را فقط پس از بررسی سازگاری و تصمیم مدیر حذف کنید.
+- Restore عمومی Backup همچنان از BackupService.RestoreBackup استفاده می‌کند و مسیر مستقل خود را دارد.
 
-## Audit
-ActorUserId، Action، EntityType، EntityId، Timestamp، BeforeJson/AfterJson با حذف Secretها، Reason و CorrelationId. Audit قابل حذف از UI نیست.
-
-## قواعد داده
-- Code یکتا و غیرقابل تغییر پس از استفاده؛ DisplayName قابل ویرایش.
-- Soft delete برای Master Data استفاده‌شده؛ غیرفعال‌سازی به‌جای حذف.
-- سند قطعی immutable؛ اصلاح با Reversal/Adjustment.
+## قواعد داده و حسابداری
+- کد یکتا پس از استفاده تغییر نمی‌کند؛ نام نمایشی قابل ویرایش است.
+- Master Data استفاده‌شده Soft Disable می‌شود.
+- اسناد قطعی immutable هستند؛ اصلاح با سند اصلاحی/برگشت و Audit انجام می‌شود.
+- REVIEW هیچ اثر قطعی مالی یا انباری ندارد.
+- پول در دیتابیس Int64 ریال؛ محاسبات میانی decimal؛ تومان فقط لایه نمایش.
 - هیچ مانده‌ای بدون Ledger منبع حقیقت نیست.
-- Seed فقط بانک‌ها، واحدهای عمومی، گروه‌های پایه و OperationTypeهای نمونه؛ بدون فاکتور، قبض، چک، مانده یا طرف حساب واقعی.
-- تمام Migrationها در دیتابیس کپی با Backup/Restore تست شوند.
+- Migration 0004 عمداً Chart of Accounts و Posting Rule فعال Seed نمی‌کند؛ کدینگ واقعی و قواعد فروش امانی/قطعی باید توسط مالک و حسابدار تعریف و تصویب شوند.
+
+## تست‌های Migration
+- دیتابیس تازه: اعمال نسخه‌های ۱ تا ۴، چهار ردیف SchemaMigrations و اجرای مجدد بدون اعمال تکراری.
+- دیتابیس Legacy: حفظ جدول/داده قبلی و ساخت Backup قبل از Migration پایه.
+- Integrity Check و Foreign Key Check بعد از اعمال.
+- Rollback دستی فقط با Backup نسخه دقیق و اجرای نسخه نرم‌افزاری سازگار.
+
+## پیش‌نیاز انتشار عملیاتی
+1. اجرای CI ویندوزی و تست Migration روی نسخه کپی‌شده از دیتابیس واقعی.
+2. تهیه Backup خارج از دستگاه و آزمون Restore.
+3. بازبینی کدینگ حساب‌ها و Posting Ruleها توسط حسابدار.
+4. آزمون Windows 8.1 Update x64 واقعی؛ CI Windows Server جایگزین این آزمون نیست.

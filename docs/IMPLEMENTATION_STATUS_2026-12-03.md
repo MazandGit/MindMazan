@@ -40,6 +40,16 @@ GitHub Actions Run 46986109184 روی Windows runner با نتیجه SUCCESS:
 
 این CI نتیجه Build روی runner ویندوزی GitHub است؛ به معنی تست نصب و اجرای واقعی روی Windows 8.1 Update x64 یا تست باسکول فیزیکی نیست.
 
+## تغییرات اجرایی جدید — Migration Foundation
+- MigrationRunner نسخه‌های 0001 تا 0004 به مسیر Database.Initialize متصل شد.
+- Migrationها Embedded و نسخه‌دار هستند؛ هر نسخه در تراکنش مستقل اجرا می‌شود.
+- دیتابیس موجود قبل از هر Migration در MigrationBackups با SHA-256 پشتیبان می‌گیرد.
+- Foreign Key Check پس از هر Migration اجرا می‌شود.
+- Rollback آخرین Migration فقط برای Administrator تعریف شده؛ Backup ایمنی می‌سازد و پس از بازیابی نشانگر سازگاری نسخه قبلی ایجاد می‌کند.
+- 0004 جداول ChartOfAccounts، PostingRules، PostingRuleLines، JournalEntries، JournalLines، BankAccounts، BankTransactions و ExpenseDocuments/Lines را اضافه می‌کند.
+- عمداً حساب‌ها و Posting Rule فعال Seed نشده‌اند؛ تا تصویب کدینگ و سیاست مالی، Posting واقعی باید مسدود بماند.
+- تست‌های Integration برای دیتابیس تازه، idempotency و ارتقای Legacy اضافه شده‌اند؛ نتیجه CI پس از Commit جداگانه ثبت می‌شود.
+
 ## مواردی که هنوز انجام نشده‌اند
 - اتصال Migration runner به Database.Initialize و تست Upgrade از DB قبلی با Backup/Rollback.
 - اتصال UI باسکول به SerialPort adapter و نمایشگر زنده در میزکار.

@@ -272,6 +272,13 @@ namespace Mazandasht.Desktop
             dialog.ShowDialog();
         }
 
+        private void MigrationAdmin_Click(object sender, RoutedEventArgs e)
+        {
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
+            var dialog = new Views.MigrationAdminWindow { Owner = this };
+            dialog.ShowDialog();
+        }
+
         private void SaveBackupSettings_Click(object sender, RoutedEventArgs e)
         {
             try
