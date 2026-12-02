@@ -1,0 +1,39 @@
+name: Package MindMazand Windows 8.1 x64 Offline Installer
+on:
+  push:
+    branches: [release/mindmazand-windows81]
+    paths: ['src/**','tests/**','installer/**','scripts/**','assets/brand/**','docs/MINDMAZAND_WINDOWS81_RELEASE.md','Mazandasht.sln','.github/workflows/package-mindmazand-windows81.yml']
+  pull_request:
+    branches: [feature/executive-command-center]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install NSIS 3.12.0
+        shell: pwsh
+        run: choco install nsis --version=3.12.0 --yes --no-progress
+      - name: Build, test and package offline installer
+        shell: powershell
+        run: .\installer\build.ps1 -AppVersion "0.2.0"
+      - name: Upload MindMazand offline bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: mindmazand-windows81-offline-v0.2.0
+          path: installer/Output/MindMazand-Windows81-Offline-v0.2.0.zip
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload standalone Setup executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindmazand-setup-exe-v0.2.0
+          path: installer/Output/MindMazand-Setup-0.2.0-Windows81-x64.exe
+          if-no-files-found: error
+          retention-days: 90

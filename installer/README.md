@@ -1,25 +1,15 @@
-# بسته‌بندی نصب مازندشت
+# MindMazand Windows 8.1 x64 Installer
 
-این اسکریپت برای ساخت **Foundation Alpha** است، نه نسخه نهایی عملیاتی.
+- Compiler: NSIS 3.12.0
+- Script: `MindMazand.nsi`
+- Build: `./build.ps1 -AppVersion 0.2.0`
+- Minimum OS: Windows 8.1 Update x64
+- Runtime: .NET Framework 4.8, bundled offline
+- Database: SQLite x64
+- UI language: Farsi + English
+- Compression: zlib (commercial-use-friendly license)
+- WebView2: not used
+- Product: MindMazand
+- Default company profile: مازندشت
 
-## محتویات
-- برنامه WPF x64
-- SQLite native dependencies که از NuGet در خروجی Build قرار می‌گیرند
-- نصب‌کننده آفلاین رسمی .NET Framework 4.8 از Microsoft
-- Shortcut و Uninstaller
-
-## پیش‌نیاز Windows 8.1
-- Windows 8.1 Update x64 و بسته‌های سرویس موردنیاز سیستم
-- .NET Framework 4.8؛ اگر نصب نباشد، Setup فایل Offline Installer رسمی را اجرا می‌کند.
-- نصب‌کننده فقط برای Windows x64 ساخته می‌شود.
-
-## Build
-PowerShell را در ریشه مخزن اجرا کنید:
-`choco install innosetup --yes`
-`powershell -ExecutionPolicy Bypass -File .\installer\build.ps1`
-
-خروجی:
-`installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe`
-
-## محدودیت
-این بسته هنوز شامل موتور کامل خرید/فروش، سورتینگ، انبار، سبد، بانک، چک، تسویه، حسابداری و Import/Export نهایی نیست. آن را روی داده واقعی استفاده نکنید. اجرای آن روی Windows 8.1 واقعی باید جداگانه ثبت و تأیید شود.
+The build script verifies the Microsoft .NET Framework 4.8 offline installer SHA-256 and Authenticode signature, downloads pinned Vazirmatn fonts and verifies Git blob SHA-1, runs tests, builds x64, verifies SQLite native interop, compiles NSIS and writes a SHA-256 manifest.

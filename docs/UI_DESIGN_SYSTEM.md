@@ -1,7 +1,7 @@
 # Design System و رابط کاربری
 
 ## هویت
-MAZANDASHT؛ مرکبات و کشاورزی شمال ایران. پالت پایه: Emerald Forest، Deep Green، Citrus Orange، Lime Accent، Warm Off-white و Graphite.
+MindMazand نام ثابت محصول است؛ هویت شرکت مشتری از CompanyProfile خوانده می‌شود. پروفایل پیش‌فرض «مازندشت» با زمینه سورتینگ و بسته‌بندی محصولات کشاورزی است. پالت پایه: Emerald Forest، Deep Green، Citrus Orange، Lime Accent، Warm Off-white و Graphite.
 
 ## توکن‌های رنگ
 - Background: #0B1713 (حالت تیره) یا #F4F7F4 (حالت روشن)
@@ -40,3 +40,10 @@ Glassmorphism محدود: سطوح نیمه‌شفاف، Border روشن کم‌
 
 ## نمودارها
 نمودار باید از Query واقعی و فیلترهای مشخص بیاید؛ واحد، دوره و زمان به‌روزرسانی نمایش داده شود. Empty State صفر/بدون داده، نه داده ساختگی.
+
+
+## تایپوگرافی آفلاین
+- خانواده اصلی: Vazirmatn (Regular, Medium, SemiBold, Bold) به‌صورت Resource داخلی اسمبلی.
+- مجوز فونت: SIL Open Font License 1.1؛ فایل OFL همراه نصب‌کننده توزیع می‌شود.
+- فونت جایگزین: Tahoma / Segoe UI در صورت بروز مشکل بارگذاری Resource.
+- از بارگذاری فونت از CDN یا وابستگی آنلاین در زمان اجرا خودداری شود.

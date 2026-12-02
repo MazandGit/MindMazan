@@ -33,8 +33,8 @@ namespace Mazandasht.Desktop
             }
             catch (Exception ex)
             {
-                MessageBox.Show("راه‌اندازی مازندشت ناموفق بود:\n" + ex.Message,
-                    "MAZANDASHT", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("راه‌اندازی MindMazand ناموفق بود:\n" + ex.Message,
+                    "MindMazand", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }
         }

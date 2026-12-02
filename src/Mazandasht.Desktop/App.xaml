@@ -3,6 +3,8 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnMainWindowClose">
  <Application.Resources>
+  <FontFamily x:Key="AppFont">pack://application:,,,/MindMazand;component/Assets/Fonts/#Vazirmatn</FontFamily>
+  <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource AppFont}"/></Style>
   <SolidColorBrush x:Key="Forest" Color="#0B1015"/>
   <SolidColorBrush x:Key="Panel" Color="#121B22"/>
   <SolidColorBrush x:Key="PanelLight" Color="#CC1A2931"/>
@@ -18,7 +20,7 @@
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="14,9"/>
-   <Setter Property="FontFamily" Value="Tahoma"/>
+   <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
    <Setter Property="FontSize" Value="13"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
@@ -42,7 +44,7 @@
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="10,8"/>
-   <Setter Property="FontFamily" Value="Tahoma"/>
+   <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
    <Setter Property="FontSize" Value="13"/>
   </Style>
   <Style TargetType="DataGrid">
@@ -55,7 +57,7 @@
    <Setter Property="HeadersVisibility" Value="Column"/>
    <Setter Property="CanUserAddRows" Value="False"/>
    <Setter Property="AutoGenerateColumns" Value="False"/>
-   <Setter Property="FontFamily" Value="Tahoma"/>
+   <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
    <Setter Property="RowHeight" Value="38"/>
    <Setter Property="ColumnHeaderHeight" Value="42"/>
   </Style>
