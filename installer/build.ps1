@@ -44,6 +44,7 @@ New-Item -ItemType Directory -Force -Path $bundle | Out-Null
 Copy-Item $setup $bundle -Force;Copy-Item (Join-Path $root "README.md") $bundle -Force
 Copy-Item (Join-Path $root "docs\MINDMAZAND_WINDOWS81_RELEASE.md") $bundle -Force
 Copy-Item (Join-Path $PSScriptRoot "README_INSTALL_FA.md") $bundle -Force
+Copy-Item (Join-Path $PSScriptRoot "ACCEPTANCE_CHECKLIST_WINDOWS81_FA.md") $bundle -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $bundle "Licenses") | Out-Null
 Copy-Item (Join-Path $root "assets\brand\OFL.txt") (Join-Path $bundle "Licenses\OFL.txt") -Force
 @"
