@@ -20,6 +20,8 @@ namespace Mazandasht.Desktop.Services
         private readonly StringBuilder _buffer = new StringBuilder();
         private bool _requested;
         private bool _disposed;
+        private decimal? _lastWeight;
+        private int _stableCount;
 
         public event EventHandler<WeighbridgeReadingEventArgs> ReadingReceived;
         public event EventHandler<WeighbridgeFaultEventArgs> Faulted;
@@ -33,7 +35,8 @@ namespace Mazandasht.Desktop.Services
             if (profile == null) throw new ArgumentNullException(nameof(profile));
             _profile = profile;
             _port = new SerialPort(portName, baudRate, parity, dataBits, stopBits);
-            _port.Encoding = Encoding.ASCII;
+            try { _port.Encoding = Encoding.GetEncoding(string.IsNullOrWhiteSpace(profile.EncodingName) ? "ASCII" : profile.EncodingName); }
+            catch (ArgumentException) { _port.Encoding = Encoding.ASCII; }
             _port.ReadTimeout = 1000;
             _port.DataReceived += OnDataReceived;
             _retryTimer = new Timer(5000);
@@ -59,6 +62,8 @@ namespace Mazandasht.Desktop.Services
                 catch (Exception ex) { RaiseFault(ex.Message); }
                 State = WeighbridgeDeviceState.Stopped;
                 _buffer.Length = 0;
+                _lastWeight = null;
+                _stableCount = 0;
             }
         }
 
@@ -71,6 +76,8 @@ namespace Mazandasht.Desktop.Services
                 {
                     if (!_port.IsOpen) _port.Open();
                     State = WeighbridgeDeviceState.Listening;
+                    _lastWeight = null;
+                    _stableCount = 0;
                     _retryTimer.Stop();
                 }
                 catch (Exception ex)
@@ -110,6 +117,7 @@ namespace Mazandasht.Desktop.Services
             catch (Exception ex)
             {
                 State = WeighbridgeDeviceState.Fault;
+                try { if (_port.IsOpen) _port.Close(); } catch { }
                 RaiseFault(ex.Message);
                 _retryTimer.Start();
             }
@@ -131,6 +139,19 @@ namespace Mazandasht.Desktop.Services
             if (!_profile.TryParse(line, out weight, out stable)) return;
             DateTime now = DateTime.Now;
             LastReadingAt = now;
+            if (string.IsNullOrWhiteSpace(_profile.StableToken))
+            {
+                decimal tolerance = Math.Max(0m, _profile.StableToleranceKg);
+                if (_lastWeight.HasValue && Math.Abs(weight - _lastWeight.Value) <= tolerance) _stableCount++;
+                else _stableCount = 1;
+                _lastWeight = weight;
+                stable = _stableCount >= Math.Max(2, _profile.StableSamples);
+            }
+            else
+            {
+                _lastWeight = weight;
+                _stableCount = 0;
+            }
             State = stable ? WeighbridgeDeviceState.Stable : WeighbridgeDeviceState.Unstable;
             var handler = ReadingReceived;
             if (handler != null) handler(this, new WeighbridgeReadingEventArgs(weight, stable, now, line));

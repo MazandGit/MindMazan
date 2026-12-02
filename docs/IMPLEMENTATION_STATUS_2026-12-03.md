@@ -64,3 +64,16 @@ GitHub Actions Run 46986109184 روی Windows runner با نتیجه SUCCESS:
 - SQL migration به‌صورت proposal ارائه شده و تا اضافه‌شدن runner و تست backup/rollback نباید روی دیتابیس عملیاتی اجرا شود.
 - مقادیر Seed صرفاً کاتالوگ و تعاریف بدون تراکنش هستند.
 - پیش‌نمایش گرافیکی ساخته‌شده در گفتگو یک Concept Render است، نه Screenshot از برنامه در حال اجرا.
+
+
+## وضعیت اجرایی پس از Migration و باسکول — ۱۴۰۵/۰۹/۱۲
+- Commit زیرساخت Migration: 591b5caab7034abd3a8d0fdd8b253c8137266c93.
+- GitHub Actions Run 46991856332: SUCCESS؛ ۲۱ تست موفق، Restore موفق، Build دسکتاپ x64 موفق و Artifact ساخته شد.
+- MigrationRunner نسخه‌های 0001 تا 0004 به Database.Initialize متصل شده است.
+- پنجره مدیریت نسخه Schema و Rollback مدیرمحور اضافه شده است.
+- Runtime باسکول Serial در شروع میزکار فعال می‌شود، تنظیمات در AppSettings نگهداری می‌شوند و در خروج برنامه Adapter متوقف می‌شود.
+- فرم ثبت عملیات Direct/Indirect به میزکار متصل شده است؛ ورود دستی همیشه موجود است و قرائت سخت‌افزاری فقط در وضعیت Stable و تازه قابل Capture است.
+- رکوردهای جدید در WeighbridgeReadings و WeighbridgeOperations ذخیره و به Documents متصل می‌شوند؛ وضعیت اولیه REVIEW است.
+- داشبورد و دفتر باسکول، رکوردهای جدید و قبض‌های قدیمی را با هم می‌خوانند.
+- تست سخت‌افزار فیزیکی انجام نشده؛ مدل دستگاه و پروتکل واقعی هنوز لازم است.
+- صفحات کارکرد روزانه، فاکتور خرید/فروش و Posting/چک/هزینه/دفتر کل هنوز در حال توسعه‌اند؛ Migration 0004 فقط Schema آن‌ها را آماده کرده است.

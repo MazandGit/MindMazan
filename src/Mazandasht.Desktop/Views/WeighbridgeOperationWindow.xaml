@@ -1,0 +1,110 @@
+<Window x:Class="Mazandasht.Desktop.Views.WeighbridgeOperationWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ثبت عملیات باسکول" Width="900" Height="860" MinWidth="780" MinHeight="760"
+ WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA"
+ FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="18">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="16" Padding="20">
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <TextBlock Text="ثبت عملیات باسکول" FontSize="23" FontWeight="Bold"/>
+     <TextBlock Text="ثبت مستقیم (وزن پُر و خالی) یا غیرمستقیم (یک وزن). سند با وضعیت REVIEW ذخیره می‌شود و اثر مالی/انباری ندارد."
+      Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,6,0,16"/>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0">
+       <TextBlock Text="حالت ثبت"/>
+       <ComboBox x:Name="ModeBox" Margin="0,5,0,0" SelectionChanged="ModeBox_SelectionChanged">
+        <ComboBoxItem Content="مستقیم — پر و خالی" Tag="DIRECT"/>
+        <ComboBoxItem Content="غیرمستقیم — تک‌وزن" Tag="INDIRECT"/>
+       </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,0,0">
+       <TextBlock Text="جهت عملیات"/>
+       <ComboBox x:Name="DirectionBox" Margin="0,5,0,0">
+        <ComboBoxItem Content="ورود بار" Tag="IN"/>
+        <ComboBoxItem Content="خروج بار" Tag="OUT"/>
+       </ComboBox>
+      </StackPanel>
+     </Grid>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0">
+       <TextBlock Text="طرف حساب *"/>
+       <DockPanel Margin="0,5,0,0">
+        <Button DockPanel.Dock="Left" Content="+ شخص" Padding="10,5" Margin="8,0,0,0" Click="AddParty_Click"/>
+        <ComboBox x:Name="PartyBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+       </DockPanel>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,0,0">
+       <TextBlock Text="محصول *"/>
+       <DockPanel Margin="0,5,0,0">
+        <Button DockPanel.Dock="Left" Content="+ محصول" Padding="10,5" Margin="8,0,0,0" Click="AddProduct_Click"/>
+        <ComboBox x:Name="ProductBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+       </DockPanel>
+      </StackPanel>
+     </Grid>
+     <Border Background="#0F1E18" BorderBrush="#294238" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,14">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="قرائت زنده باسکول" Foreground="#91A399"/>
+        <TextBlock x:Name="LiveWeightText" Text="— kg" FontSize="30" FontWeight="Bold" Foreground="#78C82A" Margin="0,4,0,0"/>
+        <TextBlock x:Name="DeviceStatusText" Text="در حال بررسی وضعیت دستگاه..." Foreground="#91A399" TextWrapping="Wrap" Margin="0,5,0,0"/>
+       </StackPanel>
+       <Button Grid.Column="1" Content="تازه‌سازی وضعیت" Padding="12,8" VerticalAlignment="Center" Click="RefreshDevice_Click"/>
+      </Grid>
+     </Border>
+     <StackPanel x:Name="DirectPanel">
+      <Grid Margin="0,0,0,12">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock Text="شماره پلاک خودرو *"/>
+        <TextBox x:Name="PlateBox" Margin="0,5,0,0"/>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Margin="8,0,0,0">
+        <TextBlock Text="راننده (اختیاری)"/>
+        <ComboBox x:Name="DriverBox" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,5,0,0"/>
+       </StackPanel>
+      </Grid>
+      <Grid Margin="0,0,0,12">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock Text="وزن پُر / Loaded (kg) *"/>
+        <TextBox x:Name="LoadedBox" Margin="0,5,0,0" TextChanged="LoadedBox_TextChanged"/>
+       </StackPanel>
+       <Button Grid.Column="1" Content="ثبت وزن زنده" VerticalAlignment="Bottom" Margin="0,0,8,0" Padding="10,7" Click="CaptureLoaded_Click"/>
+       <StackPanel Grid.Column="2" Margin="8,0,8,0">
+        <TextBlock Text="وزن خالی / Empty (kg) *"/>
+        <TextBox x:Name="EmptyBox" Margin="0,5,0,0" TextChanged="EmptyBox_TextChanged"/>
+       </StackPanel>
+       <Button Grid.Column="3" Content="ثبت وزن زنده" VerticalAlignment="Bottom" Padding="10,7" Click="CaptureEmpty_Click"/>
+      </Grid>
+      <Border Background="#0F1E18" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+       <TextBlock x:Name="DirectNetText" Text="خالص محاسبه‌شده: — kg" FontSize="16" FontWeight="SemiBold" Foreground="#78C82A"/>
+      </Border>
+     </StackPanel>
+     <StackPanel x:Name="IndirectPanel" Visibility="Collapsed" Margin="0,0,0,14">
+      <TextBlock Text="وزن ثبت‌شده (kg) *"/>
+      <DockPanel Margin="0,5,0,0">
+       <Button DockPanel.Dock="Left" Content="ثبت وزن زنده" Padding="12,7" Margin="8,0,0,0" Click="CaptureSingle_Click"/>
+       <TextBox x:Name="SingleBox" TextChanged="SingleBox_TextChanged"/>
+      </DockPanel>
+      <TextBlock Text="در حالت غیرمستقیم فیلدهای پلاک و راننده عمداً غیرفعال هستند." Foreground="#91A399" Margin="0,7,0,0"/>
+     </StackPanel>
+     <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="تعداد سبد"/><TextBox x:Name="BasketCountBox" Text="0" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="تاریخ عملیات"/><DatePicker x:Name="DateBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="ساعت (HH:mm)"/><TextBox x:Name="TimeBox" Margin="0,5,0,0"/></StackPanel>
+     </Grid>
+     <TextBlock Text="توضیحات"/>
+     <TextBox x:Name="NotesBox" Height="65" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,5,0,14"/>
+     <Button Content="ثبت قبض در صف بررسی مدیر" Background="#087A43" Height="48" Click="Save_Click"/>
+     <TextBlock x:Name="ErrorText" Foreground="#FF8B83" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+ </Grid>
+</Window>

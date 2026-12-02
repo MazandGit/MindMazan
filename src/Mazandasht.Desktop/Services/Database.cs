@@ -185,15 +185,25 @@ VALUES(@c,@n,@m,@p,@a,@t,@u)", c, tx))
             {
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Documents WHERE Status='REVIEW'", c))
                     stats.PendingDocuments = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId WHERE date(d.DocumentDate)=date('now','localtime')", c))
+                using (var cmd = new SQLiteCommand(@"SELECT COUNT(*) FROM (
+ SELECT d.Id FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId
+ WHERE date(d.DocumentDate)=date('now','localtime')
+ UNION ALL
+ SELECT d.Id FROM WeighbridgeOperations wo INNER JOIN Documents d ON d.Id=wo.SourceDocumentId
+ WHERE date(d.DocumentDate)=date('now','localtime')
+)", c))
                     stats.TodayWeighTickets = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Parties WHERE IsActive=1", c))
                     stats.ActiveParties = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Banks WHERE IsActive=1", c))
                     stats.ActiveBanks = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-                using (var cmd = new SQLiteCommand("SELECT NetKg FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId WHERE date(d.DocumentDate)=date('now','localtime')", c))
+                using (var cmd = new SQLiteCommand(@"SELECT NetKg FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId
+WHERE date(d.DocumentDate)=date('now','localtime')
+UNION ALL
+SELECT wo.NetWeightKg FROM WeighbridgeOperations wo INNER JOIN Documents d ON d.Id=wo.SourceDocumentId
+WHERE date(d.DocumentDate)=date('now','localtime')", c))
                 using (var r = cmd.ExecuteReader())
-                    while (r.Read()) { decimal value; if (decimal.TryParse(r.GetString(0), NumberStyles.Number, CultureInfo.InvariantCulture, out value)) stats.TodayNetKg += value; }
+                    while (r.Read()) { decimal value; if (decimal.TryParse(Convert.ToString(r.GetValue(0), CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out value)) stats.TodayNetKg += value; }
             }
             return stats;
         }

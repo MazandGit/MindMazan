@@ -87,6 +87,9 @@ namespace Mazandasht.Core.Domain
         public string StableToken { get; set; }
         public string DecimalSeparator { get; set; }
         public decimal UnitMultiplierToKg { get; set; }
+        public string EncodingName { get; set; }
+        public int StableSamples { get; set; }
+        public decimal StableToleranceKg { get; set; }
 
         public bool TryParse(string line, out decimal weightKg, out bool stable)
         {

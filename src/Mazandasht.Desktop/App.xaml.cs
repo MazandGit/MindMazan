@@ -41,6 +41,7 @@ namespace Mazandasht.Desktop
 
         protected override void OnExit(ExitEventArgs e)
         {
+            WeighbridgeRuntime.Stop();
             if (Session.UserId > 0)
             {
                 try { BackupService.CreateBackup(); }

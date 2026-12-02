@@ -34,6 +34,7 @@ namespace Mazandasht.Desktop
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            WeighbridgeRuntime.Start();
             LoadDashboard();
             LoadParties();
             LoadBanks();
@@ -157,7 +158,7 @@ namespace Mazandasht.Desktop
 
         private void OpenWeighTicket()
         {
-            var dialog = new Views.WeighTicketWindow { Owner = this };
+            var dialog = new Views.WeighbridgeOperationWindow { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 LoadWeighTickets();
@@ -269,6 +270,12 @@ namespace Mazandasht.Desktop
         {
             if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
             var dialog = new Views.UserManagementWindow { Owner = this };
+            dialog.ShowDialog();
+        }
+
+        private void WeighbridgeSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Views.WeighbridgeSettingsWindow { Owner = this };
             dialog.ShowDialog();
         }
 
