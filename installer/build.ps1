@@ -29,8 +29,11 @@ try {
 $output=Join-Path $root "src\Mazandasht.Desktop\bin\Release\net48"
 $exe=Join-Path $output "MindMazand.exe"
 if (!(Test-Path $exe)) { throw "MindMazand.exe was not produced." }
-$sqliteNative=Get-ChildItem $output -Recurse -Filter "SQLite.Interop.dll" -ErrorAction SilentlyContinue
-if (!$sqliteNative) { throw "SQLite.Interop.dll native dependency was not found in the x64 build output." }
+$sqliteX64=Join-Path $output "x64\\SQLite.Interop.dll"
+if (!(Test-Path $sqliteX64)) { throw "SQLite.Interop.dll x64 native dependency was not found in the build output." }
+# The target is x64-only; omit the unused x86 native payload from the installer.
+$x86NativeFolder=Join-Path $output "x86"
+if (Test-Path $x86NativeFolder) { Remove-Item $x86NativeFolder -Recurse -Force }
 
 $nsisCandidates=@(
   "$env:ProgramFiles\NSIS\makensis.exe",
@@ -74,4 +77,4 @@ Compress-Archive -Path (Join-Path $bundle "*") -DestinationPath $zip -Compressio
 Write-Host "Installer: $setup" -ForegroundColor Green
 Write-Host "SHA-256: $setupHash" -ForegroundColor Green
 Write-Host "Offline bundle: $zip" -ForegroundColor Green
-Write-Host "SQLite native dependency: $($sqliteNative.FullName)" -ForegroundColor Green
+Write-Host "SQLite x64 native dependency: $sqliteX64" -ForegroundColor Green

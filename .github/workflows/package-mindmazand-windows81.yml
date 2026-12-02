@@ -13,18 +13,18 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
-      - name: Install Inno Setup
+      - name: Install NSIS 3.12.0
         shell: pwsh
         run: choco install nsis --version=3.12.0 --yes --no-progress
       - name: Build, test and package offline installer
         shell: powershell
         run: .\installer\build.ps1 -AppVersion "0.2.0"
       - name: Upload MindMazand offline bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mindmazand-windows81-offline-v0.2.0
           path: installer/Output/MindMazand-Windows81-Offline-v0.2.0.zip

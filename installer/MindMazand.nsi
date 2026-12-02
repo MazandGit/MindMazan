@@ -24,6 +24,8 @@ BrandingText "MindMazand"
 VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "MindMazand"
 VIAddVersionKey "FileDescription" "MindMazand Windows 8.1 x64 Offline Installer"
+VIAddVersionKey "FileVersion" "${APP_VERSION}"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 MindMazand"
 VIAddVersionKey "CompanyName" "MindMazand"
 
 !define MUI_ICON "..\assets\brand\mindmazand.ico"
