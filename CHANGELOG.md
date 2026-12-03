@@ -14,3 +14,12 @@
 - Added 9 automated domain tests; Windows Server 2022 CI Build and tests passed.
 - Added Inno Setup Foundation Alpha installer with .NET Framework 4.8 offline prerequisite.
 - Production modules still pending: purchase, sales, sorting, inventory, basket custody, banking, cheques, settlements, double-entry accounting and Excel/CSV import/export.
+
+
+## Unreleased — Dual print and accounting voucher requirements (2026-12-03)
+- Added separate external party receipt and internal accounting voucher requirements.
+- Added mandatory accountant and manager/delegated-authority signature blocks.
+- Specified code-driven document purpose, payment instrument, bank source/destination and ledger-derived balances.
+- Specified visible DRAFT queue and distinct draft preview versus final immutable print.
+- Audited current branch: receipt snapshot/preview exists partially; internal accounting voucher print and real DRAFT workflow remain gaps.
+- Documentation only; no application code, schema migration or new build is claimed.
