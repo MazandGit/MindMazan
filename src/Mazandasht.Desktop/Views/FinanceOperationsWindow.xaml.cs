@@ -37,6 +37,7 @@ namespace Mazandasht.Desktop.Views
             var parties=Database.GetParties();ChequePartyBox.ItemsSource=parties;ExpensePartyBox.ItemsSource=parties;
             BankBox.ItemsSource=Database.GetBanks();if(BankBox.Items.Count>0)BankBox.SelectedIndex=0;
             ExpenseCategoryBox.ItemsSource=GetCategories();if(ExpenseCategoryBox.Items.Count>0)ExpenseCategoryBox.SelectedIndex=0;
+            CostCenterBox.ItemsSource=CostCenterService.GetActiveCostCenters();if(CostCenterBox.Items.Count>0)CostCenterBox.SelectedIndex=0;
             BankAccountBox.ItemsSource=GetBankAccounts();if(BankAccountBox.Items.Count>0)BankAccountBox.SelectedIndex=0;
             if(parties.Count>0){ChequePartyBox.SelectedIndex=0;ExpensePartyBox.SelectedIndex=0;}
             LoadCheques();
@@ -101,7 +102,7 @@ FROM ChequeRegister q LEFT JOIN Parties p ON p.Id=q.PartyId ORDER BY q.DueDate,q
                 int? bank=BankAccountBox.SelectedValue==null?(int?)null:Convert.ToInt32(BankAccountBox.SelectedValue,CultureInfo.InvariantCulture);
                 int id=ChequeExpenseService.CreateExpense(Convert.ToInt32(ExpenseCategoryBox.SelectedValue,CultureInfo.InvariantCulture),
                     ExpensePartyBox.SelectedValue==null?(int?)null:Convert.ToInt32(ExpensePartyBox.SelectedValue,CultureInfo.InvariantCulture),
-                    Money(ExpenseAmountBox.Text),method,bank,CostCenterBox.Text,"ثبت از پنجره هزینه‌ها");
+                    Money(ExpenseAmountBox.Text),method,bank,Convert.ToString(CostCenterBox.SelectedValue,CultureInfo.InvariantCulture),"ثبت از پنجره هزینه‌ها");
                 StatusText.Text="سند هزینه "+id+" با وضعیت REVIEW ثبت شد.";
                 if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
