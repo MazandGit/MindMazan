@@ -49,6 +49,23 @@ namespace Mazandasht.Core.Tests
         }
 
         [Test]
+        public void TetaYaohuaCandidateLineParsesWeightButDoesNotAssumeStableFlag()
+        {
+            var profile = new WeighbridgeProtocolProfile {
+                RegexPattern = @"(?<weight>[+-]?[0-9۰-۹٠-٩]+(?:[.,][0-9۰-۹٠-٩]+)?)",
+                WeightGroupName = "weight",
+                StableToken = "",
+                DecimalSeparator = ".",
+                UnitMultiplierToKg = 1m
+            };
+            decimal weight;
+            bool stable;
+            Assert.That(profile.TryParse("ST,GS,+000018240 kg", out weight, out stable), Is.True);
+            Assert.That(weight, Is.EqualTo(18240m));
+            Assert.That(stable, Is.False);
+        }
+
+        [Test]
         public void PurchaseCalculationAppliesBasketLossAndWasteSeparately()
         {
             var result = InvoiceMath.CalculatePurchaseLine(new PurchaseLineInput {
