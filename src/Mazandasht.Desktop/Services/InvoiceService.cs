@@ -38,6 +38,7 @@ namespace Mazandasht.Desktop.Services
         public int? PayeePartyId { get; set; }
         public long AmountRial { get; set; }
         public string Description { get; set; }
+        public string CostCenterCode { get; set; }
     }
 
     public sealed class InvoiceCreationResult
@@ -187,13 +188,27 @@ VALUES(@invoice,@operation,@source,@allocated,@at)",c,tx))
             decimal unitPriceRialPerKg, long declaredGrossRial, decimal commissionPercent, long declaredNetRial,
             IList<SaleChargeInput> charges, string notes)
         {
+            return CreateSale(partyId, operationId, date, saleMode, unitPriceRialPerKg, declaredGrossRial,
+                commissionPercent, declaredNetRial, charges, notes, 0L, "NOT_APPLICABLE");
+        }
+
+        public static InvoiceCreationResult CreateSale(int partyId, long operationId, DateTime date, string saleMode,
+            decimal unitPriceRialPerKg, long declaredGrossRial, decimal commissionPercent, long declaredNetRial,
+            IList<SaleChargeInput> charges, string notes, long vatRial, string vatTreatment)
+        {
             if (partyId<=0 || operationId<=0) throw new ArgumentException("طرف حساب و قبض خروج الزامی است.");
             if (saleMode!="CONSIGNMENT" && saleMode!="OUTRIGHT") throw new ArgumentException("نوع فروش نامعتبر است.");
-            if (unitPriceRialPerKg<=0m || declaredGrossRial<0 || declaredNetRial<0 || commissionPercent<0m || commissionPercent>100m)
+            if (unitPriceRialPerKg<=0m || declaredGrossRial<0 || declaredNetRial<0 || commissionPercent<0m || commissionPercent>100m || vatRial<0)
                 throw new ArgumentException("مقادیر فروش نامعتبر است.");
+            if (vatTreatment!="NOT_APPLICABLE" && vatTreatment!="ADDED" && vatTreatment!="INCLUDED")
+                throw new ArgumentException("نحوه اعمال مالیات بر ارزش افزوده نامعتبر است.");
+            if (vatRial>0 && vatTreatment=="NOT_APPLICABLE")
+                throw new ArgumentException("برای مبلغ مالیات، حالت افزوده یا مشمول در مبلغ را انتخاب کنید.");
+            long documentAmountRial = vatTreatment=="ADDED" ? checked(declaredNetRial+vatRial) : declaredNetRial;
             charges=charges ?? new List<SaleChargeInput>();
             if (charges.Any(x=>x.AmountRial<0 || (x.ChargeType!="COMMISSION" && x.ChargeType!="TRANSPORT" && x.ChargeType!="MISC") ||
-                (x.Treatment!="COMPANY_PAID" && x.Treatment!="DEDUCT_FROM_PROCEEDS")))
+                (x.Treatment!="COMPANY_PAID" && x.Treatment!="DEDUCT_FROM_PROCEEDS") ||
+                (x.Treatment=="COMPANY_PAID" && string.IsNullOrWhiteSpace(x.CostCenterCode))))
                 throw new ArgumentException("هزینه‌های فروش نامعتبر است.");
             using(var c=Database.Open())
             using(var tx=c.BeginTransaction())
@@ -225,17 +240,18 @@ FROM WeighbridgeOperations WHERE Id=@id",c,tx))
                 if(systemNet<0) throw new InvalidOperationException("هزینه‌ها و کمیسیون از مبلغ فروش بیشتر هستند.");
                 long variance=checked(declaredNetRial-systemNet);
                 string saleDocumentType=saleMode=="CONSIGNMENT"?"SALE_INVOICE_CONSIGNMENT":"SALE_INVOICE_OUTRIGHT";
-                int docId=InsertDocument(c,tx,docNo,saleDocumentType,date,partyId,declaredNetRial,notes);
+                int docId=InsertDocument(c,tx,docNo,saleDocumentType,date,partyId,documentAmountRial,notes);
                 using(var cmd=new SQLiteCommand(@"INSERT INTO SaleInvoices
-(DocumentId,WeighbridgeExitOperationId,PartyId,SaleMode,DeclaredAmountRial,SystemCalculatedGrossRial,CommissionPercent,CommissionRial,DeclaredNetRial,SystemCalculatedNetRial,NetVarianceRial,CalculationSnapshotJson)
-VALUES(@d,@op,@p,@mode,@declared,@gross,@percent,@commission,@net,@system,@variance,@snapshot)",c,tx))
+(DocumentId,WeighbridgeExitOperationId,PartyId,SaleMode,DeclaredAmountRial,SystemCalculatedGrossRial,CommissionPercent,CommissionRial,DeclaredNetRial,SystemCalculatedNetRial,NetVarianceRial,CalculationSnapshotJson,VatRial,VatTreatment)
+VALUES(@d,@op,@p,@mode,@declared,@gross,@percent,@commission,@net,@system,@variance,@snapshot,@vat,@vatTreatment)",c,tx))
                 {
                     cmd.Parameters.AddWithValue("@d",docId);cmd.Parameters.AddWithValue("@op",operationId);cmd.Parameters.AddWithValue("@p",partyId);
                     cmd.Parameters.AddWithValue("@mode",saleMode);cmd.Parameters.AddWithValue("@declared",declaredGrossRial);
                     cmd.Parameters.AddWithValue("@gross",systemGross);cmd.Parameters.AddWithValue("@percent",commissionPercent.ToString(CultureInfo.InvariantCulture));
                     cmd.Parameters.AddWithValue("@commission",commission);cmd.Parameters.AddWithValue("@net",declaredNetRial);
                     cmd.Parameters.AddWithValue("@system",systemNet);cmd.Parameters.AddWithValue("@variance",variance);
-                    cmd.Parameters.AddWithValue("@snapshot","{\"commission\":"+commissionPercent.ToString(CultureInfo.InvariantCulture)+",\"declaredNet\":"+declaredNetRial+"}");
+                    cmd.Parameters.AddWithValue("@snapshot","{\"commission\":"+commissionPercent.ToString(CultureInfo.InvariantCulture)+",\"declaredNet\":"+declaredNetRial+",\"vatRial\":"+vatRial+",\"vatTreatment\":\""+vatTreatment+"\"}");
+                    cmd.Parameters.AddWithValue("@vat",vatRial);cmd.Parameters.AddWithValue("@vatTreatment",vatTreatment);
                     cmd.ExecuteNonQuery();
                 }
                 int saleInvoiceId=Convert.ToInt32(new SQLiteCommand("SELECT last_insert_rowid()",c,tx).ExecuteScalar(),CultureInfo.InvariantCulture);
@@ -250,21 +266,22 @@ VALUES(@i,1,@product,@baskets,@kg,'0',@kg,@unitPrice,@gross,'')",c,tx))
                 foreach(var charge in charges)
                 {
                     using(var cmd=new SQLiteCommand(@"INSERT INTO SaleInvoiceCharges
-(SaleInvoiceId,ChargeType,Treatment,ExpenseCategoryId,PayeePartyId,AmountRial,Description)
-VALUES(@i,@type,@treatment,@category,@payee,@amount,@description)",c,tx))
+(SaleInvoiceId,ChargeType,Treatment,ExpenseCategoryId,PayeePartyId,AmountRial,Description,CostCenterCode)
+VALUES(@i,@type,@treatment,@category,@payee,@amount,@description,@cost)",c,tx))
                     {
                         cmd.Parameters.AddWithValue("@i",saleInvoiceId);cmd.Parameters.AddWithValue("@type",charge.ChargeType);
                         cmd.Parameters.AddWithValue("@treatment",charge.Treatment);
                         cmd.Parameters.AddWithValue("@category",charge.ExpenseCategoryId>0?(object)charge.ExpenseCategoryId:DBNull.Value);
                         cmd.Parameters.AddWithValue("@payee",charge.PayeePartyId.HasValue?(object)charge.PayeePartyId.Value:DBNull.Value);
-                        cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.Parameters.AddWithValue("@description",charge.Description??"");cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.Parameters.AddWithValue("@description",charge.Description??"");
+                        cmd.Parameters.AddWithValue("@cost",string.IsNullOrWhiteSpace(charge.CostCenterCode)?(object)DBNull.Value:charge.CostCenterCode.Trim());cmd.ExecuteNonQuery();
                     }
                     if(charge.Treatment=="COMPANY_PAID")
                         CreateCompanyExpense(c,tx,saleInvoiceId,partyId,date,charge,notes);
                 }
                 Audit(c,tx,"SALE_INVOICE_CREATE",docId,"operation="+operationId+";variance="+variance);
                 tx.Commit();
-                return new InvoiceCreationResult {DocumentId=docId,DocumentNo=docNo,AmountRial=declaredNetRial,SystemAmountRial=systemNet,VarianceRial=variance};
+                return new InvoiceCreationResult {DocumentId=docId,DocumentNo=docNo,AmountRial=documentAmountRial,SystemAmountRial=systemNet,VarianceRial=variance};
             }
         }
 
@@ -272,22 +289,24 @@ VALUES(@i,@type,@treatment,@category,@payee,@amount,@description)",c,tx))
         {
             if(charge.ExpenseCategoryId<=0) throw new InvalidOperationException("برای هزینه شرکت، دسته هزینه الزامی است.");
             if(!charge.PayeePartyId.HasValue) throw new InvalidOperationException("برای هزینه شرکت، طرف دریافت‌کننده وجه را انتخاب کنید.");
+            if(string.IsNullOrWhiteSpace(charge.CostCenterCode)) throw new InvalidOperationException("برای هزینه شرکت، مرکز هزینه الزامی است.");
+            CostCenterService.ValidateActiveCode(charge.CostCenterCode);
             string no=NextDocumentNo(c,tx,"EXPENSE",new PersianCalendar().GetYear(date));
             int expenseDoc=InsertDocument(c,tx,no,"EXPENSE_UNPAID",date,charge.PayeePartyId.Value,charge.AmountRial,charge.Description);
             using(var cmd=new SQLiteCommand(@"INSERT INTO ExpenseDocuments
-(DocumentId,ExpenseCategoryId,PayeePartyId,AmountRial,PaymentMethod,SourceSaleInvoiceId,Treatment,Description)
-VALUES(@d,@cat,@payee,@amount,'UNPAID',@sale,'COMPANY_EXPENSE',@desc)",c,tx))
+(DocumentId,ExpenseCategoryId,PayeePartyId,AmountRial,PaymentMethod,CostCenterCode,SourceSaleInvoiceId,Treatment,Description)
+VALUES(@d,@cat,@payee,@amount,'UNPAID',@cost,@sale,'COMPANY_EXPENSE',@desc)",c,tx))
             {
                 cmd.Parameters.AddWithValue("@d",expenseDoc);cmd.Parameters.AddWithValue("@cat",charge.ExpenseCategoryId);
                 cmd.Parameters.AddWithValue("@payee",charge.PayeePartyId.HasValue?(object)charge.PayeePartyId.Value:DBNull.Value);
-                cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.Parameters.AddWithValue("@sale",saleInvoiceId);
+                cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.Parameters.AddWithValue("@cost",charge.CostCenterCode.Trim());cmd.Parameters.AddWithValue("@sale",saleInvoiceId);
                 cmd.Parameters.AddWithValue("@desc",charge.Description??"");cmd.ExecuteNonQuery();
             }
-            using(var cmd=new SQLiteCommand(@"INSERT INTO ExpenseLines(ExpenseDocumentId,LineNo,ExpenseCategoryId,Description,AmountRial)
-VALUES(@d,1,@cat,@desc,@amount)",c,tx))
+            using(var cmd=new SQLiteCommand(@"INSERT INTO ExpenseLines(ExpenseDocumentId,LineNo,ExpenseCategoryId,Description,AmountRial,CostCenterCode)
+VALUES(@d,1,@cat,@desc,@amount,@cost)",c,tx))
             {
                 cmd.Parameters.AddWithValue("@d",expenseDoc);cmd.Parameters.AddWithValue("@cat",charge.ExpenseCategoryId);
-                cmd.Parameters.AddWithValue("@desc",charge.Description??charge.ChargeType);cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.ExecuteNonQuery();
+                cmd.Parameters.AddWithValue("@desc",charge.Description??charge.ChargeType);cmd.Parameters.AddWithValue("@amount",charge.AmountRial);cmd.Parameters.AddWithValue("@cost",charge.CostCenterCode.Trim());cmd.ExecuteNonQuery();
             }
         }
 
