@@ -130,9 +130,11 @@ namespace Mazandasht.Desktop
             LoadWeighTickets();
         }
         private void NavPurchase_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
+        { new Views.InvoiceWorkbenchWindow { Owner = this }.ShowDialog(); }
         private void NavSales_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("فروش و فاکتور", "فاکتور فروش، اقلام و گریدها، قیمت، تخفیف، کرایه، کمیسیون، صافی و تسویه مشتری."); }
+        { new Views.InvoiceWorkbenchWindow { Owner = this, StartOnSale = true }.ShowDialog(); }
+        private void NavWorkforce_Click(object sender, RoutedEventArgs e)
+        { new Views.WorkforceWindow { Owner = this }.ShowDialog(); }
         private void NavSorting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
         private void NavInventory_Click(object sender, RoutedEventArgs e)
@@ -140,9 +142,9 @@ namespace Mazandasht.Desktop
         private void NavBaskets_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
         private void NavCheques_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("چک‌ها", "ثبت چک دریافتی/پرداختی، سررسید، واگذاری، وصول، پاس، برگشت و پیوند با تسویه."); }
+        { new Views.FinanceOperationsWindow { Owner = this }.ShowDialog(); }
         private void NavAccounting_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
+        { new Views.AccountingWorkbenchWindow { Owner = this }.ShowDialog(); }
         private void NavReports_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
 

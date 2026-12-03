@@ -52,6 +52,7 @@
      <Button Content="↙   خرید" HorizontalContentAlignment="Right" Margin="0,2" Click="NavPurchase_Click"/>
      <Button Content="↗   فروش و فاکتور" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSales_Click"/>
      <Button Content="◈   سورتینگ" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSorting_Click"/>
+     <Button Content="♙   کارکرد روزانه" HorizontalContentAlignment="Right" Margin="0,2" Click="NavWorkforce_Click"/>
      <Button Content="▤   انبار" HorizontalContentAlignment="Right" Margin="0,2" Click="NavInventory_Click"/>
      <Button Content="▣   گردش سبد" HorizontalContentAlignment="Right" Margin="0,2" Click="NavBaskets_Click"/>
      <TextBlock Text="مالی و مدیریت" Foreground="#91A399" FontSize="11" Margin="10,18,0,8"/>
