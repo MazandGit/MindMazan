@@ -8,13 +8,15 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class WeighbridgeOperationWindow : Window
+    public partial class WeighbridgeOperationWindow : UserControl
     {
         private WeighbridgeReadingEventArgs _loadedReading;
         private WeighbridgeReadingEventArgs _emptyReading;
         private WeighbridgeReadingEventArgs _singleReading;
         private bool _settingText;
 
+        public event EventHandler RequestClose;
+        public event EventHandler TicketSaved;
         public string CreatedTicketNo { get; private set; }
 
         public WeighbridgeOperationWindow()
@@ -26,9 +28,8 @@ namespace Mazandasht.Desktop.Views
             TimeBox.Text = DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture);
             LoadLookups();
             UpdateDeviceStatus();
-            WeighbridgeRuntime.ReadingReceived += Runtime_ReadingReceived;
-            WeighbridgeRuntime.Faulted += Runtime_Faulted;
-            Closed += OnClosed;
+            Loaded += OnLoaded;
+            Unloaded += OnUnloaded;
         }
 
         private void LoadLookups()
@@ -40,7 +41,16 @@ namespace Mazandasht.Desktop.Views
             if (ProductBox.Items.Count > 0) ProductBox.SelectedIndex = 0;
         }
 
-        private void OnClosed(object sender, EventArgs e)
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            WeighbridgeRuntime.ReadingReceived -= Runtime_ReadingReceived;
+            WeighbridgeRuntime.Faulted -= Runtime_Faulted;
+            WeighbridgeRuntime.ReadingReceived += Runtime_ReadingReceived;
+            WeighbridgeRuntime.Faulted += Runtime_Faulted;
+            UpdateDeviceStatus();
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             WeighbridgeRuntime.ReadingReceived -= Runtime_ReadingReceived;
             WeighbridgeRuntime.Faulted -= Runtime_Faulted;
@@ -112,7 +122,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new PartyQuickAddWindow { Owner = this };
+            var dialog = new PartyQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 PartyBox.ItemsSource = Database.GetParties();
@@ -124,7 +134,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddProduct_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ProductQuickAddWindow { Owner = this };
+            var dialog = new ProductQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 ProductBox.ItemsSource = MasterDataService.GetProducts();
@@ -168,9 +178,15 @@ namespace Mazandasht.Desktop.Views
                 else input.Single = BuildReading(SingleBox.Text, _singleReading, settings.DeviceCode);
 
                 CreatedTicketNo = WeighbridgeService.CreateOperation(input);
-                DialogResult = true;
+                ErrorText.Text = "قبض " + CreatedTicketNo + " با وضعیت REVIEW ثبت شد.";
+                if (TicketSaved != null) TicketSaved(this, EventArgs.Empty);
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            if (RequestClose != null) RequestClose(this, EventArgs.Empty);
         }
 
         private static WeighbridgeReadingInput BuildReading(string value, WeighbridgeReadingEventArgs hardware, string deviceCode)

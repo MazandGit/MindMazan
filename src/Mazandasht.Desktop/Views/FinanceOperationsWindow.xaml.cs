@@ -25,8 +25,10 @@ namespace Mazandasht.Desktop.Views
         public string Title { get; set; }
     }
 
-    public partial class FinanceOperationsWindow : Window
+    public partial class FinanceOperationsWindow : UserControl
     {
+        public event EventHandler RequestClose;
+        public event EventHandler DataChanged;
         public FinanceOperationsWindow()
         {
             InitializeComponent();
@@ -77,6 +79,7 @@ FROM ChequeRegister q LEFT JOIN Parties p ON p.Id=q.PartyId ORDER BY q.DueDate,q
                     IssueDate=IssueDateBox.SelectedDate??DateTime.Today,DueDate=DueDateBox.SelectedDate??DateTime.MinValue,Notes=""});
                 StatusText.Text="چک با شناسه "+result+" ثبت شد؛ وضعیت اولیه ISSUED.";
                 LoadCheques();
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void DeliverCheque_Click(object sender,RoutedEventArgs e){RecordSelectedCheque("DELIVERED");}
@@ -88,7 +91,7 @@ FROM ChequeRegister q LEFT JOIN Parties p ON p.Id=q.PartyId ORDER BY q.DueDate,q
             var row=ChequesGrid.SelectedItem as ChequeGridRow;
             if(row==null){StatusText.Text="ابتدا چک را انتخاب کنید.";return;}
             if(MessageBox.Show("رویداد "+eventType+" برای چک "+row.ChequeNo+" ثبت شود؟","تغییر وضعیت چک",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
-            try{ChequeExpenseService.RecordChequeEvent(row.Id,eventType,"","ثبت دستی توسط مدیر");LoadCheques();StatusText.Text="رویداد چک ثبت شد.";}catch(Exception ex){StatusText.Text=ex.Message;}
+            try{ChequeExpenseService.RecordChequeEvent(row.Id,eventType,"","ثبت دستی توسط مدیر");LoadCheques();StatusText.Text="رویداد چک ثبت شد.";if (DataChanged != null) DataChanged(this, EventArgs.Empty);}catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void CreateExpense_Click(object sender,RoutedEventArgs e)
         {
@@ -100,8 +103,9 @@ FROM ChequeRegister q LEFT JOIN Parties p ON p.Id=q.PartyId ORDER BY q.DueDate,q
                     ExpensePartyBox.SelectedValue==null?(int?)null:Convert.ToInt32(ExpensePartyBox.SelectedValue,CultureInfo.InvariantCulture),
                     Money(ExpenseAmountBox.Text),method,bank,CostCenterBox.Text,"ثبت از پنجره هزینه‌ها");
                 StatusText.Text="سند هزینه "+id+" با وضعیت REVIEW ثبت شد.";
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
-        private void Close_Click(object sender,RoutedEventArgs e){Close();}
+        private void Close_Click(object sender,RoutedEventArgs e){if (RequestClose != null) RequestClose(this, EventArgs.Empty);}
     }
 }

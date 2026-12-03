@@ -72,7 +72,7 @@
   </Border>
 
   <!-- Only this inner content region scrolls -->
-  <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,22">
+  <ScrollViewer x:Name="MainContentScroll" Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,22">
    <Grid>
     <StackPanel x:Name="DashboardPanel">
      <StackPanel Margin="0,0,0,20">
@@ -272,6 +272,7 @@
       </StackPanel>
      </Border>
     </StackPanel>
+    <ContentControl x:Name="WorkspaceHost" Visibility="Collapsed" />
    </Grid>
   </ScrollViewer>
  </Grid>

@@ -6,8 +6,10 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class WorkforceWindow : Window
+    public partial class WorkforceWindow : UserControl
     {
+        public event EventHandler RequestClose;
+        public event EventHandler DataChanged;
         private int _sheetId;
         public WorkforceWindow()
         {
@@ -74,6 +76,7 @@ namespace Mazandasht.Desktop.Views
                 string driver=((ComboBoxItem)DriverBox.SelectedItem).Tag.ToString();
                 WorkforceService.AddOverheadPool(_sheetId,ExpenseCodeBox.Text,Int64(OverheadAmountBox,"مبلغ"),driver);
                 LoadDay();
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private static long Int64(TextBox box,string title)
@@ -81,13 +84,13 @@ namespace Mazandasht.Desktop.Views
         private void LockDay_Click(object sender,RoutedEventArgs e)
         {
             if(MessageBox.Show("روز جاری قفل شود؟ پس از آن فقط با فرآیند بازگشایی مدیریتی قابل اصلاح خواهد بود.","قفل روز",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
-            try{WorkforceService.LockDay(_sheetId,"قفل از پنجره کارکرد روزانه");LoadDay();}catch(Exception ex){StatusText.Text=ex.Message;}
+            try{WorkforceService.LockDay(_sheetId,"قفل از پنجره کارکرد روزانه");LoadDay();if (DataChanged != null) DataChanged(this, EventArgs.Empty);}catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void ReopenDay_Click(object sender,RoutedEventArgs e)
         {
-            try{WorkforceService.ReopenDay(_sheetId,ReopenReasonBox.Text);ReopenReasonBox.Clear();LoadDay();}
+            try{WorkforceService.ReopenDay(_sheetId,ReopenReasonBox.Text);ReopenReasonBox.Clear();LoadDay();if (DataChanged != null) DataChanged(this, EventArgs.Empty);}
             catch(Exception ex){StatusText.Text=ex.Message;}
         }
-        private void Close_Click(object sender,RoutedEventArgs e){Close();}
+        private void Close_Click(object sender,RoutedEventArgs e){if (RequestClose != null) RequestClose(this, EventArgs.Empty);}
     }
 }

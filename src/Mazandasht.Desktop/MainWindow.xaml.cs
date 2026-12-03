@@ -9,6 +9,12 @@ namespace Mazandasht.Desktop
 {
     public partial class MainWindow : Window
     {
+        private Views.InvoiceWorkbenchWindow _invoiceWorkspace;
+        private Views.WorkforceWindow _workforceWorkspace;
+        private Views.FinanceOperationsWindow _financeWorkspace;
+        private Views.AccountingWorkbenchWindow _accountingWorkspace;
+        private Views.WeighbridgeOperationWindow _weighbridgeEntryWorkspace;
+        private Action _workspaceBackAction;
         public MainWindow()
         {
             InitializeComponent();
@@ -54,6 +60,7 @@ namespace Mazandasht.Desktop
             SettingsPanel.Visibility = Visibility.Collapsed;
             ProductsPanel.Visibility = Visibility.Collapsed;
             WeighPanel.Visibility = Visibility.Collapsed;
+            WorkspaceHost.Visibility = Visibility.Collapsed;
         }
 
         private void ShowPage(string title, UIElement panel)
@@ -61,6 +68,43 @@ namespace Mazandasht.Desktop
             HidePanels();
             PageTitle.Text = title;
             panel.Visibility = Visibility.Visible;
+        }
+
+        private void ShowWorkspacePage(string title, UIElement content, Action backAction)
+        {
+            if (content == null) throw new ArgumentNullException(nameof(content));
+            HidePanels();
+            PageTitle.Text = title;
+            _workspaceBackAction = backAction ?? (() => NavDashboard_Click(this, new RoutedEventArgs()));
+            WorkspaceHost.Content = content;
+            WorkspaceHost.Visibility = Visibility.Visible;
+        }
+
+        private void WorkspacePage_RequestClose(object sender, EventArgs e)
+        {
+            if (_workspaceBackAction != null) _workspaceBackAction();
+            else NavDashboard_Click(this, new RoutedEventArgs());
+        }
+
+        private void WorkspaceDataChanged(object sender, EventArgs e)
+        {
+            LoadDashboard();
+            LoadWeighTickets();
+            LoadPendingDocuments();
+        }
+
+        private void AccountingFinanceRequested(object sender, EventArgs e)
+        {
+            NavCheques_Click(this, new RoutedEventArgs());
+        }
+
+        private void WeighbridgeWorkspace_TicketSaved(object sender, EventArgs e)
+        {
+            string ticketNo = _weighbridgeEntryWorkspace == null ? "" : _weighbridgeEntryWorkspace.CreatedTicketNo;
+            NavWeigh_Click(this, new RoutedEventArgs());
+            LoadDashboard();
+            MessageBox.Show("قبض باسکول " + ticketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void LoadDashboard()
@@ -130,11 +174,37 @@ namespace Mazandasht.Desktop
             LoadWeighTickets();
         }
         private void NavPurchase_Click(object sender, RoutedEventArgs e)
-        { new Views.InvoiceWorkbenchWindow { Owner = this }.ShowDialog(); }
+        {
+            if (_invoiceWorkspace == null)
+            {
+                _invoiceWorkspace = new Views.InvoiceWorkbenchWindow();
+                _invoiceWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _invoiceWorkspace.DataChanged += WorkspaceDataChanged;
+            }
+            _invoiceWorkspace.StartOnSale = false;
+            ShowWorkspacePage("فاکتور خرید", _invoiceWorkspace, () => NavDashboard_Click(this, new RoutedEventArgs()));
+        }
         private void NavSales_Click(object sender, RoutedEventArgs e)
-        { new Views.InvoiceWorkbenchWindow { Owner = this, StartOnSale = true }.ShowDialog(); }
+        {
+            if (_invoiceWorkspace == null)
+            {
+                _invoiceWorkspace = new Views.InvoiceWorkbenchWindow();
+                _invoiceWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _invoiceWorkspace.DataChanged += WorkspaceDataChanged;
+            }
+            _invoiceWorkspace.StartOnSale = true;
+            ShowWorkspacePage("فاکتور فروش", _invoiceWorkspace, () => NavDashboard_Click(this, new RoutedEventArgs()));
+        }
         private void NavWorkforce_Click(object sender, RoutedEventArgs e)
-        { new Views.WorkforceWindow { Owner = this }.ShowDialog(); }
+        {
+            if (_workforceWorkspace == null)
+            {
+                _workforceWorkspace = new Views.WorkforceWindow();
+                _workforceWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _workforceWorkspace.DataChanged += WorkspaceDataChanged;
+            }
+            ShowWorkspacePage("کارکرد روزانه", _workforceWorkspace, () => NavDashboard_Click(this, new RoutedEventArgs()));
+        }
         private void NavSorting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
         private void NavInventory_Click(object sender, RoutedEventArgs e)
@@ -142,9 +212,26 @@ namespace Mazandasht.Desktop
         private void NavBaskets_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
         private void NavCheques_Click(object sender, RoutedEventArgs e)
-        { new Views.FinanceOperationsWindow { Owner = this }.ShowDialog(); }
+        {
+            if (_financeWorkspace == null)
+            {
+                _financeWorkspace = new Views.FinanceOperationsWindow();
+                _financeWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _financeWorkspace.DataChanged += WorkspaceDataChanged;
+            }
+            ShowWorkspacePage("هزینه‌ها و چک‌ها", _financeWorkspace, () => NavDashboard_Click(this, new RoutedEventArgs()));
+        }
         private void NavAccounting_Click(object sender, RoutedEventArgs e)
-        { new Views.AccountingWorkbenchWindow { Owner = this }.ShowDialog(); }
+        {
+            if (_accountingWorkspace == null)
+            {
+                _accountingWorkspace = new Views.AccountingWorkbenchWindow();
+                _accountingWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _accountingWorkspace.FinanceRequested += AccountingFinanceRequested;
+                _accountingWorkspace.DataChanged += WorkspaceDataChanged;
+            }
+            ShowWorkspacePage("حسابداری و دفتر کل", _accountingWorkspace, () => NavDashboard_Click(this, new RoutedEventArgs()));
+        }
         private void NavReports_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
 
@@ -160,14 +247,14 @@ namespace Mazandasht.Desktop
 
         private void OpenWeighTicket()
         {
-            var dialog = new Views.WeighbridgeOperationWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            if (_weighbridgeEntryWorkspace == null)
             {
-                LoadWeighTickets();
-                LoadDashboard();
-                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                _weighbridgeEntryWorkspace = new Views.WeighbridgeOperationWindow();
+                _weighbridgeEntryWorkspace.RequestClose += WorkspacePage_RequestClose;
+                _weighbridgeEntryWorkspace.TicketSaved += WeighbridgeWorkspace_TicketSaved;
             }
+            ShowWorkspacePage("ثبت عملیات باسکول", _weighbridgeEntryWorkspace,
+                () => NavWeigh_Click(this, new RoutedEventArgs()));
         }
 
         private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }

@@ -26,8 +26,10 @@ namespace Mazandasht.Desktop.Views
         public string Title { get; set; }
     }
 
-    public partial class InvoiceWorkbenchWindow : Window
+    public partial class InvoiceWorkbenchWindow : UserControl
     {
+        public event EventHandler RequestClose;
+        public event EventHandler DataChanged;
         private readonly ObservableCollection<PurchaseInvoiceEditorRow> _purchaseRows=new ObservableCollection<PurchaseInvoiceEditorRow>();
         private bool _startOnSale;
         public bool StartOnSale { get { return _startOnSale; } set { _startOnSale=value; if(value && InvoiceTabs!=null) InvoiceTabs.SelectedIndex=1; } }
@@ -82,6 +84,7 @@ namespace Mazandasht.Desktop.Views
                     PhysicalInvoiceBox.Text,"ثبت از میزکار فاکتور خرید");
                 StatusText.Text="فاکتور "+result.DocumentNo+" با مبلغ "+result.AmountRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال در وضعیت REVIEW ثبت شد.";
                 PurchaseParty_Changed(null,null);
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void CreateSale_Click(object sender,RoutedEventArgs e)
@@ -102,6 +105,7 @@ namespace Mazandasht.Desktop.Views
                     " ریال؛ صافی سیستمی: "+result.SystemAmountRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
                     "؛ مغایرت اعلامی−سیستمی: "+result.VarianceRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال.";
                 SaleParty_Changed(null,null);
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void SaleSource_Changed(object sender,SelectionChangedEventArgs e){UpdateSalePreview();}
@@ -116,6 +120,6 @@ namespace Mazandasht.Desktop.Views
         {decimal n;if(string.IsNullOrWhiteSpace(value))return fallback;if(!decimal.TryParse(Normalize(value),NumberStyles.Number,CultureInfo.InvariantCulture,out n)||n<0)throw new ArgumentException("عدد واردشده نامعتبر است.");return n;}
         private static string Normalize(string s)
         {if(s==null)return "";const string fa="۰۱۲۳۴۵۶۷۸۹",ar="٠١٢٣٤٥٦٧٨٩";for(int i=0;i<10;i++){s=s.Replace(fa[i],(char)('0'+i));s=s.Replace(ar[i],(char)('0'+i));}return s.Replace("٬","").Replace(",","").Trim();}
-        private void Close_Click(object sender,RoutedEventArgs e){Close();}
+        private void Close_Click(object sender,RoutedEventArgs e){if (RequestClose != null) RequestClose(this, EventArgs.Empty);}
     }
 }
