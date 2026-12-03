@@ -1,0 +1,22 @@
+<Window x:Class="Mazandasht.Desktop.Views.ReceiptPrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="پیش‌نمایش رسید و صورت‌حساب" Width="980" Height="860" MinWidth="820" MinHeight="700"
+        WindowStartupLocation="CenterOwner" Background="#0B1713" FlowDirection="RightToLeft">
+    <DockPanel Margin="16">
+        <Border DockPanel.Dock="Top" Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Content="چاپ A4" Background="#087A43" Padding="18,9" Click="Print_Click"/>
+                    <Button Content="بستن" Margin="8,0,0,0" Padding="18,9" Click="Close_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Snapshot مستقل و تغییرناپذیر" Foreground="#78C82A" FontWeight="Bold"/>
+                    <TextBlock x:Name="SnapshotHashText" Foreground="#91A399" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Foreground="#F0B94B" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        <FlowDocumentScrollViewer x:Name="ReceiptViewer" IsToolBarVisible="False" VerticalScrollBarVisibility="Auto" Background="#FFFFFF"/>
+    </DockPanel>
+</Window>
