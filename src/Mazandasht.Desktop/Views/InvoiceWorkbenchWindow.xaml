@@ -51,10 +51,11 @@
        <TextBlock Text="هزینه‌های مرتبط با محموله — پرداخت شرکت یا کسر از عایدی" FontWeight="Bold" Margin="0,0,0,10"/>
        <WrapPanel>
         <StackPanel Margin="0,0,12,0"><TextBlock Text="کرایه ریال"/><TextBox x:Name="TransportBox" Width="140" Text="0"/></StackPanel>
-        <StackPanel Margin="0,0,12,0"><TextBlock Text="روش کرایه"/><ComboBox x:Name="TransportTreatmentBox" Width="170"><ComboBoxItem Content="کسر از عایدی" Tag="DEDUCT_FROM_PROCEEDS"/><ComboBoxItem Content="پرداخت شرکت" Tag="COMPANY_PAID"/></ComboBox></StackPanel>
+        <StackPanel Margin="0,0,12,0"><TextBlock Text="روش کرایه"/><ComboBox x:Name="TransportTreatmentBox" Width="170"><ComboBoxItem Content="کسر از عایدی" Tag="DEDUCT_FROM_PROCEEDS"/><ComboBoxItem Content="هزینه شرکت (دفتر هزینه)" Tag="COMPANY_PAID"/></ComboBox></StackPanel>
         <StackPanel Margin="0,0,12,0"><TextBlock Text="هزینه متفرقه ریال"/><TextBox x:Name="MiscBox" Width="140" Text="0"/></StackPanel>
         <StackPanel Margin="0,0,12,0"><TextBlock Text="روش متفرقه"/><ComboBox x:Name="MiscTreatmentBox" Width="170"><ComboBoxItem Content="کسر از عایدی" Tag="DEDUCT_FROM_PROCEEDS"/><ComboBoxItem Content="پرداخت شرکت" Tag="COMPANY_PAID"/></ComboBox></StackPanel>
         <StackPanel Margin="0,0,12,0"><TextBlock Text="سرفصل هزینه شرکت"/><ComboBox x:Name="ExpenseCategoryBox" Width="220" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+        <StackPanel Margin="0,0,12,0"><TextBlock Text="پرداخت به / طرف هزینه"/><ComboBox x:Name="SaleExpensePayeeBox" Width="220" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
        </WrapPanel>
        </StackPanel>
       </Border>

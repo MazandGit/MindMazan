@@ -210,6 +210,7 @@ FROM WeighbridgeOperations WHERE Id=@id",c,tx))
                         netKg=decimal.Parse(r.GetString(3),CultureInfo.InvariantCulture); direction=r.GetString(4); status=r.GetString(5);
                     }
                 }
+                if(netKg<=0m) throw new InvalidOperationException("وزن خالص قبض خروج باید بیشتر از صفر باشد.");
                 if(sourceParty!=partyId || direction!="OUT" || status!="APPROVED")
                     throw new InvalidOperationException("فقط قبض خروج تأییدشده همین طرف حساب قابل فاکتور فروش است.");
                 using(var cmd=new SQLiteCommand("SELECT COUNT(*) FROM SaleInvoices WHERE WeighbridgeExitOperationId=@id",c,tx))
@@ -223,7 +224,8 @@ FROM WeighbridgeOperations WHERE Id=@id",c,tx))
                 long systemNet=checked(systemGross-commission-deducted);
                 if(systemNet<0) throw new InvalidOperationException("هزینه‌ها و کمیسیون از مبلغ فروش بیشتر هستند.");
                 long variance=checked(declaredNetRial-systemNet);
-                int docId=InsertDocument(c,tx,docNo,"SALE_INVOICE",date,partyId,declaredNetRial,notes);
+                string saleDocumentType=saleMode=="CONSIGNMENT"?"SALE_INVOICE_CONSIGNMENT":"SALE_INVOICE_OUTRIGHT";
+                int docId=InsertDocument(c,tx,docNo,saleDocumentType,date,partyId,declaredNetRial,notes);
                 using(var cmd=new SQLiteCommand(@"INSERT INTO SaleInvoices
 (DocumentId,WeighbridgeExitOperationId,PartyId,SaleMode,DeclaredAmountRial,SystemCalculatedGrossRial,CommissionPercent,CommissionRial,DeclaredNetRial,SystemCalculatedNetRial,NetVarianceRial,CalculationSnapshotJson)
 VALUES(@d,@op,@p,@mode,@declared,@gross,@percent,@commission,@net,@system,@variance,@snapshot)",c,tx))
@@ -268,9 +270,10 @@ VALUES(@i,@type,@treatment,@category,@payee,@amount,@description)",c,tx))
 
         private static void CreateCompanyExpense(SQLiteConnection c,SQLiteTransaction tx,int saleInvoiceId,int partyId,DateTime date,SaleChargeInput charge,string notes)
         {
-            if(charge.ExpenseCategoryId<=0) throw new InvalidOperationException("برای هزینه پرداختی شرکت، دسته هزینه الزامی است.");
+            if(charge.ExpenseCategoryId<=0) throw new InvalidOperationException("برای هزینه شرکت، دسته هزینه الزامی است.");
+            if(!charge.PayeePartyId.HasValue) throw new InvalidOperationException("برای هزینه شرکت، طرف دریافت‌کننده وجه را انتخاب کنید.");
             string no=NextDocumentNo(c,tx,"EXPENSE",new PersianCalendar().GetYear(date));
-            int expenseDoc=InsertDocument(c,tx,no,"EXPENSE_UNPAID",date,charge.PayeePartyId??partyId,charge.AmountRial,charge.Description);
+            int expenseDoc=InsertDocument(c,tx,no,"EXPENSE_UNPAID",date,charge.PayeePartyId.Value,charge.AmountRial,charge.Description);
             using(var cmd=new SQLiteCommand(@"INSERT INTO ExpenseDocuments
 (DocumentId,ExpenseCategoryId,PayeePartyId,AmountRial,PaymentMethod,SourceSaleInvoiceId,Treatment,Description)
 VALUES(@d,@cat,@payee,@amount,'UNPAID',@sale,'COMPANY_EXPENSE',@desc)",c,tx))

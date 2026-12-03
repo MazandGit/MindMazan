@@ -42,7 +42,7 @@ VALUES(@code,@title,@type,@side,1,1,0)",c,tx))
         public static void CreateSimpleApprovedRule(string sourceType,string title,int debitAccountId,int creditAccountId,string amountSource)
         {
             if(!Session.IsAdministrator)throw new UnauthorizedAccessException("تعریف قاعده Posting فقط برای مدیر اصلی مجاز است.");
-            string[] sources={"DOCUMENT_AMOUNT","PURCHASE_SUBTOTAL","SALE_DECLARED_GROSS","SALE_COMMISSION","EXPENSE_AMOUNT"};
+            string[] sources={"DOCUMENT_AMOUNT","EXPENSE_AMOUNT"};
             if(string.IsNullOrWhiteSpace(sourceType)||string.IsNullOrWhiteSpace(title)||debitAccountId<=0||
                 creditAccountId<=0||debitAccountId==creditAccountId||Array.IndexOf(sources,amountSource)<0)
                 throw new ArgumentException("قاعده Posting نامعتبر است.");

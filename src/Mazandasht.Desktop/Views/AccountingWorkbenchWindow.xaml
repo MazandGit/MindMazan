@@ -46,7 +46,7 @@
        <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان قاعده"/><TextBox x:Name="RuleTitleBox" Width="220"/></StackPanel>
        <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بدهکار"/><ComboBox x:Name="DebitAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
        <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بستانکار"/><ComboBox x:Name="CreditAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="منبع مبلغ"/><ComboBox x:Name="AmountSourceBox" Width="190"><ComboBoxItem Content="مبلغ سند" Tag="DOCUMENT_AMOUNT"/><ComboBoxItem Content="جمع خرید" Tag="PURCHASE_SUBTOTAL"/><ComboBoxItem Content="فروش اعلامی" Tag="SALE_DECLARED_GROSS"/><ComboBoxItem Content="کمیسیون فروش" Tag="SALE_COMMISSION"/><ComboBoxItem Content="مبلغ هزینه" Tag="EXPENSE_AMOUNT"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="منبع مبلغ"/><ComboBox x:Name="AmountSourceBox" Width="190"><ComboBoxItem Content="مبلغ سند" Tag="DOCUMENT_AMOUNT"/><ComboBoxItem Content="مبلغ هزینه" Tag="EXPENSE_AMOUNT"/></ComboBox></StackPanel>
        <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت و تأیید قاعده" Click="CreateRule_Click" Padding="16,8" Background="#087A43"/></StackPanel>
       </WrapPanel>
       <TextBlock Text="قاعده تأییدشده بلافاصله فعال می‌شود؛ پیش از استفاده واقعی، کدینگ و نحوه شناسایی درآمد/هزینه را با حسابدار مجموعه تطبیق دهید." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,8,0,0"/>

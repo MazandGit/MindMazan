@@ -39,9 +39,9 @@ namespace Mazandasht.Desktop.Views
             SaleModeBox.SelectedIndex=0;TransportTreatmentBox.SelectedIndex=0;MiscTreatmentBox.SelectedIndex=0;
             PurchaseSourcesGrid.ItemsSource=_purchaseRows;
             var parties=Database.GetParties();
-            PurchasePartyBox.ItemsSource=parties;SalePartyBox.ItemsSource=parties;
+            PurchasePartyBox.ItemsSource=parties;SalePartyBox.ItemsSource=parties;SaleExpensePayeeBox.ItemsSource=parties;
             ExpenseCategoryBox.ItemsSource=GetExpenseCategories();
-            if(parties.Count>0){PurchasePartyBox.SelectedIndex=0;SalePartyBox.SelectedIndex=0;}
+            if(parties.Count>0){PurchasePartyBox.SelectedIndex=0;SalePartyBox.SelectedIndex=0;SaleExpensePayeeBox.SelectedIndex=0;}
         }
         private static ObservableCollection<ExpenseCategoryOption> GetExpenseCategories()
         {
@@ -93,8 +93,8 @@ namespace Mazandasht.Desktop.Views
                 var charges=new System.Collections.Generic.List<SaleChargeInput>();
                 long transport=ParseLong(TransportBox.Text),misc=ParseLong(MiscBox.Text);
                 int category=ExpenseCategoryBox.SelectedValue==null?0:Convert.ToInt32(ExpenseCategoryBox.SelectedValue,CultureInfo.InvariantCulture);
-                if(transport>0)charges.Add(new SaleChargeInput{ChargeType="TRANSPORT",Treatment=((ComboBoxItem)TransportTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,AmountRial=transport,Description="کرایه حمل محموله"});
-                if(misc>0)charges.Add(new SaleChargeInput{ChargeType="MISC",Treatment=((ComboBoxItem)MiscTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,AmountRial=misc,Description="هزینه متفرقه محموله"});
+                if(transport>0)charges.Add(new SaleChargeInput{ChargeType="TRANSPORT",Treatment=((ComboBoxItem)TransportTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=transport,Description="کرایه حمل محموله"});
+                if(misc>0)charges.Add(new SaleChargeInput{ChargeType="MISC",Treatment=((ComboBoxItem)MiscTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=misc,Description="هزینه متفرقه محموله"});
                 var result=InvoiceService.CreateSale(Convert.ToInt32(SalePartyBox.SelectedValue,CultureInfo.InvariantCulture),source.OperationId,
                     SaleDateBox.SelectedDate??DateTime.Today,mode,ParseDecimal(SaleUnitPriceBox.Text,0m),ParseLong(DeclaredGrossBox.Text),
                     ParseDecimal(CommissionPercentBox.Text,0m),ParseLong(DeclaredNetBox.Text),charges,SaleNotesBox.Text);
