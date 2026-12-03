@@ -289,17 +289,16 @@ ORDER BY pd.DocumentDate,p.Id", c, tx))
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())
                     {
-                        int paymentId = r.GetInt32(0);
-                        string method = r.GetString(2);
-                        string instrumentStatus = method == "CHEQUE" ? GetChequeStatus(c, tx, paymentId, r.GetString(7)) : r.GetString(7);
                         rows.Add(new ReceiptSnapshotPaymentRow {
-                            PaymentTransactionId=paymentId, DocumentNo=r.GetString(1), Method=method,
+                            PaymentTransactionId=r.GetInt32(0), DocumentNo=r.GetString(1), Method=r.GetString(2),
                             PaymentAmountRial=r.GetInt64(3), AllocatedAmountRial=r.GetInt64(4),
                             ChequeNo=r.GetString(5), DueDateText=FormatDate(r.GetString(6)),
-                            InstrumentStatus=instrumentStatus, ReferenceNo=r.GetString(8)
+                            InstrumentStatus=r.GetString(7), ReferenceNo=r.GetString(8)
                         });
                     }
             }
+            foreach (var row in rows)
+                if (row.Method == "CHEQUE") row.InstrumentStatus = GetChequeStatus(c, tx, row.PaymentTransactionId, row.InstrumentStatus);
             return rows;
         }
 
@@ -317,15 +316,15 @@ GROUP BY p.Id,d.DocumentNo,p.Method,p.AmountRial,p.ChequeNo,p.DueDate,p.Instrume
                 using (var r = cmd.ExecuteReader())
                 {
                     if (!r.Read()) throw new InvalidOperationException("سند پرداخت/دریافت تأییدشده یا ثبت‌شده پیدا نشد.");
-                    string method = r.GetString(2);
-                    string status = method == "CHEQUE" ? GetChequeStatus(c, tx, paymentId, r.GetString(6)) : r.GetString(6);
                     rows.Add(new ReceiptSnapshotPaymentRow {
-                        PaymentTransactionId=r.GetInt32(0), DocumentNo=r.GetString(1), Method=method,
+                        PaymentTransactionId=r.GetInt32(0), DocumentNo=r.GetString(1), Method=r.GetString(2),
                         PaymentAmountRial=r.GetInt64(3), ChequeNo=r.GetString(4), DueDateText=FormatDate(r.GetString(5)),
-                        InstrumentStatus=status, ReferenceNo=r.GetString(7), AllocatedAmountRial=r.GetInt64(8)
+                        InstrumentStatus=r.GetString(6), ReferenceNo=r.GetString(7), AllocatedAmountRial=r.GetInt64(8)
                     });
                 }
             }
+            if (rows.Count > 0 && rows[0].Method == "CHEQUE")
+                rows[0].InstrumentStatus = GetChequeStatus(c, tx, paymentId, rows[0].InstrumentStatus);
             return rows;
         }
 
