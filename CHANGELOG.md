@@ -14,3 +14,12 @@
 - Added 9 automated domain tests; Windows Server 2022 CI Build and tests passed.
 - Added Inno Setup Foundation Alpha installer with .NET Framework 4.8 offline prerequisite.
 - Production modules still pending: purchase, sales, sorting, inventory, basket custody, banking, cheques, settlements, double-entry accounting and Excel/CSV import/export.
+
+
+## Unreleased — Mobile Portal design decision (2026-12-03)
+- Approved multi-group mobile access with independent permission sets and data scopes.
+- Approved manual-only refresh; no scheduled refresh, polling, push or background sync.
+- Specified manual desktop snapshot publication and manual mobile retrieval.
+- Documented server-side authorization, default-deny, data minimization, privacy masking and audit requirements.
+- Kept mobile portal separate from the existing 10-second TV Wall.
+- Documentation only; no mobile API, PWA, cloud storage or desktop publisher implementation is claimed.
