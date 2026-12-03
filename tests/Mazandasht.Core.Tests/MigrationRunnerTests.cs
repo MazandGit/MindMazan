@@ -34,19 +34,19 @@ namespace Mazandasht.Core.Tests
                 version => BackupService.CreateMigrationBackup(_databasePath, version).FilePath);
 
             Assert.That(first.PreviousVersion, Is.EqualTo(0));
-            Assert.That(first.CurrentVersion, Is.EqualTo(4));
-            Assert.That(first.AppliedVersions, Is.EqualTo(new[] { 1, 2, 3, 4 }));
-            Assert.That(first.BackupPaths.Count, Is.EqualTo(3)); // No backup is needed for an empty database.
+            Assert.That(first.CurrentVersion, Is.EqualTo(5));
+            Assert.That(first.AppliedVersions, Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+            Assert.That(first.BackupPaths.Count, Is.EqualTo(4)); // No backup is needed for an empty database.
             Assert.That(BackupService.VerifyDatabase(_databasePath), Is.True);
 
             var applied = MigrationRunner.GetAppliedMigrations(_databasePath);
-            Assert.That(applied.Count, Is.EqualTo(4));
+            Assert.That(applied.Count, Is.EqualTo(5));
             Assert.That(applied.All(x => !string.IsNullOrWhiteSpace(x.ScriptSha256)), Is.True);
 
             var second = MigrationRunner.ApplyPending(_databasePath,
                 version => throw new AssertionException("A completed migration must not run again."));
             Assert.That(second.AppliedVersions.Count, Is.EqualTo(0));
-            Assert.That(second.CurrentVersion, Is.EqualTo(4));
+            Assert.That(second.CurrentVersion, Is.EqualTo(5));
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace Mazandasht.Core.Tests
         {
             MigrationRunner.ApplyPending(_databasePath,
                 version => BackupService.CreateMigrationBackup(_databasePath, version).FilePath);
-            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(4));
+            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(5));
 
             string migrationBackupFolder = Path.Combine(_folder, "MigrationBackups");
             string safetyBackup = MigrationRunner.RollbackLastMigrationForTests(
@@ -65,7 +65,7 @@ namespace Mazandasht.Core.Tests
             Assert.That(File.Exists(safetyBackup), Is.True);
             Assert.That(BackupService.VerifyDatabase(safetyBackup), Is.True);
             Assert.That(BackupService.VerifyDatabase(_databasePath), Is.True);
-            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(3));
+            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(4));
             Assert.That(File.Exists(_databasePath + ".rollback-required"), Is.True);
         }
 
@@ -88,7 +88,7 @@ namespace Mazandasht.Core.Tests
                 return backup.FilePath;
             });
 
-            Assert.That(result.CurrentVersion, Is.EqualTo(4));
+            Assert.That(result.CurrentVersion, Is.EqualTo(5));
             Assert.That(File.Exists(firstBackup), Is.True);
             Assert.That(File.Exists(firstBackup + ".sha256"), Is.True);
             Assert.That(BackupService.VerifyDatabase(firstBackup), Is.True);

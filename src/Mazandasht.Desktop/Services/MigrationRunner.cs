@@ -42,7 +42,8 @@ namespace Mazandasht.Desktop.Services
             new Definition { Version = 1, Name = "Foundation baseline", ResourceFile = "0001_foundation.sql" },
             new Definition { Version = 2, Name = "Weighbridge, workforce and TV wall", ResourceFile = "0002_weighbridge_workforce_tvwall.sql" },
             new Definition { Version = 3, Name = "Invoices, sorting and cheques", ResourceFile = "0003_invoice_sorting_cheques.sql" },
-            new Definition { Version = 4, Name = "Accounting, expenses and posting", ResourceFile = "0004_accounting_posting.sql" }
+            new Definition { Version = 4, Name = "Accounting, expenses and posting", ResourceFile = "0004_accounting_posting.sql" },
+            new Definition { Version = 5, Name = "Payments, immutable receipts and cost centers", ResourceFile = "0005_payments_receipts_cost_centers.sql" }
         };
 
         public static MigrationApplyResult ApplyPending(string databasePath, Func<int, string> backupBeforeMigration)

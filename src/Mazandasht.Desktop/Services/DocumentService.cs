@@ -69,6 +69,7 @@ VALUES(@no,@type,@date,'REVIEW',@party,@amount,@notes,@user,@created,@key)", c, 
             DocumentWorkflow.Approve(DocumentStatus.Review, manager);
             using (var c = Database.Open()) using (var tx = c.BeginTransaction())
             {
+                PaymentAllocationService.ValidatePaymentForApproval(c, tx, documentId);
                 using (var cmd = new SQLiteCommand(@"UPDATE Documents SET Status='APPROVED',ApprovedBy=@u,ApprovedAt=@t
 WHERE Id=@id AND Status='REVIEW'", c, tx))
                 {

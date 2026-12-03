@@ -26,18 +26,36 @@ namespace Mazandasht.Desktop.Views
         public string Title { get; set; }
     }
 
+    public sealed class PaymentBankAccountOption
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+    }
+
     public partial class InvoiceWorkbenchWindow : UserControl
     {
         public event EventHandler RequestClose;
         public event EventHandler DataChanged;
         private readonly ObservableCollection<PurchaseInvoiceEditorRow> _purchaseRows=new ObservableCollection<PurchaseInvoiceEditorRow>();
+        private readonly ObservableCollection<PaymentInvoiceAllocationRow> _paymentInvoices=new ObservableCollection<PaymentInvoiceAllocationRow>();
+        private readonly ObservableCollection<PaymentCreditRow> _paymentCredits=new ObservableCollection<PaymentCreditRow>();
         private bool _startOnSale;
-        public bool StartOnSale { get { return _startOnSale; } set { _startOnSale=value; if(value && InvoiceTabs!=null) InvoiceTabs.SelectedIndex=1; } }
+        public bool StartOnSale { get { return _startOnSale; } set { _startOnSale=value; if(InvoiceTabs!=null) InvoiceTabs.SelectedIndex=value?1:0; } }
         public InvoiceWorkbenchWindow()
         {
             InitializeComponent();
             PurchaseDateBox.SelectedDate=DateTime.Today;SaleDateBox.SelectedDate=DateTime.Today;
             if(StartOnSale) InvoiceTabs.SelectedIndex=1;
+            PaymentPartyBox.ItemsSource=parties;
+            if(parties.Count>0) PaymentPartyBox.SelectedIndex=0;
+            PaymentDirectionBox.SelectedIndex=0;PaymentMethodBox.SelectedIndex=0;
+            PaymentAtBox.SelectedDate=DateTime.Today;PaymentDueDateBox.SelectedDate=DateTime.Today.AddDays(30);
+            PaymentBankAccountBox.ItemsSource=GetPaymentBankAccounts();
+            if(PaymentBankAccountBox.Items.Count>0)PaymentBankAccountBox.SelectedIndex=0;
+            PaymentInvoicesGrid.ItemsSource=_paymentInvoices;
+            PaymentCreditsGrid.ItemsSource=_paymentCredits;
+            UpdatePaymentMethodFields();
+            RefreshPaymentAccount();
             SaleModeBox.SelectedIndex=0;TransportTreatmentBox.SelectedIndex=0;MiscTreatmentBox.SelectedIndex=0;
             PurchaseSourcesGrid.ItemsSource=_purchaseRows;
             var parties=Database.GetParties();
@@ -108,6 +126,116 @@ namespace Mazandasht.Desktop.Views
                 if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
+        private static ObservableCollection<PaymentBankAccountOption> GetPaymentBankAccounts()
+        {
+            var rows=new ObservableCollection<PaymentBankAccountOption>();
+            using(var c=Database.Open())using(var cmd=new SQLiteCommand("SELECT Id,AccountTitle FROM BankAccounts WHERE IsActive=1 ORDER BY AccountCode",c))
+            using(var r=cmd.ExecuteReader())while(r.Read())rows.Add(new PaymentBankAccountOption{Id=r.GetInt32(0),Title=r.GetString(1)});
+            return rows;
+        }
+
+        private string SelectedPaymentDirection()
+        {
+            return PaymentDirectionBox.SelectedItem==null?"PAYMENT":((ComboBoxItem)PaymentDirectionBox.SelectedItem).Tag.ToString();
+        }
+
+        private string SelectedPaymentMethod()
+        {
+            return PaymentMethodBox.SelectedItem==null?"CASH":((ComboBoxItem)PaymentMethodBox.SelectedItem).Tag.ToString();
+        }
+
+        private void UpdatePaymentMethodFields()
+        {
+            string method=SelectedPaymentMethod();
+            bool bank=method=="BANK_TRANSFER"||method=="CHEQUE";
+            PaymentBankPanel.Visibility=bank?Visibility.Visible:Visibility.Collapsed;
+            PaymentChequePanel.Visibility=method=="CHEQUE"?Visibility.Visible:Visibility.Collapsed;
+            PaymentDuePanel.Visibility=method=="CHEQUE"?Visibility.Visible:Visibility.Collapsed;
+        }
+
+        private void PaymentMethod_Changed(object sender,SelectionChangedEventArgs e)
+        {
+            if(PaymentBankPanel==null)return;
+            UpdatePaymentMethodFields();
+        }
+
+        private void PaymentParty_Changed(object sender,SelectionChangedEventArgs e)
+        {
+            if(PaymentInvoicesGrid==null)return;
+            RefreshPaymentAccount();
+        }
+
+        private void PaymentDirection_Changed(object sender,SelectionChangedEventArgs e)
+        {
+            if(PaymentInvoicesGrid==null)return;
+            RefreshPaymentAccount();
+        }
+
+        private void RefreshPaymentAccount_Click(object sender,RoutedEventArgs e)
+        {
+            try{RefreshPaymentAccount();}catch(Exception ex){PaymentStatusText.Text=ex.Message;}
+        }
+
+        private void RefreshPaymentAccount()
+        {
+            if(PaymentPartyBox==null||PaymentPartyBox.SelectedValue==null)return;
+            int partyId=Convert.ToInt32(PaymentPartyBox.SelectedValue,CultureInfo.InvariantCulture);
+            string direction=SelectedPaymentDirection();
+            _paymentInvoices.Clear();
+            foreach(var row in PaymentAllocationService.GetPartyInvoices(partyId,direction))_paymentInvoices.Add(row);
+            _paymentCredits.Clear();
+            foreach(var row in PaymentAllocationService.GetAvailableCredits(partyId,direction))_paymentCredits.Add(row);
+            var summary=PaymentAllocationService.GetPartySummary(partyId);
+            var culture=CultureInfo.GetCultureInfo("fa-IR");
+            PaymentPayableText.Text=summary.PayableRial.ToString("N0",culture)+" ریال";
+            PaymentReceivableText.Text=summary.ReceivableRial.ToString("N0",culture)+" ریال";
+            PaymentCreditText.Text=summary.UnallocatedPaymentCreditRial.ToString("N0",culture)+" ریال";
+            ReceiptCreditText.Text=summary.UnallocatedReceiptCreditRial.ToString("N0",culture)+" ریال";
+            PaymentStatusText.Text="فاکتورهای تأییدشده و اعتبارهای آزاد بارگذاری شدند. اسناد REVIEW تا تأیید مدیر در مانده قطعی اثر ندارند.";
+        }
+
+        private void CreatePayment_Click(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                if(PaymentPartyBox.SelectedValue==null)throw new InvalidOperationException("طرف حساب پرداخت/دریافت را انتخاب کنید.");
+                var selected=_paymentInvoices.Where(x=>x.Selected).ToList();
+                if(selected.Any(x=>x.AllocationAmountRial<=0))throw new InvalidOperationException("برای هر فاکتور انتخاب‌شده مبلغ تخصیص مثبت وارد کنید.");
+                var allocations=selected.Select(x=>new PaymentAllocationLineInput{TargetDocumentId=x.DocumentId,AmountRial=x.AllocationAmountRial}).ToList();
+                int? bank=PaymentBankAccountBox.SelectedValue==null?(int?)null:Convert.ToInt32(PaymentBankAccountBox.SelectedValue,CultureInfo.InvariantCulture);
+                var result=PaymentAllocationService.CreatePaymentAndAllocate(new PaymentCreateInput{
+                    PartyId=Convert.ToInt32(PaymentPartyBox.SelectedValue,CultureInfo.InvariantCulture),
+                    Direction=SelectedPaymentDirection(),Method=SelectedPaymentMethod(),AmountRial=ParseLong(PaymentAmountBox.Text),
+                    PaymentAt=PaymentAtBox.SelectedDate??DateTime.Today,BankAccountId=bank,ChequeNo=PaymentChequeNoBox.Text,
+                    DueDate=PaymentDueDateBox.SelectedDate,ReferenceNo=PaymentReferenceBox.Text,Description=PaymentDescriptionBox.Text,
+                    Allocations=allocations
+                });
+                PaymentStatusText.Text="سند "+result.DocumentNo+" با وضعیت REVIEW ثبت شد. تخصیص: "+result.AllocatedRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
+                    " ریال؛ اعتبار آزاد پس از تأیید: "+result.UnallocatedCreditRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال.";
+                RefreshPaymentAccount();
+                if(DataChanged!=null)DataChanged(this,EventArgs.Empty);
+            }
+            catch(Exception ex){PaymentStatusText.Text=ex.Message;}
+        }
+
+        private void AllocateCredit_Click(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                var credit=PaymentCreditsGrid.SelectedItem as PaymentCreditRow;
+                if(credit==null)throw new InvalidOperationException("ابتدا یک اعتبار آزاد تأییدشده را انتخاب کنید.");
+                var selected=_paymentInvoices.Where(x=>x.Selected).ToList();
+                if(selected.Count==0||selected.Any(x=>x.AllocationAmountRial<=0))
+                    throw new InvalidOperationException("فاکتورهای مقصد و مبلغ مثبت هر تخصیص را انتخاب کنید.");
+                var allocations=selected.Select(x=>new PaymentAllocationLineInput{TargetDocumentId=x.DocumentId,AmountRial=x.AllocationAmountRial}).ToList();
+                PaymentAllocationService.AllocateExistingCredit(credit.PaymentTransactionId,allocations);
+                PaymentStatusText.Text="اعتبار پرداخت قبلی به فاکتورهای انتخاب‌شده تخصیص یافت.";
+                RefreshPaymentAccount();
+                if(DataChanged!=null)DataChanged(this,EventArgs.Empty);
+            }
+            catch(Exception ex){PaymentStatusText.Text=ex.Message;}
+        }
+
         private void SaleSource_Changed(object sender,SelectionChangedEventArgs e){UpdateSalePreview();}
         private void UpdateSalePreview()
         {

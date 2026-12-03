@@ -68,6 +68,66 @@
      </Grid>
     </ScrollViewer>
    </TabItem>
+   <TabItem Header="پرداخت و تخصیص اعتبار">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="14">
+      <TextBlock Text="حساب پرداخت و دریافت طرف حساب" FontSize="18" FontWeight="Bold"/>
+      <TextBlock Text="پرداخت مستقل از فاکتور ثبت می‌شود؛ تخصیص‌ها چندبه‌چند هستند و اعتبار تخصیص‌نیافته نزد همان طرف حساب باقی می‌ماند." Foreground="#91A399" TextWrapping="Wrap" Margin="0,5,0,14"/>
+      <WrapPanel Margin="0,0,0,12">
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="طرف حساب"/><ComboBox x:Name="PaymentPartyBox" Width="220" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="PaymentParty_Changed"/></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="جهت"/><ComboBox x:Name="PaymentDirectionBox" Width="170" SelectionChanged="PaymentDirection_Changed"><ComboBoxItem Content="پرداخت به فروشنده" Tag="PAYMENT"/><ComboBoxItem Content="دریافت از خریدار" Tag="RECEIPT"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="روش"/><ComboBox x:Name="PaymentMethodBox" Width="160" SelectionChanged="PaymentMethod_Changed"><ComboBoxItem Content="نقدی" Tag="CASH"/><ComboBoxItem Content="انتقال بانکی" Tag="BANK_TRANSFER"/><ComboBoxItem Content="چک" Tag="CHEQUE"/><ComboBoxItem Content="سایر" Tag="OTHER"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="مبلغ ریال"/><TextBox x:Name="PaymentAmountBox" Width="160" Text="0"/></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="تاریخ پرداخت"/><DatePicker x:Name="PaymentAtBox" Width="150"/></StackPanel>
+      </WrapPanel>
+      <WrapPanel x:Name="PaymentBankPanel" Margin="0,0,0,12">
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="حساب بانکی"/><ComboBox x:Name="PaymentBankAccountBox" Width="220" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+       <StackPanel x:Name="PaymentChequePanel" Margin="0,0,10,8"><TextBlock Text="شماره چک"/><TextBox x:Name="PaymentChequeNoBox" Width="170"/></StackPanel>
+       <StackPanel x:Name="PaymentDuePanel" Margin="0,0,10,8"><TextBlock Text="سررسید چک"/><DatePicker x:Name="PaymentDueDateBox" Width="150"/></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="شماره پیگیری"/><TextBox x:Name="PaymentReferenceBox" Width="170"/></StackPanel>
+       <StackPanel Margin="0,0,10,8"><TextBlock Text="شرح"/><TextBox x:Name="PaymentDescriptionBox" Width="240"/></StackPanel>
+      </WrapPanel>
+      <UniformGrid Columns="4" Margin="0,0,0,14">
+       <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,8,0"><StackPanel><TextBlock Text="بدهی به فروشنده" Foreground="#91A399"/><TextBlock x:Name="PaymentPayableText" Text="۰ ریال" FontSize="18" Foreground="#F0B94B"/></StackPanel></Border>
+       <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,8,0"><StackPanel><TextBlock Text="طلب از خریدار" Foreground="#91A399"/><TextBlock x:Name="PaymentReceivableText" Text="۰ ریال" FontSize="18" Foreground="#78C82A"/></StackPanel></Border>
+       <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,8,0"><StackPanel><TextBlock Text="اعتبار پرداختی آزاد" Foreground="#91A399"/><TextBlock x:Name="PaymentCreditText" Text="۰ ریال" FontSize="18"/></StackPanel></Border>
+       <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="10" Padding="12"><StackPanel><TextBlock Text="اعتبار دریافتی آزاد" Foreground="#91A399"/><TextBlock x:Name="ReceiptCreditText" Text="۰ ریال" FontSize="18"/></StackPanel></Border>
+      </UniformGrid>
+      <DockPanel Margin="0,0,0,8">
+       <TextBlock Text="فاکتورهای تأییدشده طرف حساب" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <Button DockPanel.Dock="Left" Content="تازه‌سازی" Click="RefreshPaymentAccount_Click"/>
+      </DockPanel>
+      <DataGrid x:Name="PaymentInvoicesGrid" AutoGenerateColumns="False" CanUserAddRows="False" MinHeight="220" MaxHeight="330" Margin="0,0,0,12">
+       <DataGrid.Columns>
+        <DataGridCheckBoxColumn Header="انتخاب" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="65"/>
+        <DataGridTextColumn Header="شماره فاکتور" Binding="{Binding DocumentNo}" IsReadOnly="True" Width="180"/>
+        <DataGridTextColumn Header="نوع" Binding="{Binding DocumentType}" IsReadOnly="True" Width="190"/>
+        <DataGridTextColumn Header="مبلغ فاکتور" Binding="{Binding AmountRial, StringFormat=N0}" IsReadOnly="True" Width="140"/>
+        <DataGridTextColumn Header="تخصیص تأییدشده" Binding="{Binding ApprovedAllocatedRial, StringFormat=N0}" IsReadOnly="True" Width="140"/>
+        <DataGridTextColumn Header="تخصیص در انتظار" Binding="{Binding PendingAllocatedRial, StringFormat=N0}" IsReadOnly="True" Width="140"/>
+        <DataGridTextColumn Header="مانده قابل تخصیص" Binding="{Binding RemainingRial, StringFormat=N0}" IsReadOnly="True" Width="140"/>
+        <DataGridTextColumn Header="مبلغ این تخصیص (ریال)" Binding="{Binding AllocationAmountRial, UpdateSourceTrigger=PropertyChanged}" Width="170"/>
+       </DataGrid.Columns>
+      </DataGrid>
+      <WrapPanel Margin="0,0,0,14">
+       <Button Content="ثبت پرداخت/دریافت جدید" Background="#087A43" Padding="18,9" Click="CreatePayment_Click"/>
+       <Button Content="تخصیص اعتبار پرداخت قبلی" Margin="8,0,0,0" Padding="18,9" Click="AllocateCredit_Click"/>
+      </WrapPanel>
+      <TextBlock Text="اعتبارهای آزاد تأییدشده" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <DataGrid x:Name="PaymentCreditsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" MinHeight="150" MaxHeight="220">
+       <DataGrid.Columns>
+        <DataGridTextColumn Header="شماره سند پرداخت" Binding="{Binding DocumentNo}" Width="180"/>
+        <DataGridTextColumn Header="روش" Binding="{Binding Method}" Width="120"/>
+        <DataGridTextColumn Header="مبلغ" Binding="{Binding AmountRial, StringFormat=N0}" Width="150"/>
+        <DataGridTextColumn Header="تخصیص‌یافته" Binding="{Binding AllocatedRial, StringFormat=N0}" Width="150"/>
+        <DataGridTextColumn Header="اعتبار آزاد" Binding="{Binding AvailableRial, StringFormat=N0}" Width="150"/>
+        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
+       </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock x:Name="PaymentStatusText" Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,12,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
   </TabControl>
   <DockPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="StatusText" Foreground="#F0B94B" TextWrapping="Wrap"/><Button DockPanel.Dock="Left" Content="بازگشت به میزکار" Click="Close_Click" Padding="18,9"/></DockPanel>
  </Grid>

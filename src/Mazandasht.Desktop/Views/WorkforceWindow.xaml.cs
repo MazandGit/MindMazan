@@ -57,6 +57,7 @@ namespace Mazandasht.Desktop.Views
                 string gender=((ComboBoxItem)GenderBox.SelectedItem).Tag.ToString();
                 WorkforceService.AddAggregateAttendance(_sheetId,group.Code,gender,Int(CountBox,"تعداد"),Int(DurationBox,"مدت"),Int(OvertimeBox,"اضافه‌کار"),"");
                 LoadDay();
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void AddAllocation_Click(object sender,RoutedEventArgs e)
@@ -68,6 +69,7 @@ namespace Mazandasht.Desktop.Views
                     source==null?(long?)null:source.Id,StageBox.Text,Dec(AllocatedKgBox,"تناژ"),Int(AllocationMinutesBox,"مدت"),
                     Int(AllocationOvertimeBox,"اضافه‌کار"),Int(MaleBox,"تعداد مرد"),Int(FemaleBox,"تعداد زن"),"");
                 LoadDay();
+                if (DataChanged != null) DataChanged(this, EventArgs.Empty);
             }catch(Exception ex){StatusText.Text=ex.Message;}
         }
         private void AddOverhead_Click(object sender,RoutedEventArgs e)
