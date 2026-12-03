@@ -96,17 +96,17 @@ COALESCE((
     FROM InvoicePaymentAllocations a
     JOIN PaymentTransactions p ON p.Id=a.PaymentTransactionId
     JOIN Documents pd ON pd.Id=p.DocumentId
-    WHERE a.TargetDocumentId=d.Id AND p.PaymentDirection=@direction AND pd.Status='APPROVED'
+    WHERE a.TargetDocumentId=d.Id AND p.PaymentDirection=@direction AND pd.Status IN ('APPROVED','POSTED')
 ),0) AS ApprovedAllocated,
 COALESCE((
     SELECT SUM(a.AllocatedAmountRial)
     FROM InvoicePaymentAllocations a
     JOIN PaymentTransactions p ON p.Id=a.PaymentTransactionId
     JOIN Documents pd ON pd.Id=p.DocumentId
-    WHERE a.TargetDocumentId=d.Id AND p.PaymentDirection=@direction AND pd.Status<>'APPROVED'
+    WHERE a.TargetDocumentId=d.Id AND p.PaymentDirection=@direction AND pd.Status NOT IN ('APPROVED','POSTED','VOIDED')
 ),0) AS PendingAllocated
 FROM Documents d
-WHERE d.PartyId=@party AND d.Status='APPROVED' AND d.DocumentType IN (" + types + @")
+WHERE d.PartyId=@party AND d.Status IN ('APPROVED','POSTED') AND d.DocumentType IN (" + types + @")
 ORDER BY d.DocumentDate DESC,d.Id DESC";
             using (var c = Database.Open())
             using (var cmd = new SQLiteCommand(sql, c))
@@ -368,7 +368,7 @@ WHERE a.Id=@id", c, tx))
                         reversed = r.GetInt64(2);
                     }
                 }
-                if (GetDocumentStatus(c, tx, paymentDocumentId) != "APPROVED")
+                if (GetDocumentStatus(c, tx, paymentDocumentId) != "APPROVED" && GetDocumentStatus(c, tx, paymentDocumentId) != "POSTED")
                     throw new InvalidOperationException("تخصیص سند تأییدنشده از مسیر اصلاح رسمی قابل برگشت نیست.");
                 if (amountRial > allocated - reversed)
                     throw new InvalidOperationException("مبلغ برگشت از تخصیص باقی‌مانده بیشتر است.");
@@ -426,7 +426,7 @@ SELECT COUNT(*)
 FROM InvoicePaymentAllocations a
 JOIN Documents target ON target.Id=a.TargetDocumentId
 WHERE a.PaymentTransactionId=@payment
-AND (target.PartyId<>@party OR target.Status<>'APPROVED'
+AND (target.PartyId<>@party OR target.Status NOT IN ('APPROVED','POSTED')
  OR (@direction='PAYMENT' AND target.DocumentType<>'PURCHASE_INVOICE')
  OR (@direction='RECEIPT' AND target.DocumentType NOT IN ('SALE_INVOICE_CONSIGNMENT','SALE_INVOICE_OUTRIGHT')))", c, tx))
             {
@@ -464,7 +464,7 @@ AND (target.PartyId<>@party OR target.Status<>'APPROVED'
         private static IList<PaymentCreditRow> GetPayments(int partyId, string direction, bool approvedOnly)
         {
             var rows = new List<PaymentCreditRow>();
-            string statusFilter = approvedOnly ? "AND d.Status='APPROVED'" : "";
+            string statusFilter = approvedOnly ? "AND d.Status IN ('APPROVED','POSTED')" : "";
             string sql = @"
 SELECT p.Id,p.DocumentId,d.DocumentNo,d.DocumentDate,p.PaymentDirection,p.Method,d.Status,p.AmountRial,
 COALESCE((
@@ -559,7 +559,7 @@ WHERE a.Id=@id AND a.IsActive=1", c, tx))
                 {
                     if (!r.Read()) throw new InvalidOperationException("فاکتور مقصد پیدا نشد.");
                     if (r.GetInt32(0) != partyId) throw new InvalidOperationException("طرف حساب فاکتور با پرداخت یکسان نیست.");
-                    if (r.GetString(2) != "APPROVED") throw new InvalidOperationException("فقط فاکتور تأییدشده قابل تخصیص است.");
+                    if (r.GetString(2) != "APPROVED" && r.GetString(2) != "POSTED") throw new InvalidOperationException("فقط فاکتور تأییدشده یا ثبت‌شده در دفتر کل قابل تخصیص است.");
                     string type = r.GetString(1);
                     if (direction == "PAYMENT" && type != "PURCHASE_INVOICE")
                         throw new InvalidOperationException("پرداخت فقط به فاکتور خرید قابل تخصیص است.");
