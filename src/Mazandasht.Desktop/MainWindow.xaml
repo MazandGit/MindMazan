@@ -52,6 +52,7 @@
      <Button Content="↙   خرید" HorizontalContentAlignment="Right" Margin="0,2" Click="NavPurchase_Click"/>
      <Button Content="↗   فروش و فاکتور" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSales_Click"/>
      <Button Content="◈   سورتینگ" HorizontalContentAlignment="Right" Margin="0,2" Click="NavSorting_Click"/>
+     <Button Content="♙   کارکرد روزانه" HorizontalContentAlignment="Right" Margin="0,2" Click="NavWorkforce_Click"/>
      <Button Content="▤   انبار" HorizontalContentAlignment="Right" Margin="0,2" Click="NavInventory_Click"/>
      <Button Content="▣   گردش سبد" HorizontalContentAlignment="Right" Margin="0,2" Click="NavBaskets_Click"/>
      <TextBlock Text="مالی و مدیریت" Foreground="#91A399" FontSize="11" Margin="10,18,0,8"/>
@@ -200,7 +201,9 @@
        <DataGridTextColumn Header="شماره قبض" Binding="{Binding DocumentNo}" Width="180"/>
        <DataGridTextColumn Header="تاریخ" Binding="{Binding DocumentDate}" Width="2*"/>
        <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
-       <DataGridTextColumn Header="خودرو" Binding="{Binding VehicleNo}" Width="120"/>
+       <DataGridTextColumn Header="جهت" Binding="{Binding Direction}" Width="75"/>
+        <DataGridTextColumn Header="حالت" Binding="{Binding Mode}" Width="90"/>
+        <DataGridTextColumn Header="خودرو" Binding="{Binding VehicleNo}" Width="120"/>
        <DataGridTextColumn Header="راننده" Binding="{Binding DriverName}" Width="120"/>
        <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" Width="140"/>
        <DataGridTextColumn Header="ناخالص kg" Binding="{Binding GrossKg}" Width="110"/>
@@ -247,6 +250,8 @@
        <TextBlock x:Name="DatabasePathText" TextWrapping="Wrap" Margin="0,3,0,14"/>
        <Button x:Name="UserManagementButton" Content="مدیریت کاربران و کلیدها" HorizontalAlignment="Right" Margin="0,0,0,8" Click="UserManagement_Click"/>
        <Button x:Name="ResetDatabaseButton" Content="پاکسازی کنترل‌شده دیتابیس" HorizontalAlignment="Right" Background="#69342D" Margin="0,0,0,16" Click="ResetDatabase_Click"/>
+       <Button Content="تنظیم اتصال باسکول و پروتکل دستگاه" HorizontalAlignment="Right" Margin="0,0,0,8" Click="WeighbridgeSettings_Click"/>
+       <Button Content="مدیریت نسخه‌های پایگاه داده و Rollback" HorizontalAlignment="Right" Margin="0,0,0,12" Click="MigrationAdmin_Click"/>
        <TextBlock Text="نسخه نرم‌افزار" Foreground="#91A399"/>
        <TextBlock Text="0.1.0-foundation · WPF · Offline" Margin="0,3,0,14"/>
        <Border Height="1" Background="#294238" Margin="0,4,0,14"/>

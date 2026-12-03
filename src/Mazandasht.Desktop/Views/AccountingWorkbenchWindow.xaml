@@ -1,0 +1,59 @@
+<Window x:Class="Mazandasht.Desktop.Views.AccountingWorkbenchWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="حسابداری و دفتر کل" Width="1280" Height="850" MinWidth="1050" MinHeight="700"
+ WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="0,0,0,14">
+   <StackPanel><TextBlock Text="حسابداری، Posting و دفتر کل" FontSize="23" FontWeight="Bold"/><TextBlock Text="ثبت قطعی فقط با قاعده دوطرفه فعال، تأییدشده و متوازن انجام می‌شود." Foreground="#F0B94B" Margin="0,5,0,0"/></StackPanel>
+   <Button DockPanel.Dock="Left" Content="ثبت چک و هزینه" Click="Finance_Click" Padding="18,9"/>
+  </DockPanel>
+  <TabControl Grid.Row="1">
+   <TabItem Header="اسناد آماده Posting">
+    <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <DockPanel Margin="0,0,0,10"><TextBlock Text="فقط اسناد APPROVED که هنوز سند روزنامه ندارند نمایش داده می‌شوند." Foreground="#91A399" VerticalAlignment="Center"/><Button DockPanel.Dock="Left" Content="تازه‌سازی" Click="RefreshUnposted_Click" Padding="14,7" Margin="8,0,0,0"/><Button DockPanel.Dock="Left" Content="ثبت در دفتر کل" Click="PostSelected_Click" Background="#087A43" Padding="16,7"/></DockPanel>
+     <DataGrid Grid.Row="1" x:Name="UnpostedGrid" IsReadOnly="True" AutoGenerateColumns="True"/>
+    </Grid>
+   </TabItem>
+   <TabItem Header="دفتر کل">
+    <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <WrapPanel Margin="0,0,0,10">
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="از تاریخ"/><DatePicker x:Name="FromDateBox" Width="145"/></StackPanel>
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="تا تاریخ"/><DatePicker x:Name="ToDateBox" Width="145"/></StackPanel>
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="کد حساب (اختیاری)"/><TextBox x:Name="AccountFilterBox" Width="150"/></StackPanel>
+      <StackPanel VerticalAlignment="Bottom"><Button Content="نمایش دفتر کل" Click="LoadLedger_Click" Padding="16,8"/></StackPanel>
+     </WrapPanel>
+     <DataGrid Grid.Row="1" x:Name="LedgerGrid" IsReadOnly="True" AutoGenerateColumns="True"/>
+    </Grid>
+   </TabItem>
+   <TabItem Header="کدینگ و قواعد Posting">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="14">
+      <TextBlock Text="تعریف حساب جدید" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+      <WrapPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="کد حساب"/><TextBox x:Name="AccountCodeBox" Width="130"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان حساب"/><TextBox x:Name="AccountTitleBox" Width="230"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت"/><ComboBox x:Name="AccountTypeBox" Width="160"><ComboBoxItem Content="دارایی" Tag="ASSET"/><ComboBoxItem Content="بدهی" Tag="LIABILITY"/><ComboBoxItem Content="حقوق مالکانه" Tag="EQUITY"/><ComboBoxItem Content="درآمد" Tag="REVENUE"/><ComboBoxItem Content="هزینه" Tag="EXPENSE"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت مانده"/><ComboBox x:Name="NormalSideBox" Width="130"><ComboBoxItem Content="بدهکار" Tag="DEBIT"/><ComboBoxItem Content="بستانکار" Tag="CREDIT"/></ComboBox></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="افزودن حساب" Click="CreateAccount_Click" Padding="16,8" Background="#087A43"/></StackPanel>
+      </WrapPanel>
+      <Separator Margin="0,16"/>
+      <TextBlock Text="تعریف و تأیید قاعده دوطرفه ساده" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+      <TextBlock Text="این ابزار برای هر نوع سند یک خط بدهکار و یک خط بستانکار با منبع مبلغ یکسان می‌سازد. قواعد پیچیده‌تر (مالیات، کمیسیون و تفکیک چندحسابی) باید به‌صورت Rule چندخطی توسعه یابند." Foreground="#91A399" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <WrapPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع سند دقیق"/><TextBox x:Name="RuleTypeBox" Width="180" Text="PURCHASE_INVOICE"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان قاعده"/><TextBox x:Name="RuleTitleBox" Width="220"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بدهکار"/><ComboBox x:Name="DebitAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بستانکار"/><ComboBox x:Name="CreditAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="منبع مبلغ"/><ComboBox x:Name="AmountSourceBox" Width="190"><ComboBoxItem Content="مبلغ سند" Tag="DOCUMENT_AMOUNT"/><ComboBoxItem Content="مبلغ هزینه" Tag="EXPENSE_AMOUNT"/></ComboBox></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت و تأیید قاعده" Click="CreateRule_Click" Padding="16,8" Background="#087A43"/></StackPanel>
+      </WrapPanel>
+      <TextBlock Text="قاعده تأییدشده بلافاصله فعال می‌شود؛ پیش از استفاده واقعی، کدینگ و نحوه شناسایی درآمد/هزینه را با حسابدار مجموعه تطبیق دهید." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,8,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+  </TabControl>
+  <DockPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="StatusText" Foreground="#F0B94B" VerticalAlignment="Center"/><Button DockPanel.Dock="Left" Content="بستن" Click="Close_Click" Padding="18,9"/></DockPanel>
+ </Grid>
+</Window>

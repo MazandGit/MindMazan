@@ -1,0 +1,43 @@
+<Window x:Class="Mazandasht.Desktop.Views.FinanceOperationsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ثبت چک و هزینه" Width="1100" Height="780" MinWidth="900" MinHeight="650"
+ WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Grid.Row="0" Text="مدیریت چک‌ها و هزینه‌ها" FontSize="23" FontWeight="Bold" Margin="0,0,0,14"/>
+  <TabControl Grid.Row="1">
+   <TabItem Header="ثبت چک">
+    <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <WrapPanel Margin="0,0,0,12">
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="شماره چک"/><TextBox x:Name="ChequeNoBox" Width="150"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="بانک (کد)"/><ComboBox x:Name="BankBox" Width="170" DisplayMemberPath="Name" SelectedValuePath="Code"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="جهت"/><ComboBox x:Name="ChequeDirectionBox" Width="140"><ComboBoxItem Content="پرداختی" Tag="PAYABLE"/><ComboBoxItem Content="دریافتی" Tag="RECEIVABLE"/></ComboBox></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="طرف حساب"/><ComboBox x:Name="ChequePartyBox" Width="210" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="مبلغ ریال"/><TextBox x:Name="ChequeAmountBox" Width="150" Text="0"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="تاریخ صدور"/><DatePicker x:Name="IssueDateBox" Width="140"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="سررسید"/><DatePicker x:Name="DueDateBox" Width="140"/></StackPanel>
+      <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت چک" Click="CreateCheque_Click" Background="#087A43" Padding="18,9"/></StackPanel>
+     </WrapPanel>
+     <DataGrid Grid.Row="1" x:Name="ChequesGrid" IsReadOnly="True" AutoGenerateColumns="True"/>
+     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0"><Button Content="تحویل چک" Click="DeliverCheque_Click" Padding="14,8" Margin="0,0,8,0"/><Button Content="واگذاری به بانک" Click="DepositCheque_Click" Padding="14,8" Margin="0,0,8,0"/><Button Content="ثبت پاس‌شدن" Click="ClearCheque_Click" Padding="14,8" Background="#087A43"/><Button Content="ثبت برگشت" Click="BounceCheque_Click" Padding="14,8" Margin="8,0,0,0" Background="#8A5424"/></StackPanel>
+    </Grid>
+   </TabItem>
+   <TabItem Header="ثبت هزینه">
+    <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <WrapPanel Margin="0,0,0,12">
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="سرفصل هزینه"/><ComboBox x:Name="ExpenseCategoryBox" Width="220" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="پرداخت به"/><ComboBox x:Name="ExpensePartyBox" Width="210" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="مبلغ ریال"/><TextBox x:Name="ExpenseAmountBox" Width="150" Text="0"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="روش پرداخت"/><ComboBox x:Name="PaymentMethodBox" Width="180"><ComboBoxItem Content="پرداخت‌نشده" Tag="UNPAID"/><ComboBoxItem Content="نقدی" Tag="CASH"/><ComboBoxItem Content="انتقال بانکی" Tag="BANK_TRANSFER"/></ComboBox></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="حساب بانکی (برای انتقال)"/><ComboBox x:Name="BankAccountBox" Width="220" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="مرکز هزینه"/><TextBox x:Name="CostCenterBox" Width="150"/></StackPanel>
+      <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت هزینه" Click="CreateExpense_Click" Background="#087A43" Padding="18,9"/></StackPanel>
+     </WrapPanel>
+     <TextBlock Grid.Row="1" Text="هزینه‌ای که از عایدی یک محموله کسر می‌شود، باید در خود فاکتور فروش ثبت شود و در این دفتر به‌عنوان هزینه جاری شرکت دوباره شمرده نمی‌شود." Foreground="#F0B94B" TextWrapping="Wrap" VerticalAlignment="Top"/>
+    </Grid>
+   </TabItem>
+  </TabControl>
+  <DockPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="StatusText" Foreground="#F0B94B" VerticalAlignment="Center"/><Button DockPanel.Dock="Left" Content="بستن" Click="Close_Click" Padding="18,9"/></DockPanel>
+ </Grid>
+</Window>

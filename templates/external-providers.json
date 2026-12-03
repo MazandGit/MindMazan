@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "providers": [
+    {
+      "key": "nerkhara",
+      "enabled": false,
+      "baseUrl": "https://nerkhara.com/api/v1/latest.json",
+      "cacheSeconds": 600,
+      "minimumIntervalSeconds": 60,
+      "attribution": "NerkhAra — nerkhara.com",
+      "credentialRef": null,
+      "fieldMap": {
+        "items": "$.items[*]",
+        "symbol": "$.id",
+        "value": "$.price",
+        "unit": "$.unit",
+        "sourceTime": "$.updated_utc",
+        "stale": "$.stale"
+      },
+      "notes": "IRT is toman; do not treat as official central-bank rate."
+    },
+    {
+      "key": "frankfurter",
+      "enabled": false,
+      "baseUrl": "https://api.frankfurter.dev/v2/rates",
+      "cacheSeconds": 86400,
+      "minimumIntervalSeconds": 60,
+      "attribution": "Frankfurter",
+      "credentialRef": null,
+      "fieldMap": {
+        "date": "$.date",
+        "base": "$.base",
+        "quote": "$.quote",
+        "rate": "$.rate"
+      },
+      "notes": "Reference exchange rates; v1 is deprecated. Verify supported currencies from /v2/currencies."
+    },
+    {
+      "key": "tabloo",
+      "enabled": false,
+      "baseUrl": null,
+      "cacheSeconds": 1800,
+      "minimumIntervalSeconds": 300,
+      "attribution": "Tabloo / upstream publisher",
+      "credentialRef": null,
+      "fieldMap": {},
+      "notes": "Do not enable until endpoint, schema, upstream provenance and license are pinned."
+    },
+    {
+      "key": "custom",
+      "enabled": false,
+      "baseUrl": null,
+      "cacheSeconds": 300,
+      "minimumIntervalSeconds": 30,
+      "attribution": null,
+      "credentialRef": null,
+      "fieldMap": {},
+      "notes": "Configure endpoint, auth reference, request headers and mapping in Settings."
+    },
+    {
+      "key": "gdelt",
+      "enabled": false,
+      "baseUrl": "https://api.gdeltproject.org/api/v2/doc/doc",
+      "cacheSeconds": 900,
+      "minimumIntervalSeconds": 5,
+      "attribution": "The GDELT Project — gdeltproject.org",
+      "credentialRef": null,
+      "fieldMap": {
+        "articles": "$.articles[*]",
+        "title": "$.title",
+        "url": "$.url",
+        "domain": "$.domain",
+        "seenAt": "$.seendate"
+      },
+      "notes": "News metadata only; obey rate limits and publisher copyright."
+    },
+    {
+      "key": "rss",
+      "enabled": false,
+      "baseUrl": null,
+      "cacheSeconds": 900,
+      "minimumIntervalSeconds": 60,
+      "attribution": "Original publisher",
+      "credentialRef": null,
+      "fieldMap": {},
+      "notes": "RSS/Atom headline and link only."
+    },
+    {
+      "key": "weather",
+      "enabled": false,
+      "baseUrl": "https://api.open-meteo.com/v1/forecast",
+      "cacheSeconds": 1800,
+      "minimumIntervalSeconds": 300,
+      "attribution": "Weather provider",
+      "credentialRef": null,
+      "fieldMap": {},
+      "notes": "Open-Meteo free public API is non-commercial; obtain commercial permission or use a properly licensed provider."
+    }
+  ]
+}

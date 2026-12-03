@@ -12,5 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Mazandasht.Core\Mazandasht.Core.csproj" />
+    <ProjectReference Include="..\..\src\Mazandasht.Desktop\Mazandasht.Desktop.csproj" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119.0" />
   </ItemGroup>
 </Project>

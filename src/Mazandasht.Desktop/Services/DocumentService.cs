@@ -77,6 +77,14 @@ WHERE Id=@id AND Status='REVIEW'", c, tx))
                     cmd.Parameters.AddWithValue("@id", documentId);
                     if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("سند در وضعیت بررسی نیست یا وجود ندارد.");
                 }
+                using (var operation = new SQLiteCommand(
+                    "UPDATE WeighbridgeOperations SET Status='APPROVED',UpdatedAt=@t,UpdatedBy=@u WHERE SourceDocumentId=@id AND Status='REVIEW'", c, tx))
+                {
+                    operation.Parameters.AddWithValue("@t", DateTime.Now.ToString("o", CultureInfo.InvariantCulture));
+                    operation.Parameters.AddWithValue("@u", Session.UserId);
+                    operation.Parameters.AddWithValue("@id", documentId);
+                    operation.ExecuteNonQuery();
+                }
                 WriteAudit(c, tx, "APPROVE", "Document", documentId.ToString(CultureInfo.InvariantCulture), "Manager approval");
                 tx.Commit();
             }
