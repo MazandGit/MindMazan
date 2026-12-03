@@ -114,3 +114,36 @@ Artifact:
 - موجودی قطعی، سورتینگ Batch و تراز جرمی، واردسازی Excel با Preview/Mapping/Duplicate/Commit/Rollback و چاپ اسناد کامل هنوز در محدوده باقی‌مانده هستند.
 - کدینگ و قواعد حسابداری عملیاتی باید توسط حسابدار/مالک تصویب شوند.
 - تست نصب و اجرای واقعی Windows 8.1 Update x64 باید قبل از اعلام Release انجام شود.
+
+
+## الحاقیه تکمیلی — ۱۴۰۵/۰۹/۱۲
+
+### اطلاعات سخت‌افزار جدید
+از تصویر پنل دستگاه مالک:
+- K.T.E.Co TETA 10-A
+- Serial: 2400 / N / 8 / 1
+- Output format: Yaohua
+- Standby: 0
+
+این پروفایل به Settings UI و فایل `templates/weighbridge-teta10a.json` اضافه شد. اتصال پیش‌فرض خاموش است تا نوع رابط فیزیکی، COM و فریم خام مشخص شود.
+
+### مستندات صفحه‌به‌صفحه
+- `docs/SCREEN_BY_SCREEN_SPEC_FA.md`: مشخصات ۱۷ صفحه/بخش، فیلدها، تعاملات، قواعد اعتبارسنجی، وضعیت فعلی و معیار پذیرش.
+- `docs/HARDWARE_TETA10A_PROFILE.md`: روش راه‌اندازی ایمن و فهرست موارد نامعلوم.
+
+### تغییرات آخرین Commit
+- `src/Mazandasht.Desktop/Services/WeighbridgeSettingsService.cs`: پیش‌فرض ارتباط سریال برای نصب تازه 2400 baud و ذخیره قالب پروتکل.
+- `src/Mazandasht.Desktop/Views/WeighbridgeSettingsWindow.xaml`: نمایش قالب خروجی دستگاه و توضیح پروفایل TETA 10-A.
+- `src/Mazandasht.Desktop/Views/WeighbridgeSettingsWindow.xaml.cs`: خواندن و ذخیره ProtocolName.
+- `docs/KNOWN_LIMITATIONS.md`: جایگزینی وضعیت قدیمی Foundation با محدودیت‌های واقعی فاز.
+
+### CI آخرین Commit
+- Commit: `c115760eb0e01284fa6a93b603223e36fe4a8c7c`
+- GitHub Actions Run #281 / 47103828492
+- Restore: موفق
+- Test domain library: موفق
+- Build desktop x64: موفق
+- Upload artifact: موفق
+
+### تفکیک نوع خروجی تصویری
+پیش‌نمایش‌های ارائه‌شده در گفتگو، Concept UI برای بررسی چیدمان هستند و Screenshot واقعی از اجرای WPF محسوب نمی‌شوند. ثبت Screenshot واقعی نیازمند اجرای نسخه روی Windows و ثبت تصویر هر صفحه از برنامه است.
