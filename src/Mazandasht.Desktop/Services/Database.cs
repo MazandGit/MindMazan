@@ -24,67 +24,25 @@ namespace Mazandasht.Desktop.Services
         public static void Initialize()
         {
             Directory.CreateDirectory(Folder);
+            string rollbackMarker = DatabasePath + ".rollback-required";
+            if (File.Exists(rollbackMarker))
+            {
+                string detail = File.ReadAllText(rollbackMarker);
+                throw new InvalidOperationException(
+                    "پایگاه داده به نسخه قبلی بازگردانده شده است. برای جلوگیری از اجرای مجدد Migration، ابتدا نسخه سازگار قبلی نرم‌افزار را اجرا کنید.\n" + detail);
+            }
+
             using (var c = Open())
             {
-                using (var pragma = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;", c)) pragma.ExecuteNonQuery();
-                var sql = @"
-CREATE TABLE IF NOT EXISTS NumberSequences(SequenceKey TEXT PRIMARY KEY, LastValue INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS AppSettings(SettingKey TEXT PRIMARY KEY, SettingValue TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS BackupHistory(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, BackupPath TEXT NOT NULL, Sha256 TEXT NOT NULL,
- CreatedAt TEXT NOT NULL, Result TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS AppUsers(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Username TEXT NOT NULL COLLATE NOCASE UNIQUE,
- DisplayName TEXT NOT NULL, Role TEXT NOT NULL, PasswordSalt BLOB NOT NULL, PasswordHash BLOB NOT NULL,
- Iterations INTEGER NOT NULL, IsActive INTEGER NOT NULL DEFAULT 1, CreatedAt TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS UserKeys(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER NOT NULL, KeyHash BLOB NOT NULL,
- KeyPrefix TEXT NOT NULL, CreatedAt TEXT NOT NULL, CreatedBy INTEGER NOT NULL,
- RevokedAt TEXT NULL, FOREIGN KEY(UserId) REFERENCES AppUsers(Id),
- FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id));
-CREATE UNIQUE INDEX IF NOT EXISTS UX_UserKeys_Active ON UserKeys(UserId) WHERE RevokedAt IS NULL;
-CREATE TABLE IF NOT EXISTS Parties(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Code TEXT NOT NULL UNIQUE, Name TEXT NOT NULL,
- NationalId TEXT, Phone TEXT, Address TEXT, IsActive INTEGER NOT NULL DEFAULT 1,
- CreatedAt TEXT NOT NULL, CreatedBy INTEGER NULL, FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id));
-CREATE TABLE IF NOT EXISTS Banks(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Code TEXT NOT NULL UNIQUE, Name TEXT NOT NULL,
- IsActive INTEGER NOT NULL DEFAULT 1, IsSystemDefault INTEGER NOT NULL DEFAULT 1);
-CREATE TABLE IF NOT EXISTS ProductGroups(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Code TEXT NOT NULL UNIQUE, Name TEXT NOT NULL,
- ParentId INTEGER NULL, IsActive INTEGER NOT NULL DEFAULT 1, IsSystemDefault INTEGER NOT NULL DEFAULT 1,
- FOREIGN KEY(ParentId) REFERENCES ProductGroups(Id));
-CREATE TABLE IF NOT EXISTS Products(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Code TEXT NOT NULL UNIQUE, Name TEXT NOT NULL,
- GroupId INTEGER NOT NULL, BaseUnit TEXT NOT NULL DEFAULT 'kg', IsActive INTEGER NOT NULL DEFAULT 1,
- FOREIGN KEY(GroupId) REFERENCES ProductGroups(Id));
-CREATE TABLE IF NOT EXISTS OperationTypes(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, Code TEXT NOT NULL UNIQUE, Name TEXT NOT NULL,
- Category TEXT NOT NULL, IsActive INTEGER NOT NULL DEFAULT 1, IsSystemDefault INTEGER NOT NULL DEFAULT 1);
-CREATE TABLE IF NOT EXISTS Documents(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, DocumentNo TEXT NOT NULL UNIQUE, DocumentType TEXT NOT NULL,
- DocumentDate TEXT NOT NULL, Status TEXT NOT NULL DEFAULT 'REVIEW', PartyId INTEGER NULL,
- AmountRial INTEGER NOT NULL DEFAULT 0, Notes TEXT, CreatedBy INTEGER NOT NULL,
- CreatedAt TEXT NOT NULL, ApprovedBy INTEGER NULL, ApprovedAt TEXT NULL,
- IdempotencyKey TEXT NOT NULL UNIQUE,
- FOREIGN KEY(PartyId) REFERENCES Parties(Id),
- FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id),
- FOREIGN KEY(ApprovedBy) REFERENCES AppUsers(Id));
-CREATE TABLE IF NOT EXISTS WeighTickets(
- DocumentId INTEGER PRIMARY KEY, VehicleNo TEXT, DriverName TEXT, ProductId INTEGER NULL,
- GrossKg TEXT NOT NULL, TareKg TEXT NOT NULL, NetKg TEXT NOT NULL,
- FOREIGN KEY(DocumentId) REFERENCES Documents(Id) ON DELETE RESTRICT,
- FOREIGN KEY(ProductId) REFERENCES Products(Id));
-CREATE TABLE IF NOT EXISTS AuditEvents(
- Id INTEGER PRIMARY KEY AUTOINCREMENT, ActorUserId INTEGER NULL, Action TEXT NOT NULL,
- EntityType TEXT NOT NULL, EntityId TEXT, EventAt TEXT NOT NULL, Details TEXT,
- FOREIGN KEY(ActorUserId) REFERENCES AppUsers(Id));
-CREATE INDEX IF NOT EXISTS IX_Documents_Status_Date ON Documents(Status, DocumentDate);
-CREATE INDEX IF NOT EXISTS IX_Parties_Name ON Parties(Name);
-";
-                using (var cmd = new SQLiteCommand(sql, c)) cmd.ExecuteNonQuery();
-                SeedCatalogs(c);
+                using (var pragma = new SQLiteCommand("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;", c))
+                    pragma.ExecuteNonQuery();
             }
+
+            MigrationRunner.ApplyPending(DatabasePath, version =>
+                BackupService.CreateMigrationBackup(DatabasePath, version).FilePath);
+
+            using (var c = Open())
+                SeedCatalogs(c);
         }
 
         private static void SeedCatalogs(SQLiteConnection c)
@@ -227,15 +185,25 @@ VALUES(@c,@n,@m,@p,@a,@t,@u)", c, tx))
             {
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Documents WHERE Status='REVIEW'", c))
                     stats.PendingDocuments = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId WHERE date(d.DocumentDate)=date('now','localtime')", c))
+                using (var cmd = new SQLiteCommand(@"SELECT COUNT(*) FROM (
+ SELECT d.Id FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId
+ WHERE date(d.DocumentDate)=date('now','localtime')
+ UNION ALL
+ SELECT d.Id FROM WeighbridgeOperations wo INNER JOIN Documents d ON d.Id=wo.SourceDocumentId
+ WHERE date(d.DocumentDate)=date('now','localtime')
+)", c))
                     stats.TodayWeighTickets = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Parties WHERE IsActive=1", c))
                     stats.ActiveParties = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
                 using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Banks WHERE IsActive=1", c))
                     stats.ActiveBanks = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-                using (var cmd = new SQLiteCommand("SELECT NetKg FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId WHERE date(d.DocumentDate)=date('now','localtime')", c))
+                using (var cmd = new SQLiteCommand(@"SELECT NetKg FROM WeighTickets w INNER JOIN Documents d ON d.Id=w.DocumentId
+WHERE date(d.DocumentDate)=date('now','localtime')
+UNION ALL
+SELECT wo.NetWeightKg FROM WeighbridgeOperations wo INNER JOIN Documents d ON d.Id=wo.SourceDocumentId
+WHERE date(d.DocumentDate)=date('now','localtime')", c))
                 using (var r = cmd.ExecuteReader())
-                    while (r.Read()) { decimal value; if (decimal.TryParse(r.GetString(0), NumberStyles.Number, CultureInfo.InvariantCulture, out value)) stats.TodayNetKg += value; }
+                    while (r.Read()) { decimal value; if (decimal.TryParse(Convert.ToString(r.GetValue(0), CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out value)) stats.TodayNetKg += value; }
             }
             return stats;
         }

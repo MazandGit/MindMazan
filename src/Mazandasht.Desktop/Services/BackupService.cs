@@ -75,6 +75,49 @@ namespace Mazandasht.Desktop.Services
             }
         }
 
+        /// <summary>
+        /// Creates a non-retained pre-migration snapshot beside the active database.
+        /// The SHA-256 sidecar is used by the migration rollback path.
+        /// </summary>
+        public static BackupResult CreateMigrationBackup(string databasePath, int targetVersion)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath)) throw new ArgumentException("مسیر دیتابیس الزامی است.");
+            string sourcePath = Path.GetFullPath(databasePath);
+            if (!File.Exists(sourcePath) || new FileInfo(sourcePath).Length == 0) return null;
+
+            string folder = Path.Combine(Path.GetDirectoryName(sourcePath), "MigrationBackups");
+            Directory.CreateDirectory(folder);
+            string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmssfff", CultureInfo.InvariantCulture);
+            string finalPath = Path.Combine(folder,
+                "pre_migration_v" + targetVersion.ToString("D4", CultureInfo.InvariantCulture) + "_" + stamp + ".db");
+            string tempPath = finalPath + ".partial";
+            try
+            {
+                using (var source = new SQLiteConnection("Data Source=" + sourcePath + ";Version=3;Pooling=False;"))
+                using (var destination = new SQLiteConnection("Data Source=" + tempPath + ";Version=3;Pooling=False;"))
+                {
+                    source.Open();
+                    destination.Open();
+                    source.BackupDatabase(destination, "main", "main", -1, null, 1000);
+                }
+                if (!VerifyDatabase(tempPath))
+                    throw new InvalidDataException("Pre-migration backup failed SQLite integrity_check.");
+                string hash = ComputeSha256(tempPath);
+                File.Move(tempPath, finalPath);
+                File.WriteAllText(finalPath + ".sha256", hash, System.Text.Encoding.ASCII);
+                return new BackupResult {
+                    FilePath = finalPath,
+                    Sha256 = hash,
+                    SizeBytes = new FileInfo(finalPath).Length
+                };
+            }
+            catch
+            {
+                if (File.Exists(tempPath)) try { File.Delete(tempPath); } catch { }
+                throw;
+            }
+        }
+
         public static BackupResult RestoreBackup(string sourcePath)
         {
             if (!Session.IsAdministrator) throw new UnauthorizedAccessException("بازیابی دیتابیس فقط برای مدیر اصلی مجاز است.");

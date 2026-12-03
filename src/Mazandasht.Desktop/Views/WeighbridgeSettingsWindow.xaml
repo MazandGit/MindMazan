@@ -1,0 +1,64 @@
+<Window x:Class="Mazandasht.Desktop.Views.WeighbridgeSettingsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="تنظیم اتصال باسکول" Width="820" Height="780" MinWidth="700" MinHeight="680"
+ WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA"
+ FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="18">
+  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="16" Padding="20">
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <TextBlock Text="تنظیم ارتباط سخت‌افزاری باسکول" FontSize="22" FontWeight="Bold"/>
+     <TextBlock Text="بر اساس تصویر نمایشگر K.T.E.Co TETA 10-A، پروفایل اولیه 2400 / N / 8 / 1 و قالب انتخابی Yaohua است. این تنظیمات هنوز با نمونه داده خام تأیید نشده‌اند؛ اتصال در شروع برنامه به‌صورت پیش‌فرض خاموش می‌ماند."
+      Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,6,0,16"/>
+     <Border Background="#30271A" BorderBrush="#8B6A2C" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14"><TextBlock Text="پروفایل پیشنهادی از روی عکس: Baud 2400 · Parity None · Data 8 · Stop 1 · Output Format Yaohua. پورت COM، قالب واقعی پیام، علامت ثبات و پایان خط باید با تست خام تأیید شوند." Foreground="#E7C77B" TextWrapping="Wrap"/></Border>
+     <CheckBox x:Name="EnabledBox" Content="فعال‌سازی اتصال سریال هنگام اجرای برنامه (پس از آزمون واقعی)" Margin="0,0,0,14"/>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="پورت COM"/><TextBox x:Name="PortBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="Baud Rate"/><TextBox x:Name="BaudBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Data Bits"/><TextBox x:Name="DataBitsBox" Margin="0,5,0,0"/></StackPanel>
+     </Grid>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="Parity"/><ComboBox x:Name="ParityBox" Margin="0,5,0,0"><ComboBoxItem Content="None"/><ComboBoxItem Content="Even"/><ComboBoxItem Content="Odd"/><ComboBoxItem Content="Mark"/><ComboBoxItem Content="Space"/></ComboBox></StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="Stop Bits"/><ComboBox x:Name="StopBitsBox" Margin="0,5,0,0"><ComboBoxItem Content="One"/><ComboBoxItem Content="Two"/><ComboBoxItem Content="OnePointFive"/></ComboBox></StackPanel>
+      <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Encoding"/><ComboBox x:Name="EncodingBox" Margin="0,5,0,0"><ComboBoxItem Content="ASCII"/><ComboBoxItem Content="UTF-8"/><ComboBoxItem Content="windows-1256"/><ComboBoxItem Content="UTF-16"/></ComboBox></StackPanel>
+     </Grid>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="قالب خروجی دستگاه"/><TextBox x:Name="ProtocolNameBox" Text="Yaohua" Margin="0,5,0,0"/></StackPanel>
+      <Border Grid.Column="1" Background="#263322" BorderBrush="#8B753A" BorderThickness="1" CornerRadius="8" Padding="12" Margin="8,0,0,0">
+       <TextBlock Text="پروفایل پیشنهادی از روی عکس دستگاه: K.T.E.Co TETA 10-A · 2400 / N / 8 / 1 · Yaohua. اتصال تا زمان مشاهده پورت و دریافت نمونه خام غیرفعال می‌ماند." TextWrapping="Wrap" Foreground="#F0D28A"/>
+      </Border>
+     </Grid>
+     <TextBlock Text="پیکربندی Parser" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <TextBlock Text="Regex Pattern (باید گروه نام‌دار weight داشته باشد)"/>
+     <TextBox x:Name="RegexBox" Margin="0,5,0,12"/>
+     <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="نام گروه وزن"/><TextBox x:Name="WeightGroupBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="Stable Token (اختیاری)"/><TextBox x:Name="StableTokenBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="جداکننده اعشار"/><TextBox x:Name="DecimalSeparatorBox" Margin="0,5,0,0"/></StackPanel>
+     </Grid>
+     <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="ضریب تبدیل به kg"/><TextBox x:Name="MultiplierBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="تعداد نمونه پایدار"/><TextBox x:Name="StableSamplesBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="8,0,8,0"><TextBlock Text="تلورانس ثبات kg"/><TextBox x:Name="StableToleranceBox" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Grid.Column="3" Margin="8,0,0,0"><TextBlock Text="کد دستگاه"/><TextBox x:Name="DeviceCodeBox" Margin="0,5,0,0"/></StackPanel>
+     </Grid>
+     <Border Background="#0F1E18" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+      <TextBlock x:Name="StatusText" Text="ورود دستی فعال است." TextWrapping="Wrap"/>
+     </Border>
+     <StackPanel Orientation="Horizontal">
+      <Button Content="ذخیره و اتصال مجدد" Background="#087A43" Padding="18,9" Click="Save_Click"/>
+      <Button Content="غیرفعال‌سازی دستگاه" Margin="8,0,0,0" Padding="18,9" Click="Disable_Click"/>
+      <Button Content="بستن" Margin="8,0,0,0" Padding="18,9" Click="Close_Click"/>
+     </StackPanel>
+     <TextBlock x:Name="ErrorText" Foreground="#FF8B83" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+ </Grid>
+</Window>

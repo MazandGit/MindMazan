@@ -1,39 +1,43 @@
-# MindMazan مازن
-Financial operations system 
+# MindMazan
 
-نرم‌افزار دسکتاپ مدیریت سورتینگ و بازرگانی محصولات کشاورزی؛ طراحی‌شده برای اجرای آفلاین روی Windows 8.1 x64 به بالا.
-
-## وضعیت فعلی
-**0.1.0-foundation — نسخه آزمایشی زیرساخت، نه نسخه عملیاتی نهایی**
-
-در این نسخه پوسته WPF فارسی RTL، ورود مدیر، مدیریت اولیه کاربران و کلید خصوصی، اطلاعات پایه، تعریف سریع شخص/محصول، ثبت قبض باسکول، صف تأیید مدیر، Backup و پاکسازی کنترل‌شده دیتابیس پیاده‌سازی شده است.
-
-خرید، فروش، سورتینگ، انبار، سبد، بانک، چک، تسویه، حسابداری دوطرفه و Import/Export کامل هنوز ساخته نشده‌اند. تا تکمیل آن‌ها از این نسخه برای ثبت عملیات واقعی استفاده نکنید.
+نرم‌افزار دسکتاپ مدیریت سورتینگ و بازرگانی محصولات کشاورزی؛ آفلاین‌محور برای Windows 8.1 Update x64 به بالا.
 
 ## فناوری
-- WPF / C# 7.3 / .NET Framework 4.8
-- SQLite محلی
-- MVVM-oriented modular desktop architecture
-- Windows x64
-- آفلاین برای عملیات روزمره
+- WPF Native / C# 7.3 / .NET Framework 4.8
+- SQLite محلی x64
+- عملیات اصلی بدون نیاز به اینترنت
+- APIهای بیرونی اختیاری و دارای Cache؛ اینترنت شرط اجرای عملیات پایه نیست.
+
+## وضعیت
+مخزن در حال توسعه است. شاخه فعال فاز عملیات، باسکول، کارکرد، فاکتور، تسویه و حسابداری در Pull Request شماره 4 به‌صورت Draft نگهداری می‌شود.
+
+قابلیت‌های موجود در شاخه شامل Migration/Backup/Rollback، باسکول Direct/Indirect با Serial Adapter قابل پیکربندی، کارکرد روزانه گروهی، فاکتورهای اولیه خرید/فروش، هزینه/چک و دفتر کل پایه است.
+
+**محدودیت‌های مهم:** تخصیص پرداخت داخل فاکتور، رسید چاپی نهایی، Rule Designer چندخطی، Posting کامل رویدادهای چک، UI انفرادی کارکنان، refactor صفحات به میزکار یک‌پنجره‌ای، تست واقعی TETA 10-A و تست Windows 8.1 هنوز کامل نیستند. این شاخه نسخه عملیاتی نهایی نیست.
+
+## مستندات مهم
+- `MASTER_PROMPT_FA.md` — دستور مادر پروژه
+- `AGENTS.md` — استاندارد توسعه و تقسیم وظایف
+- `docs/PAGE_BY_PAGE_IMPLEMENTATION_SPEC_FA.md` — مشخصات صفحه‌به‌صفحه
+- `docs/RECEIPTS_SETTLEMENT_AND_MULTILINE_POSTING_FA.md` — پرداخت، رسید و حسابداری چندخطی
+- `docs/TETA10A_SERIAL_PROFILE_FA.md` — پروفایل باسکول TETA 10-A
+- `docs/IMPLEMENTATION_STATUS_2026-12-03.md` — وضعیت واقعی پیاده‌سازی
+- `docs/SCREENSHOT_INDEX_FA.md` — فهرست پیش‌نمایش صفحات
+- `assets/screenshots/` — پیش‌نمایش‌های UI (Concept، نه Screenshot اجرای واقعی)
+- `prompts/agents/` — نقش‌های تخصصی ایجنت‌ها
+- `database/migrations/` — Migrationهای افزایشی و immutable
 
 ## Build و Test
-    dotnet restore Mazandasht.sln
-    dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release
-    dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release -p:PlatformTarget=x64
+```powershell
+dotnet restore Mazandasht.sln
+dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release
+dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release -p:PlatformTarget=x64
+```
 
-GitHub Actions روی Windows Server 2022، 9 تست دامنه را PASS کرده و WPF x64 را Build کرده است. این نتیجه تست Windows 8.1 واقعی نیست.
+GitHub Actions روی Windows runner برای Restore، تست هسته دامنه و Build دسکتاپ استفاده می‌شود. CI جایگزین تست نصب و اجرای واقعی Windows 8.1 یا دستگاه باسکول نیست.
 
-## Installer Foundation Alpha
-Workflow ساخت Installer در پوشه .github/workflows قرار دارد. آخرین Artifact و شواهد Build در docs/PROJECT_STATUS.md ثبت شده‌اند. Artifactهای GitHub Actions زمان‌دارند و جایگزین Release دائمی نیستند.
-
-## مستندات اصلی
-- MASTER_PROMPT_FA.md — دستور مادر
-- AGENTS.md — قوانین ایجنت‌ها
-- docs/ — معماری، نیازمندی‌ها، گردش عملیات، فرهنگ داده و تست
-- prompts/agents/ — نقش‌های تخصصی
-- installer/ — اسکریپت نصب Foundation Alpha
-- templates/ — قالب‌های خالی CSV
-
-## داده و امنیت
-هیچ داده عملیاتی واقعی در Seed قرار نگرفته است. فایل‌های Excel واقعی، رمزها، کلیدهای خصوصی و دیتابیس عملیاتی نباید وارد Git شوند.
+## امنیت داده
+- داده واقعی اشخاص، بانک و تراکنش در Git یا Seed قرار نمی‌گیرد.
+- کلید API و رمز در سورس/لاگ ذخیره نمی‌شود.
+- Migration فقط پس از Backup معتبر و تست روی کپی دیتابیس اجرا می‌شود.
+- اسناد POSTED immutable هستند؛ اصلاح از مسیر سند اصلاحی/برگشت.
