@@ -34,7 +34,7 @@
        <StackPanel Margin="0,0,8,8"><TextBlock Text="کد حساب"/><TextBox x:Name="AccountCodeBox" Width="130"/></StackPanel>
        <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان حساب"/><TextBox x:Name="AccountTitleBox" Width="220"/></StackPanel>
        <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع حساب"/><ComboBox x:Name="AccountTypeBox" Width="150"><ComboBoxItem Content="دارایی" Tag="ASSET"/><ComboBoxItem Content="بدهی" Tag="LIABILITY"/><ComboBoxItem Content="حقوق مالکانه" Tag="EQUITY"/><ComboBoxItem Content="درآمد" Tag="REVENUE"/><ComboBoxItem Content="هزینه" Tag="EXPENSE"/></ComboBox></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت مانده"/><ComboBox x:Name="NormalSideBox" Width="130"><ComboBoxItem Content="بدهکار" Tag="DEBIT"/><ComboBoxItem Content="بستانکار" Tag="CREDIT"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت مانده"/><ComboBox x:Name="NormalSideBox" Width="130"><ComboBoxItem Content="بدهکار" Tag="DEBIT"/><ComboBoxItem Content="بستانکار" Tag="CREDIT"/></ComboBox></StackPanel>
        <StackPanel VerticalAlignment="Bottom"><Button Content="افزودن حساب" Click="CreateAccount_Click" Padding="16,8" Background="#087A43"/></StackPanel>
       </WrapPanel>
       <Separator Margin="0,12"/>
