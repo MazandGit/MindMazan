@@ -81,32 +81,31 @@ VALUES(@doc,@category,NULL,@amount,'UNPAID',NULL,'COMPANY_EXPENSE',@description)
                 cmd.ExecuteNonQuery();
             }
 
-            int lineNo = 0;
+            var distributions = new System.Collections.Generic.List<Tuple<long,string,string,string>>();
             using (var cmd = new SQLiteCommand(@"SELECT d.AmountRial,d.CostCenterCode,g.Code,g.Title
 FROM DailyOverheadDistributions d JOIN WorkGroups g ON g.Id=d.WorkGroupId
 WHERE d.OverheadPoolId=@pool ORDER BY g.Code", c, tx))
             {
                 cmd.Parameters.AddWithValue("@pool", poolId);
                 using (var r = cmd.ExecuteReader())
-                {
-                    while (r.Read())
-                    {
-                        lineNo++;
-                        string costCenter = r.GetString(1);
-                        CostCenterService.EnsureActiveCostCenter(c, tx, costCenter);
-                        using (var insert = new SQLiteCommand(@"INSERT INTO ExpenseLines
+                    while (r.Read()) distributions.Add(Tuple.Create(r.GetInt64(0),r.GetString(1),r.GetString(2),r.GetString(3)));
+            }
+            int lineNo = 0;
+            foreach (var distribution in distributions)
+            {
+                lineNo++;
+                CostCenterService.EnsureActiveCostCenter(c, tx, distribution.Item2);
+                using (var insert = new SQLiteCommand(@"INSERT INTO ExpenseLines
 (ExpenseDocumentId,LineNo,ExpenseCategoryId,Description,AmountRial,CostCenterCode)
 VALUES(@doc,@line,@category,@description,@amount,@cost)", c, tx))
-                        {
-                            insert.Parameters.AddWithValue("@doc", documentId);
-                            insert.Parameters.AddWithValue("@line", lineNo);
-                            insert.Parameters.AddWithValue("@category", categoryId);
-                            insert.Parameters.AddWithValue("@description", "سهم گروه " + r.GetString(2) + " · " + r.GetString(3));
-                            insert.Parameters.AddWithValue("@amount", r.GetInt64(0));
-                            insert.Parameters.AddWithValue("@cost", costCenter);
-                            insert.ExecuteNonQuery();
-                        }
-                    }
+                {
+                    insert.Parameters.AddWithValue("@doc", documentId);
+                    insert.Parameters.AddWithValue("@line", lineNo);
+                    insert.Parameters.AddWithValue("@category", categoryId);
+                    insert.Parameters.AddWithValue("@description", "سهم گروه " + distribution.Item3 + " · " + distribution.Item4);
+                    insert.Parameters.AddWithValue("@amount", distribution.Item1);
+                    insert.Parameters.AddWithValue("@cost", distribution.Item2);
+                    insert.ExecuteNonQuery();
                 }
             }
             using (var cmd = new SQLiteCommand("UPDATE DailyOverheadPools SET ExpenseDocumentId=@doc WHERE Id=@pool", c, tx))
