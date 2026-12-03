@@ -32,6 +32,7 @@ namespace Mazandasht.Desktop.Views
             StableSamplesBox.Text = s.StableSamples.ToString(CultureInfo.InvariantCulture);
             StableToleranceBox.Text = s.StableToleranceKg.ToString(CultureInfo.InvariantCulture);
             DeviceCodeBox.Text = s.DeviceCode;
+            ProtocolNameBox.Text = s.ProtocolName;
             StatusText.Text = WeighbridgeRuntime.StatusText;
         }
 
@@ -73,7 +74,8 @@ namespace Mazandasht.Desktop.Views
                 UnitMultiplierToKg = multiplier,
                 StableSamples = stableSamples,
                 StableToleranceKg = tolerance,
-                DeviceCode = DeviceCodeBox.Text
+                DeviceCode = DeviceCodeBox.Text,
+                ProtocolName = ProtocolNameBox.Text.Trim()
             };
         }
 

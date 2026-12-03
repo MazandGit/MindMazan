@@ -24,6 +24,13 @@
       <StackPanel Grid.Column="1" Margin="8,0,8,0"><TextBlock Text="Stop Bits"/><ComboBox x:Name="StopBitsBox" Margin="0,5,0,0"><ComboBoxItem Content="One"/><ComboBoxItem Content="Two"/><ComboBoxItem Content="OnePointFive"/></ComboBox></StackPanel>
       <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Encoding"/><ComboBox x:Name="EncodingBox" Margin="0,5,0,0"><ComboBoxItem Content="ASCII"/><ComboBoxItem Content="UTF-8"/><ComboBoxItem Content="windows-1256"/><ComboBoxItem Content="UTF-16"/></ComboBox></StackPanel>
      </Grid>
+     <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="قالب خروجی دستگاه"/><TextBox x:Name="ProtocolNameBox" Text="Yaohua" Margin="0,5,0,0"/></StackPanel>
+      <Border Grid.Column="1" Background="#263322" BorderBrush="#8B753A" BorderThickness="1" CornerRadius="8" Padding="12" Margin="8,0,0,0">
+       <TextBlock Text="پروفایل پیشنهادی از روی عکس دستگاه: K.T.E.Co TETA 10-A · 2400 / N / 8 / 1 · Yaohua. اتصال تا زمان مشاهده پورت و دریافت نمونه خام غیرفعال می‌ماند." TextWrapping="Wrap" Foreground="#F0D28A"/>
+      </Border>
+     </Grid>
      <TextBlock Text="پیکربندی Parser" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
      <TextBlock Text="Regex Pattern (باید گروه نام‌دار weight داشته باشد)"/>
      <TextBox x:Name="RegexBox" Margin="0,5,0,12"/>
