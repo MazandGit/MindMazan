@@ -117,6 +117,9 @@ FROM Documents WHERE Id=@id", c, tx))
                             if (line.RequiresParty && !partyId.HasValue)
                                 throw new InvalidOperationException("قاعده Posting به طرف حساب نیاز دارد ولی سند فاقد طرف حساب است.");
                             string costCenter = string.IsNullOrWhiteSpace(expenseLine.CostCenterCode) ? line.CostCenter : expenseLine.CostCenterCode;
+                            if (string.IsNullOrWhiteSpace(costCenter))
+                                throw new InvalidOperationException("برای هر ردیف هزینه باید مرکز هزینه تعیین شده باشد؛ Posting متوقف شد.");
+                            CostCenterService.EnsureActiveCostCenter(c, tx, costCenter);
                             values.Add(new PostingLineValue {
                                 AccountId = accountId, Side = line.Side, AmountRial = value,
                                 RequiresParty = line.RequiresParty, CostCenterCode = costCenter,
