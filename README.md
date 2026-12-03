@@ -9,7 +9,7 @@
 - APIهای بیرونی اختیاری و دارای Cache؛ اینترنت شرط اجرای عملیات پایه نیست.
 
 ## وضعیت
-این مخزن در حال توسعه است. شاخه فعال فاز عملیات، باسکول، کارکرد، فاکتور، تسویه و حسابداری در Pull Request شماره 3 به‌صورت Draft نگهداری می‌شود.
+مخزن در حال توسعه است. شاخه فعال فاز عملیات، باسکول، کارکرد، فاکتور، تسویه و حسابداری در Pull Request شماره 4 به‌صورت Draft نگهداری می‌شود.
 
 قابلیت‌های موجود در شاخه شامل Migration/Backup/Rollback، باسکول Direct/Indirect با Serial Adapter قابل پیکربندی، کارکرد روزانه گروهی، فاکتورهای اولیه خرید/فروش، هزینه/چک و دفتر کل پایه است.
 
@@ -22,6 +22,7 @@
 - `docs/RECEIPTS_SETTLEMENT_AND_MULTILINE_POSTING_FA.md` — پرداخت، رسید و حسابداری چندخطی
 - `docs/TETA10A_SERIAL_PROFILE_FA.md` — پروفایل باسکول TETA 10-A
 - `docs/IMPLEMENTATION_STATUS_2026-12-03.md` — وضعیت واقعی پیاده‌سازی
+- `docs/SCREENSHOT_INDEX_FA.md` — فهرست پیش‌نمایش صفحات
 - `assets/screenshots/` — پیش‌نمایش‌های UI (Concept، نه Screenshot اجرای واقعی)
 - `prompts/agents/` — نقش‌های تخصصی ایجنت‌ها
 - `database/migrations/` — Migrationهای افزایشی و immutable
