@@ -39,29 +39,46 @@ namespace Mazandasht.Desktop.Views
         private readonly ObservableCollection<PurchaseInvoiceEditorRow> _purchaseRows=new ObservableCollection<PurchaseInvoiceEditorRow>();
         private readonly ObservableCollection<PaymentInvoiceAllocationRow> _paymentInvoices=new ObservableCollection<PaymentInvoiceAllocationRow>();
         private readonly ObservableCollection<PaymentCreditRow> _paymentCredits=new ObservableCollection<PaymentCreditRow>();
+        private readonly ObservableCollection<PaymentCreditRow> _paymentHistory=new ObservableCollection<PaymentCreditRow>();
         private bool _startOnSale;
         public bool StartOnSale { get { return _startOnSale; } set { _startOnSale=value; if(InvoiceTabs!=null) InvoiceTabs.SelectedIndex=value?1:0; } }
         public InvoiceWorkbenchWindow()
         {
             InitializeComponent();
-            PurchaseDateBox.SelectedDate=DateTime.Today;SaleDateBox.SelectedDate=DateTime.Today;
-            if(StartOnSale) InvoiceTabs.SelectedIndex=1;
+            var parties=Database.GetParties();
+            PurchaseDateBox.SelectedDate=DateTime.Today;
+            SaleDateBox.SelectedDate=DateTime.Today;
+            PaymentAtBox.SelectedDate=DateTime.Today;
+            PaymentDueDateBox.SelectedDate=DateTime.Today.AddDays(30);
             PaymentPartyBox.ItemsSource=parties;
-            if(parties.Count>0) PaymentPartyBox.SelectedIndex=0;
-            PaymentDirectionBox.SelectedIndex=0;PaymentMethodBox.SelectedIndex=0;
-            PaymentAtBox.SelectedDate=DateTime.Today;PaymentDueDateBox.SelectedDate=DateTime.Today.AddDays(30);
+            PaymentDirectionBox.SelectedIndex=0;
+            PaymentMethodBox.SelectedIndex=0;
             PaymentBankAccountBox.ItemsSource=GetPaymentBankAccounts();
             if(PaymentBankAccountBox.Items.Count>0)PaymentBankAccountBox.SelectedIndex=0;
             PaymentInvoicesGrid.ItemsSource=_paymentInvoices;
             PaymentCreditsGrid.ItemsSource=_paymentCredits;
+            PaymentHistoryGrid.ItemsSource=_paymentHistory;
+            PaymentHistoryGrid.ItemsSource=_paymentHistory;
             UpdatePaymentMethodFields();
-            RefreshPaymentAccount();
-            SaleModeBox.SelectedIndex=0;TransportTreatmentBox.SelectedIndex=0;MiscTreatmentBox.SelectedIndex=0;
+            SaleModeBox.SelectedIndex=0;
+            SaleVatTreatmentBox.SelectedIndex=0;
+            TransportTreatmentBox.SelectedIndex=0;
+            MiscTreatmentBox.SelectedIndex=0;
+            SaleExpenseCostCenterBox.ItemsSource=CostCenterService.GetActiveCostCenters();
+            if(SaleExpenseCostCenterBox.Items.Count>0)SaleExpenseCostCenterBox.SelectedIndex=0;
             PurchaseSourcesGrid.ItemsSource=_purchaseRows;
-            var parties=Database.GetParties();
-            PurchasePartyBox.ItemsSource=parties;SalePartyBox.ItemsSource=parties;SaleExpensePayeeBox.ItemsSource=parties;
+            PurchasePartyBox.ItemsSource=parties;
+            SalePartyBox.ItemsSource=parties;
+            SaleExpensePayeeBox.ItemsSource=parties;
             ExpenseCategoryBox.ItemsSource=GetExpenseCategories();
-            if(parties.Count>0){PurchasePartyBox.SelectedIndex=0;SalePartyBox.SelectedIndex=0;SaleExpensePayeeBox.SelectedIndex=0;}
+            if(parties.Count>0)
+            {
+                PaymentPartyBox.SelectedIndex=0;
+                PurchasePartyBox.SelectedIndex=0;
+                SalePartyBox.SelectedIndex=0;
+                SaleExpensePayeeBox.SelectedIndex=0;
+            }
+            if(StartOnSale)InvoiceTabs.SelectedIndex=1;
         }
         private static ObservableCollection<ExpenseCategoryOption> GetExpenseCategories()
         {
@@ -114,12 +131,15 @@ namespace Mazandasht.Desktop.Views
                 var charges=new System.Collections.Generic.List<SaleChargeInput>();
                 long transport=ParseLong(TransportBox.Text),misc=ParseLong(MiscBox.Text);
                 int category=ExpenseCategoryBox.SelectedValue==null?0:Convert.ToInt32(ExpenseCategoryBox.SelectedValue,CultureInfo.InvariantCulture);
-                if(transport>0)charges.Add(new SaleChargeInput{ChargeType="TRANSPORT",Treatment=((ComboBoxItem)TransportTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=transport,Description="کرایه حمل محموله"});
-                if(misc>0)charges.Add(new SaleChargeInput{ChargeType="MISC",Treatment=((ComboBoxItem)MiscTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=misc,Description="هزینه متفرقه محموله"});
+                string costCenter=Convert.ToString(SaleExpenseCostCenterBox.SelectedValue,CultureInfo.InvariantCulture);
+                if(transport>0)charges.Add(new SaleChargeInput{ChargeType="TRANSPORT",Treatment=((ComboBoxItem)TransportTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=transport,Description="کرایه حمل محموله",CostCenterCode=costCenter});
+                if(misc>0)charges.Add(new SaleChargeInput{ChargeType="MISC",Treatment=((ComboBoxItem)MiscTreatmentBox.SelectedItem).Tag.ToString(),ExpenseCategoryId=category,PayeePartyId=SaleExpensePayeeBox.SelectedValue==null?(int?)null:Convert.ToInt32(SaleExpensePayeeBox.SelectedValue,CultureInfo.InvariantCulture),AmountRial=misc,Description="هزینه متفرقه محموله",CostCenterCode=costCenter});
+                long vat=ParseLong(SaleVatBox.Text);
+                string vatTreatment=((ComboBoxItem)SaleVatTreatmentBox.SelectedItem).Tag.ToString();
                 var result=InvoiceService.CreateSale(Convert.ToInt32(SalePartyBox.SelectedValue,CultureInfo.InvariantCulture),source.OperationId,
                     SaleDateBox.SelectedDate??DateTime.Today,mode,ParseDecimal(SaleUnitPriceBox.Text,0m),ParseLong(DeclaredGrossBox.Text),
-                    ParseDecimal(CommissionPercentBox.Text,0m),ParseLong(DeclaredNetBox.Text),charges,SaleNotesBox.Text);
-                StatusText.Text="فاکتور "+result.DocumentNo+" در وضعیت REVIEW ثبت شد. صافی اعلامی: "+result.AmountRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
+                    ParseDecimal(CommissionPercentBox.Text,0m),ParseLong(DeclaredNetBox.Text),charges,SaleNotesBox.Text,vat,vatTreatment);
+                StatusText.Text="فاکتور "+result.DocumentNo+" در وضعیت REVIEW ثبت شد. مبلغ نهایی سند با اعمال مالیات: "+result.AmountRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
                     " ریال؛ صافی سیستمی: "+result.SystemAmountRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
                     "؛ مغایرت اعلامی−سیستمی: "+result.VarianceRial.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال.";
                 SaleParty_Changed(null,null);
@@ -185,6 +205,8 @@ namespace Mazandasht.Desktop.Views
             foreach(var row in PaymentAllocationService.GetPartyInvoices(partyId,direction))_paymentInvoices.Add(row);
             _paymentCredits.Clear();
             foreach(var row in PaymentAllocationService.GetAvailableCredits(partyId,direction))_paymentCredits.Add(row);
+            _paymentHistory.Clear();
+            foreach(var row in PaymentAllocationService.GetPaymentHistory(partyId,direction))_paymentHistory.Add(row);
             var summary=PaymentAllocationService.GetPartySummary(partyId);
             var culture=CultureInfo.GetCultureInfo("fa-IR");
             PaymentPayableText.Text=summary.PayableRial.ToString("N0",culture)+" ریال";
@@ -236,11 +258,45 @@ namespace Mazandasht.Desktop.Views
             catch(Exception ex){PaymentStatusText.Text=ex.Message;}
         }
 
+        private void IssueSettlementReceipt_Click(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                var invoice=PaymentInvoicesGrid.SelectedItem as PaymentInvoiceAllocationRow;
+                if(invoice==null)invoice=_paymentInvoices.FirstOrDefault(x=>x.Selected);
+                if(invoice==null)throw new InvalidOperationException("ابتدا فاکتور موردنظر را انتخاب کنید.");
+                int receiptId=ReceiptSnapshotService.CreateInvoiceSettlementSnapshot(invoice.DocumentId);
+                new ReceiptPrintWindow(receiptId){Owner=Window.GetWindow(this)}.ShowDialog();
+            }
+            catch(Exception ex){PaymentStatusText.Text=ex.Message;}
+        }
+
+        private void IssuePaymentReceipt_Click(object sender,RoutedEventArgs e)
+        {
+            try
+            {
+                var payment=PaymentHistoryGrid.SelectedItem as PaymentCreditRow;
+                if(payment==null)throw new InvalidOperationException("ابتدا سند پرداخت/دریافت را انتخاب کنید.");
+                int receiptId=ReceiptSnapshotService.CreatePaymentReceiptSnapshot(payment.PaymentTransactionId);
+                new ReceiptPrintWindow(receiptId){Owner=Window.GetWindow(this)}.ShowDialog();
+            }
+            catch(Exception ex){PaymentStatusText.Text=ex.Message;}
+        }
+
         private void SaleSource_Changed(object sender,SelectionChangedEventArgs e){UpdateSalePreview();}
+        private void SaleFinancialFields_Changed(object sender,RoutedEventArgs e){if(SalePreviewText!=null)UpdateSalePreview();}
         private void UpdateSalePreview()
         {
             var s=SaleSourceBox.SelectedItem as InvoiceSourceRow;
-            SalePreviewText.Text=s==null?"قبض خروجی انتخاب نشده است.":"وزن خالص باسکول: "+s.NetKg.ToString("N2",CultureInfo.GetCultureInfo("fa-IR"))+" kg | شماره قبض: "+s.DocumentNo;
+            if(s==null){SalePreviewText.Text="قبض خروجی انتخاب نشده است.";return;}
+            long net=0,vat=0;
+            long.TryParse(Normalize(DeclaredNetBox.Text),NumberStyles.Integer,CultureInfo.InvariantCulture,out net);
+            long.TryParse(Normalize(SaleVatBox.Text),NumberStyles.Integer,CultureInfo.InvariantCulture,out vat);
+            string treatment=SaleVatTreatmentBox.SelectedItem==null?"NOT_APPLICABLE":((ComboBoxItem)SaleVatTreatmentBox.SelectedItem).Tag.ToString();
+            long finalAmount=treatment=="ADDED"?checked(net+vat):net;
+            SalePreviewText.Text="وزن خالص باسکول: "+s.NetKg.ToString("N2",CultureInfo.GetCultureInfo("fa-IR"))+" kg | قبض: "+s.DocumentNo+
+                " | صافی اعلامی: "+net.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال | مالیات: "+vat.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+
+                " ریال | مبلغ سند: "+finalAmount.ToString("N0",CultureInfo.GetCultureInfo("fa-IR"))+" ریال";
         }
         private static long ParseLong(string value)
         {long n;if(!long.TryParse(Normalize(value),NumberStyles.Integer,CultureInfo.InvariantCulture,out n)||n<0)throw new ArgumentException("مبلغ باید عدد صحیح نامنفی ریال باشد.");return n;}
