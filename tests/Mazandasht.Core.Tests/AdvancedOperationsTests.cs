@@ -110,6 +110,14 @@ namespace Mazandasht.Core.Tests
         }
 
         [Test]
+        public void WorkforceOverheadRejectsUnimplementedDirectCostAndSupportsEqualShare()
+        {
+            Assert.Throws<System.NotSupportedException>(() => WorkforceService.ValidateOverheadDriver("DIRECT_COST"));
+            Assert.DoesNotThrow(() => WorkforceService.ValidateOverheadDriver("EQUAL_SHARE"));
+            Assert.Throws<System.ArgumentException>(() => WorkforceService.ValidateOverheadDriver("UNKNOWN"));
+        }
+
+        [Test]
         public void TvWallDefaultsMatchOwnerApproval()
         {
             var config = TvWallDefaults.CreateApproved();

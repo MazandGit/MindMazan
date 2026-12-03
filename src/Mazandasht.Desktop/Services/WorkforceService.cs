@@ -196,10 +196,19 @@ VALUES(@s,@source,@group,@stage,@kg,@duration,@ot,@male,@female,@notes,@at,@user
             }
         }
 
+        internal static void ValidateOverheadDriver(string driver)
+        {
+            if (driver == "DIRECT_COST")
+                throw new NotSupportedException("تسهیم بر اساس هزینه مستقیم تا زمان ثبت مبنای هزینه مستقیم برای هر گروه غیرفعال است.");
+            string[] supported = { "TONNAGE", "WORK_HOURS", "PERSON_HOURS", "EQUAL_SHARE" };
+            if (!supported.Contains(driver))
+                throw new ArgumentException("مبنای تسهیم سربار نامعتبر است.");
+        }
+
         public static void AddOverheadPool(int sheetId, string expenseCode, long amountRial, string driver)
         {
-            string[] drivers = { "TONNAGE", "WORK_HOURS", "PERSON_HOURS", "DIRECT_COST", "EQUAL_SHARE" };
-            if (sheetId <= 0 || string.IsNullOrWhiteSpace(expenseCode) || amountRial < 0 || !drivers.Contains(driver))
+            ValidateOverheadDriver(driver);
+            if (sheetId <= 0 || string.IsNullOrWhiteSpace(expenseCode) || amountRial < 0)
                 throw new ArgumentException("اطلاعات سربار نامعتبر است.");
             using (var c = Database.Open())
             using (var tx = c.BeginTransaction())
@@ -236,13 +245,20 @@ VALUES(@s,@code,@amount,@driver,'')", c, tx))
                 case "DIRECT_COST":
                     sql = "SELECT WorkGroupId,1 FROM DailyWorkAllocations WHERE DailySheetId=@s GROUP BY WorkGroupId";
                     break;
-                default:
-                    sql = "SELECT Id,1 FROM WorkGroups WHERE IsActive=1";
+                case "EQUAL_SHARE":
+                    sql = @"SELECT DISTINCT g.Id,1
+FROM WorkGroups g
+WHERE g.IsActive=1 AND (
+    EXISTS(SELECT 1 FROM DailyWorkAllocations a WHERE a.DailySheetId=@s AND a.WorkGroupId=g.Id)
+    OR EXISTS(SELECT 1 FROM DailyAttendance da WHERE da.DailySheetId=@s AND da.AggregateGroupCode=g.Code)
+)";
                     break;
+                default:
+                    throw new NotSupportedException("مبنای تسهیم سربار پیاده‌سازی نشده است.");
             }
             using (var cmd = new SQLiteCommand(sql, c, tx))
             {
-                if (driver != "EQUAL_SHARE") cmd.Parameters.AddWithValue("@s", sheetId);
+                cmd.Parameters.AddWithValue("@s", sheetId);
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())
                     {
