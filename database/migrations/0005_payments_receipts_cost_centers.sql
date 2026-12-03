@@ -227,3 +227,25 @@ WHEN NEW.CostCenterCode IS NOT NULL AND TRIM(NEW.CostCenterCode)<>''
 BEGIN
     SELECT RAISE(ABORT, 'Overhead distribution cost center is not active');
 END;
+
+ALTER TABLE SaleInvoiceCharges ADD COLUMN CostCenterCode TEXT;
+
+CREATE TRIGGER IF NOT EXISTS TRG_SaleInvoiceCharges_CompanyPaidCostCenter_Insert
+BEFORE INSERT ON SaleInvoiceCharges
+WHEN NEW.Treatment='COMPANY_PAID'
+ AND (NEW.CostCenterCode IS NULL OR NOT EXISTS(
+   SELECT 1 FROM CostCenters cc WHERE cc.Code=NEW.CostCenterCode AND cc.IsActive=1
+ ))
+BEGIN
+    SELECT RAISE(ABORT,'COMPANY_PAID sale charge requires an active cost center');
+END;
+
+CREATE TRIGGER IF NOT EXISTS TRG_SaleInvoiceCharges_CompanyPaidCostCenter_Update
+BEFORE UPDATE OF Treatment,CostCenterCode ON SaleInvoiceCharges
+WHEN NEW.Treatment='COMPANY_PAID'
+ AND (NEW.CostCenterCode IS NULL OR NOT EXISTS(
+   SELECT 1 FROM CostCenters cc WHERE cc.Code=NEW.CostCenterCode AND cc.IsActive=1
+ ))
+BEGIN
+    SELECT RAISE(ABORT,'COMPANY_PAID sale charge requires an active cost center');
+END;
