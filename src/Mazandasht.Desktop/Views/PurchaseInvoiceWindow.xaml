@@ -1,0 +1,152 @@
+<Window x:Class="Mazandasht.Desktop.Views.PurchaseInvoiceWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="فاکتور خرید" Width="1480" Height="960" MinWidth="1180" MinHeight="760"
+ WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA"
+ FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="16">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="2*"/>
+   <RowDefinition Height="2.1*"/>
+   <RowDefinition Height="1.25*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Border Grid.Row="0" Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="16" Padding="16" Margin="0,0,0,10">
+   <StackPanel>
+    <DockPanel>
+     <StackPanel>
+      <TextBlock Text="صدور فاکتور خرید" FontSize="23" FontWeight="Bold"/>
+      <TextBlock Text="انتخاب قبض‌های ورودی تأییدشده، محاسبه افت و ضایعات هر ردیف و تعیین فی خرید" Foreground="#91A399" Margin="0,4,0,0"/>
+     </StackPanel>
+     <TextBlock x:Name="StatusText" DockPanel.Dock="Left" Text="پیش‌نویس جدید" Foreground="#D8B36C" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Grid Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel Grid.Column="0" Margin="0,0,10,0">
+      <TextBlock Text="تأمین‌کننده / طرف حساب *"/>
+      <DockPanel Margin="0,4,0,0">
+       <Button Content="+ شخص" DockPanel.Dock="Left" Padding="12,7" Margin="8,0,0,0" Click="AddParty_Click"/>
+       <ComboBox x:Name="PartyBox" DisplayMemberPath="Name" SelectedValuePath="Id" Padding="8" SelectionChanged="PartyBox_SelectionChanged"/>
+      </DockPanel>
+     </StackPanel>
+     <StackPanel Grid.Column="1" Margin="10,0">
+      <TextBlock Text="تاریخ فاکتور"/>
+      <DatePicker x:Name="InvoiceDateBox" Margin="0,4,0,0"/>
+     </StackPanel>
+     <Button Grid.Column="2" Content="بارگذاری قبض‌های ورودی" Background="#16865A" Padding="18,9" VerticalAlignment="Bottom" Click="LoadSources_Click"/>
+    </Grid>
+   </StackPanel>
+  </Border>
+
+  <Border Grid.Row="1" Background="#121F19" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,9">
+     <TextBlock Text="۱. قبض‌های باسکول ورودی قابل انتخاب" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <Button Content="انتخاب همه" Margin="12,0,0,0" Padding="10,5" Click="SelectAll_Click"/>
+     <Button Content="لغو انتخاب" Margin="6,0,0,0" Padding="10,5" Click="ClearSelection_Click"/>
+     <Button Content="افزودن انتخاب‌شده‌ها به فاکتور ←" Background="#245B43" Margin="6,0,0,0" Padding="12,5" Click="AddSelected_Click"/>
+     <TextBlock x:Name="SourceCountText" Text="۰ قبض" Foreground="#91A399" VerticalAlignment="Center" Margin="12,0,0,0"/>
+    </StackPanel>
+    <DataGrid x:Name="SourceGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column">
+     <DataGrid.Columns>
+      <DataGridCheckBoxColumn Header="انتخاب" Binding="{Binding IsSelected,Mode=TwoWay}" Width="65"/>
+      <DataGridTextColumn Header="شماره قبض" Binding="{Binding Ticket.DocumentNo}" IsReadOnly="True" Width="150"/>
+      <DataGridTextColumn Header="تاریخ" Binding="{Binding Ticket.DocumentDate}" IsReadOnly="True" Width="150"/>
+      <DataGridTextColumn Header="محصول" Binding="{Binding Ticket.ProductName}" IsReadOnly="True" Width="*"/>
+      <DataGridTextColumn Header="خودرو" Binding="{Binding Ticket.VehicleNo}" IsReadOnly="True" Width="100"/>
+      <DataGridTextColumn Header="ناخالص kg" Binding="{Binding Ticket.GrossKg}" IsReadOnly="True" Width="100"/>
+      <DataGridTextColumn Header="تار kg" Binding="{Binding Ticket.TareKg}" IsReadOnly="True" Width="90"/>
+      <DataGridTextColumn Header="خالص نهایی kg" Binding="{Binding Ticket.NetKg}" IsReadOnly="True" Width="120"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </DockPanel>
+  </Border>
+
+  <Border Grid.Row="2" Background="#121F19" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,9">
+     <TextBlock Text="۲. ریزمحاسبات فاکتور خرید" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <Button Content="حذف ردیف انتخاب‌شده" Margin="12,0,0,0" Padding="10,5" Click="RemoveLine_Click"/>
+     <TextBlock x:Name="LineCountText" Text="۰ ردیف" Foreground="#91A399" VerticalAlignment="Center" Margin="12,0,0,0"/>
+    </StackPanel>
+    <DataGrid x:Name="LinesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CellEditEnding="LinesGrid_CellEditEnding">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="قبض مرجع" Binding="{Binding TicketNo}" IsReadOnly="True" Width="135"/>
+      <DataGridTextColumn Header="محصول" Binding="{Binding ProductName}" IsReadOnly="True" Width="*"/>
+      <DataGridTextColumn Header="وزن خالص مرجع kg" Binding="{Binding SourceNetWeightKg}" IsReadOnly="True" Width="135"/>
+      <DataGridTextColumn Header="افت %" Binding="{Binding LossPercentText,UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+      <DataGridTextColumn Header="افت kg" Binding="{Binding PercentageLossKg}" IsReadOnly="True" Width="90"/>
+      <DataGridTextColumn Header="ضایعات kg" Binding="{Binding WasteKgText,UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+      <DataGridTextColumn Header="وزن قابل پرداخت kg" Binding="{Binding PayableWeightKg}" IsReadOnly="True" Width="135"/>
+      <DataGridTextColumn Header="فی خرید ریال/kg" Binding="{Binding PurchaseRateText,UpdateSourceTrigger=PropertyChanged}" Width="135"/>
+      <DataGridTextColumn Header="مبلغ خام ردیف" Binding="{Binding RawAmountRial}" IsReadOnly="True" Width="145"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </DockPanel>
+  </Border>
+
+  <Grid Grid.Row="3" Margin="0,0,0,10">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="14" Margin="0,0,8,0">
+    <StackPanel>
+     <TextBlock Text="۳. تخفیف، مالیات و هزینه‌ها" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,6,8"><TextBlock Text="نوع تخفیف"/><ComboBox x:Name="DiscountModeBox" Margin="0,4,0,0"><ComboBoxItem Content="مبلغ ریال" Tag="FixedRial"/><ComboBoxItem Content="درصد" Tag="Percentage"/></ComboBox></StackPanel>
+      <StackPanel Grid.Column="1" Margin="6,0,6,8"><TextBlock Text="مقدار تخفیف"/><TextBox x:Name="DiscountValueBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="6,0,0,8"><TextBlock Text="نوع مالیات"/><ComboBox x:Name="VatModeBox" Margin="0,4,0,0"><ComboBoxItem Content="مبلغ ریال" Tag="FixedRial"/><ComboBoxItem Content="درصد" Tag="Percentage"/></ComboBox></StackPanel>
+      <StackPanel Grid.Column="0" Grid.Row="1" Margin="0,0,6,8"><TextBlock Text="مقدار مالیات"/><TextBox x:Name="VatValueBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Grid.Row="1" Margin="6,0,6,8"><TextBlock Text="مبنای مشمول مالیات (ریال)"/><TextBox x:Name="VatBaseBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Grid.Row="1" Margin="6,0,0,8"><TextBlock Text="کرایه (ریال)"/><TextBox x:Name="FreightBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="0" Grid.Row="2" Margin="0,0,6,0"><TextBlock Text="کمیسیون خرید (ریال)"/><TextBox x:Name="CommissionBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="1" Grid.Row="2" Margin="6,0,6,0"><TextBlock Text="هزینه‌های دیگر (ریال)"/><TextBox x:Name="AdditionalCostsBox" Text="0" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Grid.Row="2" Margin="6,0,0,0"><TextBlock Text="مبلغ توافقی اختیاری"/><TextBox x:Name="AgreedFinalBox" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="3" Margin="0,6,0,0"><TextBlock Text="علت مبلغ توافقی (در صورت اختلاف با محاسبه سیستم)"/><TextBox x:Name="AgreementReasonBox" Margin="0,4,0,0"/></StackPanel>
+     </Grid>
+     <TextBlock Text="نرخ مالیات در کد ثابت نیست؛ در حالت درصدی باید مبنای مشمول مالیات را صریحاً وارد کنید." Foreground="#D8B36C" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border Grid.Column="1" Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="14" Margin="8,0,0,0">
+    <StackPanel>
+     <TextBlock Text="۴. خلاصه محاسبات" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+     <TextBlock x:Name="WeightSummaryText" Text="وزن مرجع: —" Foreground="#91A399" Margin="0,2"/>
+     <TextBlock x:Name="BaseAmountText" Text="جمع پایه: —" Margin="0,2"/>
+     <TextBlock x:Name="DiscountText" Text="تخفیف: —" Margin="0,2"/>
+     <TextBlock x:Name="VatText" Text="مالیات: —" Margin="0,2"/>
+     <TextBlock x:Name="CostsText" Text="کرایه/کمیسیون/هزینه‌ها: —" Margin="0,2"/>
+     <TextBlock x:Name="FinalAmountText" Text="مبلغ نهایی: —" FontSize="20" FontWeight="Bold" Foreground="#B4D76D" Margin="0,8,0,0"/>
+     <TextBlock x:Name="BalanceText" Text="مانده فاکتور: —" Foreground="#D8B36C" TextWrapping="Wrap" Margin="0,6,0,0"/>
+     <TextBlock x:Name="PartyAccountText" Text="مانده حساب تأییدشده شخص: —" Foreground="#91A399" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="10"/>
+     <DataGrid x:Name="PaymentRowsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Height="88" Margin="0,6,0,0">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="رسید" Binding="{Binding ReceiptNo}" Width="125"/>
+       <DataGridTextColumn Header="روش" Binding="{Binding PaymentMethod}" Width="100"/>
+       <DataGridTextColumn Header="تخصیص (ریال)" Binding="{Binding AllocatedAmountRial}" Width="120"/>
+       <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="85"/>
+       <DataGridTextColumn Header="چک" Binding="{Binding ChequeNumber}" Width="100"/>
+       <DataGridTextColumn Header="سررسید" Binding="{Binding ChequeDueDate}" Width="120"/>
+      </DataGrid.Columns>
+     </DataGrid>
+     <Button x:Name="ApproveReceiptButton" Content="تأیید رسید انتخاب‌شده" IsEnabled="False" HorizontalAlignment="Left" Margin="0,5,0,0" Padding="10,4" Click="ApproveReceipt_Click"/>
+     <Button x:Name="RefreshPaymentsButton" Content="به‌روزرسانی مانده و پرداخت‌ها" HorizontalAlignment="Left" Margin="0,5,0,0" Padding="10,4" Click="RefreshPayments_Click"/>
+     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+      <Button x:Name="PrintSettlementButton" Content="چاپ رسید تسویه" Padding="10,5" IsEnabled="False" Click="PrintSettlement_Click"/>
+      <Button x:Name="PartyAccountButton" Content="گردش حساب شخص" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="PartyAccount_Click"/>
+     </StackPanel> 
+     <TextBlock x:Name="CalculationErrorText" Foreground="#FF8B83" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+
+  <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Left">
+   <Button x:Name="CalculateButton" Content="محاسبه مجدد" Padding="14,9" Click="Calculate_Click"/>
+   <Button x:Name="SaveDraftButton" Content="ذخیره پیش‌نویس" Background="#245B43" Padding="16,9" Margin="8,0,0,0" Click="SaveDraft_Click"/>
+   <Button x:Name="SubmitButton" Content="ارسال برای تأیید مدیر" Padding="16,9" Margin="8,0,0,0" IsEnabled="False" Click="Submit_Click"/>
+   <Button x:Name="ApproveButton" Content="تأیید مدیر" Background="#16865A" Padding="16,9" Margin="8,0,0,0" IsEnabled="False" Click="Approve_Click"/>
+   <Button x:Name="AddPaymentButton" Content="+ پرداخت / چک" Padding="16,9" Margin="8,0,0,0" IsEnabled="False" Click="AddPayment_Click"/>
+   <Button Content="بستن" Padding="16,9" Margin="8,0,0,0" Click="Close_Click"/>
+  </StackPanel>
+ </Grid>
+</Window>

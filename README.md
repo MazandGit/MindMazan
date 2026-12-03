@@ -22,7 +22,7 @@ Financial operations system
     dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj -c Release
     dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj -c Release -p:PlatformTarget=x64
 
-GitHub Actions روی Windows Server 2022، 9 تست دامنه را PASS کرده و WPF x64 را Build کرده است. این نتیجه تست Windows 8.1 واقعی نیست.
+GitHub Actions روی Windows Server 2022، 22 تست دامنه را PASS کرده و WPF x64 را Build کرده است. این نتیجه تست Windows 8.1 واقعی نیست.
 
 ## Installer Foundation Alpha
 Workflow ساخت Installer در پوشه .github/workflows قرار دارد. آخرین Artifact و شواهد Build در docs/PROJECT_STATUS.md ثبت شده‌اند. Artifactهای GitHub Actions زمان‌دارند و جایگزین Release دائمی نیستند.
@@ -37,3 +37,17 @@ Workflow ساخت Installer در پوشه .github/workflows قرار دارد. �
 
 ## داده و امنیت
 هیچ داده عملیاتی واقعی در Seed قرار نگرفته است. فایل‌های Excel واقعی، رمزها، کلیدهای خصوصی و دیتابیس عملیاتی نباید وارد Git شوند.
+
+
+## Executive Command Center — implementation branch
+The branch `feature/executive-command-center` introduces the approved native-WPF dual-display foundation:
+- Independent read-only TV Wall window with 10-second default rotation.
+- Automatic secondary-screen detection, auto-open on the second display, hot-plug fallback and single-screen preview.
+- PUBLIC and manager-gated MANAGEMENT display profiles.
+- Persisted page/provider settings and versioned widget layouts in local SQLite.
+- Native WPF Widget Designer: Grid + Pixel canvas, drag/resize, precise properties, snapping, overlap validation, undo/redo, preview, draft/publish and previous-version restore.
+- Initial live widget catalog for real weighbridge/operations aggregates and cached market quotes; other operational pages remain explicitly unavailable until their Ledgers exist.
+- Optional NerkhAra, Tabloo and Frankfurter v2 readers with local quote cache, source/fetch timestamps and explicit IRT/IRR units.
+- Anonymous HTTPS JSON custom-provider adapter with TLS 1.2, bounded responses and private/reserved destination checks.
+
+This is an incremental development build, not a completed production dashboard. The initial widget designer is implemented on this branch. Mixed-DPI Windows 8.1 hardware acceptance, full operational Ledger pages, custom API secret vault, developer asymmetric key recovery and threshold approval engine remain pending. Do not treat unimplemented pages as operational financial reports.

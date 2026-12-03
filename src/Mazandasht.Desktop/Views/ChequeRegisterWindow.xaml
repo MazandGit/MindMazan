@@ -1,0 +1,23 @@
+<Window x:Class="Mazandasht.Desktop.Views.ChequeRegisterWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="دفتر چک‌ها" Width="1320" Height="850" MinWidth="1000" MinHeight="650" WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+ <Border Grid.Row="0" Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="14" Margin="0,0,0,10"><DockPanel>
+ <StackPanel><TextBlock Text="دفتر چک‌های پرداختنی و دریافتنی" FontSize="22" FontWeight="Bold"/><TextBlock Text="چرخه وضعیت چک‌ها با ثبت تاریخچه و کنترل مدیر" Foreground="#91A399" Margin="0,4,0,0"/></StackPanel>
+ <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+ <TextBlock Text="جهت" VerticalAlignment="Center" Margin="0,0,6,0"/><ComboBox x:Name="DirectionFilter" Width="145" SelectedIndex="0" Margin="0,0,10,0" SelectionChanged="Filter_Changed"><ComboBoxItem Content="همه" Tag=""/><ComboBoxItem Content="پرداختنی" Tag="PAYABLE"/><ComboBoxItem Content="دریافتنی" Tag="RECEIVABLE"/></ComboBox>
+ <TextBlock Text="وضعیت" VerticalAlignment="Center" Margin="0,0,6,0"/><ComboBox x:Name="StatusFilter" Width="170" SelectedIndex="0" Margin="0,0,10,0" SelectionChanged="Filter_Changed"><ComboBoxItem Content="همه" Tag=""/><ComboBoxItem Content="صادرشده" Tag="ISSUED"/><ComboBoxItem Content="دریافت‌شده" Tag="RECEIVED"/><ComboBoxItem Content="واگذار‌شده" Tag="DEPOSITED"/><ComboBoxItem Content="ظهرنویسی‌شده" Tag="ENDORSED"/><ComboBoxItem Content="پاس‌شده" Tag="CLEARED"/><ComboBoxItem Content="برگشتی" Tag="BOUNCED"/></ComboBox><Button Content="تازه‌سازی" Padding="14,7" Click="Refresh_Click"/>
+ </StackPanel></DockPanel></Border>
+ <Border Grid.Row="1" Background="#121F19" BorderBrush="#294238" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
+ <DataGrid x:Name="ChequeGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"><DataGrid.Columns>
+ <DataGridTextColumn Header="شناسه" Binding="{Binding Id}" Width="70"/><DataGridTextColumn Header="جهت" Binding="{Binding DirectionLabel}" Width="100"/>
+ <DataGridTextColumn Header="شماره چک" Binding="{Binding ChequeNumber}" Width="125"/><DataGridTextColumn Header="شناسه صیادی" Binding="{Binding SayadId}" Width="150"/>
+ <DataGridTextColumn Header="بانک" Binding="{Binding BankName}" Width="120"/><DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="*"/>
+ <DataGridTextColumn Header="مبلغ (ریال)" Binding="{Binding AmountRial}" Width="140"/><DataGridTextColumn Header="تاریخ صدور" Binding="{Binding IssueDate}" Width="125"/>
+ <DataGridTextColumn Header="سررسید" Binding="{Binding DueDate}" Width="125"/><DataGridTextColumn Header="وضعیت" Binding="{Binding StatusLabel}" Width="125"/>
+ <DataGridTextColumn Header="رسید مرجع" Binding="{Binding ReceiptNo}" Width="140"/>
+ </DataGrid.Columns></DataGrid></Border>
+ <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
+ <Button Content="واگذاری به بانک" Padding="15,9" Click="Deposit_Click"/><Button Content="ظهرنویسی" Padding="15,9" Margin="8,0,0,0" Click="Endorse_Click"/>
+ <Button Content="ثبت پاس / وصول" Background="#16865A" Padding="15,9" Margin="8,0,0,0" Click="Clear_Click"/><Button Content="ثبت برگشت چک" Background="#8C3D39" Padding="15,9" Margin="8,0,0,0" Click="Bounce_Click"/><Button Content="بستن" Padding="15,9" Margin="8,0,0,0" Click="Close_Click"/>
+ </StackPanel></Grid>
+</Window>

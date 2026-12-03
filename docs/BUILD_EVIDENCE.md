@@ -21,3 +21,23 @@ https://github.com/MazandGit/Mazandasht/actions/runs/46274481586/artifacts/15315
 
 ## Scope
 This is a Foundation Alpha installer. It is not the final accounting/sorting product. It has not been installed or executed on a real Windows 8.1 x64 machine. Windows Server 2022 CI success is only evidence of restore, test, compile and packaging.
+
+---
+
+## شاخه `feature/executive-command-center` — اجرای ۱ دسامبر ۲۰۲۶
+
+- Commit tested: `cae45211f8d8c7a986b798fee9154265b44ecdf6`
+- Workflow: GitHub Actions `46588586740`
+- Job: `build-and-test` — **success**
+- Restore: success
+- Test domain library: success
+- Build desktop x64: success
+- Upload desktop build artifact: success
+
+این نتیجه، موفقیت تست‌های کتابخانه Domain و کامپایل نسخه دسکتاپ x64 را ثابت می‌کند؛ به‌تنهایی تست پذیرش میدانی روی داده واقعی، چاپگر واقعی، تلویزیون 4K یا عملیات حسابداری دوبل‌انتری را ثابت نمی‌کند.
+## Final code verification — ۱ دسامبر ۲۰۲۶
+
+- Commit tested: `37835a7ba7ea244c083a56f48d3e0f12e79db9c5`
+- GitHub Actions run: `46590039968` — success
+- Restore, Domain library tests, Desktop x64 build and artifact upload: all successful.
+- This validates compilation and the current automated test suite, not a live operational acceptance test against the customer's production database or printer.

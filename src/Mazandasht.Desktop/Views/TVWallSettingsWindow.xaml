@@ -1,0 +1,106 @@
+<Window x:Class="Mazandasht.Desktop.Views.TVWallSettingsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="تنظیمات Executive TV Wall" Width="760" Height="820" MinWidth="680" MinHeight="700"
+ WindowStartupLocation="CenterOwner" Background="#0B1015" Foreground="#EAF0F2"
+ FlowDirection="RightToLeft" FontFamily="Tahoma">
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Grid.Row="0" Margin="0,0,0,16">
+   <TextBlock Text="تنظیمات نمایشگر مدیریتی" FontSize="23" FontWeight="Bold"/>
+   <TextBlock Text="چیدمان و منابع نمایش فقط‌خواندنی؛ بدون اثر بر اسناد عملیاتی" Foreground="#91A1AB" Margin="0,6,0,0"/>
+  </StackPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+   <StackPanel>
+    <Border Background="#CC141F27" BorderBrush="#664D606D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="زمان‌بندی صفحات" FontSize="16" FontWeight="SemiBold"/>
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+       <TextBlock Text="فاصله چرخش (ثانیه)" VerticalAlignment="Center" Margin="0,0,12,0"/>
+       <ComboBox x:Name="RotationBox" Width="110"/>
+       <CheckBox x:Name="AutoRotateBox" Content="چرخش خودکار" Margin="20,0,0,0" VerticalAlignment="Center"/>
+      </StackPanel>
+     </StackPanel>
+    </Border>
+    <Border Background="#141F27" BorderBrush="#34434E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="بازه زمانی پیش‌فرض داشبورد" FontSize="16" FontWeight="SemiBold"/>
+      <TextBlock Text="این بازه هنگام بازشدن نمایشگر دوم فعال می‌شود؛ در خود TV Wall نیز می‌توان بازه موقت را تغییر داد." Foreground="#91A1AB" FontSize="10" Margin="0,5,0,10" TextWrapping="Wrap"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock Text="بازه پیش‌فرض" Foreground="#91A1AB"/>
+        <ComboBox x:Name="DefaultDateRangeBox" Margin="0,5,0,0">
+         <ComboBoxItem Content="امروز" Tag="TODAY"/>
+         <ComboBoxItem Content="دیروز" Tag="YESTERDAY"/>
+         <ComboBoxItem Content="۷ روز اخیر" Tag="LAST_7_DAYS"/>
+         <ComboBoxItem Content="هفته جاری" Tag="THIS_WEEK"/>
+         <ComboBoxItem Content="هفته گذشته" Tag="LAST_WEEK"/>
+         <ComboBoxItem Content="ماه جاری" Tag="THIS_MONTH"/>
+         <ComboBoxItem Content="ماه گذشته" Tag="LAST_MONTH"/>
+         <ComboBoxItem Content="ابتدای دوره تا امروز" Tag="PERIOD_TO_DATE"/>
+        </ComboBox>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Margin="8,0,0,0">
+        <TextBlock Text="تاریخ ابتدای دوره عملیاتی" Foreground="#91A1AB"/>
+        <DatePicker x:Name="PeriodStartDateBox" Margin="0,5,0,0"/>
+       </StackPanel>
+      </Grid>
+      <TextBlock Text="تاریخ شروع دوره مالی/عملیاتی را مطابق سیاست واقعی مجموعه انتخاب کنید؛ نرم‌افزار سال مالی را حدس نمی‌زند." Foreground="#D8B36C" FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Background="#141F27" BorderBrush="#34434E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="صفحات فعال" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+      <UniformGrid Columns="3">
+       <CheckBox x:Name="OpsBox" Content="عملیات زنده"/>
+       <CheckBox x:Name="SortingBox" Content="سورتینگ"/>
+       <CheckBox x:Name="PartnerBox" Content="همکاران و فروش"/>
+       <CheckBox x:Name="FinanceBox" Content="مالی و نقدینگی"/>
+       <CheckBox x:Name="InventoryBox" Content="انبار و سبد"/>
+       <CheckBox x:Name="ChequesBox" Content="چک‌ها"/>
+       <CheckBox x:Name="WorkforceBox" Content="کارکنان"/>
+       <CheckBox x:Name="RiceBox" Content="شالی و برنج"/>
+       <CheckBox x:Name="MarketBox" Content="بازار بیرونی"/>
+      </UniformGrid>
+     </StackPanel>
+    </Border>
+    <Border Background="#141F27" BorderBrush="#34434E" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="اتصال منابع بازار" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+      <UniformGrid Columns="2">
+       <CheckBox x:Name="NerkhAraBox" Content="NerkhAra"/>
+       <CheckBox x:Name="FrankfurterBox" Content="Frankfurter"/>
+       <CheckBox x:Name="TablooBox" Content="Tabloo"/>
+       <CheckBox x:Name="CustomBox" Content="منبع اختصاصی HTTPS"/>
+      </UniformGrid>
+      <TextBlock Text="آدرس HTTPS منبع اختصاصی (بدون API Key در این نسخه)" Foreground="#91A1AB" Margin="0,12,0,5"/>
+      <TextBox x:Name="CustomEndpointBox"/>
+      <Grid Margin="0,10,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,8,0">
+        <TextBlock Text="مسیر JSON قیمت" Foreground="#91A1AB"/>
+        <TextBox x:Name="CustomPricePathBox" Margin="0,5,0,0"/>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Margin="8,0,0,0">
+        <TextBlock Text="مسیر JSON زمان" Foreground="#91A1AB"/>
+        <TextBox x:Name="CustomTimestampPathBox" Margin="0,5,0,0"/>
+       </StackPanel>
+      </Grid>
+      <Grid Margin="0,10,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel Grid.Column="0" Margin="0,0,6,0"><TextBlock Text="نماد" Foreground="#91A1AB"/><TextBox x:Name="CustomSymbolBox" Margin="0,5,0,0"/></StackPanel>
+       <StackPanel Grid.Column="1" Margin="6,0,6,0"><TextBlock Text="نام نمایشی" Foreground="#91A1AB"/><TextBox x:Name="CustomNameBox" Margin="0,5,0,0"/></StackPanel>
+       <StackPanel Grid.Column="2" Margin="6,0,0,0"><TextBlock Text="واحد" Foreground="#91A1AB"/><TextBox x:Name="CustomUnitBox" Margin="0,5,0,0"/></StackPanel>
+      </Grid>
+      <TextBlock Text="منبع اختصاصی فعلاً فقط JSON عمومی HTTPS را می‌پذیرد؛ API Key و Header محرمانه هنوز پشتیبانی نمی‌شود." Foreground="#D8B36C" FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,16,0,0">
+   <Button Content="ذخیره تنظیمات" Background="#16865A" Padding="22,10" Click="Save_Click"/>
+   <Button Content="انصراف" Margin="8,0,0,0" Click="Cancel_Click"/>
+  </StackPanel>
+ </Grid>
+</Window>

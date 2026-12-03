@@ -79,12 +79,31 @@ CREATE TABLE IF NOT EXISTS AuditEvents(
  Id INTEGER PRIMARY KEY AUTOINCREMENT, ActorUserId INTEGER NULL, Action TEXT NOT NULL,
  EntityType TEXT NOT NULL, EntityId TEXT, EventAt TEXT NOT NULL, Details TEXT,
  FOREIGN KEY(ActorUserId) REFERENCES AppUsers(Id));
+CREATE TABLE IF NOT EXISTS WeighTicketRounding(
+ DocumentId INTEGER PRIMARY KEY, NetBeforeRoundingKg TEXT NOT NULL,
+ RoundingMode TEXT NOT NULL, RoundingDirection TEXT NOT NULL,
+ DecimalPlaces INTEGER NOT NULL DEFAULT 3, StepKg TEXT NOT NULL DEFAULT '1',
+ FOREIGN KEY(DocumentId) REFERENCES WeighTickets(DocumentId) ON DELETE RESTRICT);
+CREATE TABLE IF NOT EXISTS DashboardLayouts(
+ LayoutKey TEXT PRIMARY KEY, DisplayKey TEXT NOT NULL, PageId TEXT NOT NULL, PrivacyProfile TEXT NOT NULL,
+ SchemaVersion INTEGER NOT NULL, WidthPx INTEGER NOT NULL, HeightPx INTEGER NOT NULL,
+ GridStepX INTEGER NOT NULL, GridStepY INTEGER NOT NULL, SnapEnabled INTEGER NOT NULL DEFAULT 1,
+ PreventOverlap INTEGER NOT NULL DEFAULT 1, DraftJson TEXT NOT NULL, PublishedJson TEXT NULL,
+ PublishedVersion INTEGER NOT NULL DEFAULT 0, UpdatedAt TEXT NOT NULL, UpdatedBy INTEGER NOT NULL,
+ FOREIGN KEY(UpdatedBy) REFERENCES AppUsers(Id));
+CREATE TABLE IF NOT EXISTS DashboardLayoutVersions(
+ Id INTEGER PRIMARY KEY AUTOINCREMENT, LayoutKey TEXT NOT NULL, VersionNo INTEGER NOT NULL,
+ LayoutJson TEXT NOT NULL, CreatedAt TEXT NOT NULL, CreatedBy INTEGER NOT NULL,
+ FOREIGN KEY(LayoutKey) REFERENCES DashboardLayouts(LayoutKey) ON DELETE CASCADE,
+ FOREIGN KEY(CreatedBy) REFERENCES AppUsers(Id), UNIQUE(LayoutKey,VersionNo));
+CREATE INDEX IF NOT EXISTS IX_DashboardLayoutVersions_KeyVersion ON DashboardLayoutVersions(LayoutKey,VersionNo DESC);
 CREATE INDEX IF NOT EXISTS IX_Documents_Status_Date ON Documents(Status, DocumentDate);
 CREATE INDEX IF NOT EXISTS IX_Parties_Name ON Parties(Name);
 ";
                 using (var cmd = new SQLiteCommand(sql, c)) cmd.ExecuteNonQuery();
                 SeedCatalogs(c);
             }
+            // Invoice schema migration requires a read-only preview and explicit manager approval.
         }
 
         private static void SeedCatalogs(SQLiteConnection c)

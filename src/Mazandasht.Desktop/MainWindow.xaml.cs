@@ -4,11 +4,14 @@ using System.Windows;
 using Microsoft.Win32;
 using System.Windows.Controls;
 using Mazandasht.Desktop.Services;
+using Mazandasht.Core.Domain;
 
 namespace Mazandasht.Desktop
 {
     public partial class MainWindow : Window
     {
+        private Views.TVWallWindow _tvWallWindow;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -25,6 +28,40 @@ namespace Mazandasht.Desktop
             ResetDatabaseButton.Visibility = Session.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        private void EnsureInvoiceSchema()
+        {
+            if (InvoiceSchemaService.IsCurrent) return;
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("ساختار فاکتور، رسید و چک هنوز با تأیید مدیر نصب نشده است. امکانات پایه برنامه در دسترس می‌ماند.",
+                    "مهاجرت در انتظار مدیر", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            string preview = InvoiceSchemaService.GetMigrationPreview();
+            var answer = MessageBox.Show(preview + "\n\nآیا اکنون Backup محلی ساخته و مهاجرت افزایشی اعمال شود؟",
+                "پیش‌نمایش و تأیید مهاجرت", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes) return;
+            try
+            {
+                InvoiceSchemaService.Initialize();
+                MessageBox.Show("مهاجرت ساختار با موفقیت انجام شد. قبض‌های تاریخی همچنان طبقه‌بندی‌نشده هستند.",
+                    "مهاجرت موفق", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("مهاجرت انجام نشد؛ ساختار قبلی حفظ شده و در صورت وجود داده، Backup قبل از تغییر ایجاد شده است.\n\n" + ex.Message,
+                    "خطای مهاجرت", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private bool RequireInvoiceSchema()
+        {
+            if (InvoiceSchemaService.IsCurrent) return true;
+            MessageBox.Show("این ماژول به مهاجرت ساختار نیاز دارد. مدیر باید ابتدا پیش‌نمایش مهاجرت را بررسی و تأیید کند.",
+                "ماژول هنوز فعال نشده", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
         private static string PersianToday()
         {
             var pc = new PersianCalendar();
@@ -34,6 +71,7 @@ namespace Mazandasht.Desktop
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            EnsureInvoiceSchema();
             LoadDashboard();
             LoadParties();
             LoadBanks();
@@ -41,6 +79,8 @@ namespace Mazandasht.Desktop
             LoadProducts();
             LoadWeighTickets();
             LoadPendingDocuments();
+            if (DisplayTopologyService.GetSecondaryScreen() != null)
+                OpenTvWall_Click(this, new RoutedEventArgs());
         }
 
         private void HidePanels()
@@ -128,22 +168,34 @@ namespace Mazandasht.Desktop
             ShowPage("دفتر باسکول", WeighPanel);
             LoadWeighTickets();
         }
-        private void NavPurchase_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
-        private void NavSales_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("فروش و فاکتور", "فاکتور فروش، اقلام و گریدها، قیمت، تخفیف، کرایه، کمیسیون، صافی و تسویه مشتری."); }
+        private void NavPurchase_Click(object sender, RoutedEventArgs e) { OpenPurchaseInvoice(); }
+        private void NavSales_Click(object sender, RoutedEventArgs e) { OpenSalesInvoice(); }
         private void NavSorting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
         private void NavInventory_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("انبار", "دفتر گردش موجودی، ورود/خروج، انتقال، تعدیل مجاز و موجودی به تفکیک محصول و Batch."); }
         private void NavBaskets_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
-        private void NavCheques_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("چک‌ها", "ثبت چک دریافتی/پرداختی، سررسید، واگذاری، وصول، پاس، برگشت و پیوند با تسویه."); }
+        private void NavCheques_Click(object sender, RoutedEventArgs e) { OpenChequeRegister(); }
         private void NavAccounting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
         private void NavReports_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
+        {
+            if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
+            {
+                MessageBox.Show("دسترسی به گزارش‌های مالی و عملکردی فقط برای مدیر مجاز است.",
+                    "کنترل دسترسی", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var window = new Views.SellerPerformanceWindow { Owner = this };
+            window.ShowDialog();
+        }
+
+        private void NavWidgetDesigner_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new Views.WidgetDesignerWindow { Owner = this };
+            window.ShowDialog();
+        }
 
         private void QuickAdd_Click(object sender, RoutedEventArgs e)
         {
@@ -152,6 +204,9 @@ namespace Mazandasht.Desktop
             if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
             else if (actions.SelectedAction == "PRODUCT") OpenProductQuickAdd();
             else if (actions.SelectedAction == "WEIGH") OpenWeighTicket();
+            else if (actions.SelectedAction == "PURCHASE") OpenPurchaseInvoice();
+            else if (actions.SelectedAction == "SALES") OpenSalesInvoice();
+            else if (actions.SelectedAction == "CHEQUES") OpenChequeRegister();
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
         }
 
@@ -165,6 +220,36 @@ namespace Mazandasht.Desktop
                 MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
+        }
+
+        private void OpenPurchaseInvoice()
+        {
+            if (!RequireInvoiceSchema()) return;
+            var dialog = new Views.PurchaseInvoiceWindow { Owner = this };
+            dialog.ShowDialog();
+            LoadWeighTickets();
+            LoadDashboard();
+        }
+
+        private void OpenSalesInvoice()
+        {
+            if (!RequireInvoiceSchema()) return;
+            var dialog = new Views.SalesInvoiceWindow { Owner = this };
+            dialog.ShowDialog();
+            LoadWeighTickets();
+            LoadDashboard();
+        }
+
+        private void OpenChequeRegister()
+        {
+            if (!RequireInvoiceSchema()) return;
+            if (!(Session.IsAdministrator || string.Equals(Session.Role, "MANAGER", StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("دسترسی به دفتر چک‌ها فقط برای مدیر مجاز است.", "دسترسی محدود", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var dialog = new Views.ChequeRegisterWindow { Owner = this };
+            dialog.ShowDialog();
         }
 
         private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }
@@ -312,6 +397,37 @@ namespace Mazandasht.Desktop
                 BackupStatusText.Text = "پشتیبان معتبر ایجاد شد: " + result.FilePath + " | SHA-256: " + result.Sha256;
             }
             catch (Exception ex) { BackupStatusText.Text = "پشتیبان‌گیری ناموفق: " + ex.Message; }
+        }
+
+        private void OpenTvWall_Click(object sender, RoutedEventArgs e)
+        {
+            if (_tvWallWindow != null)
+            {
+                if (_tvWallWindow.IsVisible) { _tvWallWindow.Activate(); return; }
+                _tvWallWindow = null;
+            }
+
+            var window = new Views.TVWallWindow { Owner = this };
+            var secondary = DisplayTopologyService.GetSecondaryScreen();
+            if (secondary != null)
+            {
+                DisplayTopologyService.PlaceOnScreen(window, secondary);
+            }
+            else
+            {
+                if (MessageBox.Show("نمایشگر دوم شناسایی نشد. آیا پنجره پیش‌نمایش TV Wall روی نمایشگر اصلی باز شود؟",
+                    "نمایشگر دوم", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+                    return;
+                window.Topmost = false;
+                window.WindowState = WindowState.Normal;
+                window.Width = 1280;
+                window.Height = 720;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
+            _tvWallWindow = window;
+            _tvWallWindow.Closed += delegate { _tvWallWindow = null; };
+            _tvWallWindow.Show();
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
