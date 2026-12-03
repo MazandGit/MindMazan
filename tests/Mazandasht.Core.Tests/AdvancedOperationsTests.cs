@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Mazandasht.Core.Domain;
+using Mazandasht.Desktop.Services;
 using NUnit.Framework;
 
 namespace Mazandasht.Core.Tests
