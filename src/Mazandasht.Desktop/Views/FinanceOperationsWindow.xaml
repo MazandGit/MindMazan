@@ -29,7 +29,7 @@
       <StackPanel Margin="0,0,10,8"><TextBlock Text="مبلغ ریال"/><TextBox x:Name="ExpenseAmountBox" Width="150" Text="0"/></StackPanel>
       <StackPanel Margin="0,0,10,8"><TextBlock Text="روش پرداخت"/><ComboBox x:Name="PaymentMethodBox" Width="180"><ComboBoxItem Content="پرداخت‌نشده" Tag="UNPAID"/><ComboBoxItem Content="نقدی" Tag="CASH"/><ComboBoxItem Content="انتقال بانکی" Tag="BANK_TRANSFER"/></ComboBox></StackPanel>
       <StackPanel Margin="0,0,10,8"><TextBlock Text="حساب بانکی (برای انتقال)"/><ComboBox x:Name="BankAccountBox" Width="220" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
-      <StackPanel Margin="0,0,10,8"><TextBlock Text="مرکز هزینه"/><TextBox x:Name="CostCenterBox" Width="150"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="مرکز هزینه"/><ComboBox x:Name="CostCenterBox" Width="190" DisplayMemberPath="Title" SelectedValuePath="Code"/></StackPanel>
       <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت هزینه" Click="CreateExpense_Click" Background="#087A43" Padding="18,9"/></StackPanel>
      </WrapPanel>
      <TextBlock Grid.Row="1" Text="هزینه‌ای که از عایدی یک محموله کسر می‌شود، باید در خود فاکتور فروش ثبت شود و در این دفتر به‌عنوان هزینه جاری شرکت دوباره شمرده نمی‌شود." Foreground="#F0B94B" TextWrapping="Wrap" VerticalAlignment="Top"/>
