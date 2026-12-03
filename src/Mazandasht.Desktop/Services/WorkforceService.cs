@@ -69,15 +69,6 @@ namespace Mazandasht.Desktop.Services
         public int OvertimeMinutes { get; set; }
     }
 
-    public sealed class WorkforceOverheadRow
-    {
-        public int Id { get; set; }
-        public string ExpenseCode { get; set; }
-        public long AmountRial { get; set; }
-        public string Driver { get; set; }
-        public long DistributedRial { get; set; }
-    }
-
     /// <summary>Daily attendance and work allocation are deliberately separate ledgers.</summary>
     public static class WorkforceService
     {
