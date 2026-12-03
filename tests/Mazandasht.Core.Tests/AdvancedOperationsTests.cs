@@ -72,8 +72,10 @@ namespace Mazandasht.Core.Tests
                 2000000L, 1000000L, 92000000L);
             Assert.That(result.DeclaredAmountRial, Is.EqualTo(100000000L));
             Assert.That(result.SystemCalculatedGrossRial, Is.EqualTo(112000000L));
-            Assert.That(result.SystemCalculatedNetRial, Is.EqualTo(92000000L));
-            Assert.That(result.NetVarianceRial, Is.EqualTo(0L));
+            Assert.That(result.CommissionRial, Is.EqualTo(5600000L));
+            Assert.That(result.SystemCalculatedNetRial, Is.EqualTo(103400000L));
+            Assert.That(result.DeclaredNetRial, Is.EqualTo(92000000L));
+            Assert.That(result.NetVarianceRial, Is.EqualTo(-11400000L));
         }
 
         [Test]

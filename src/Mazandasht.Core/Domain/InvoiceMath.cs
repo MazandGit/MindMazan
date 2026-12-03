@@ -85,8 +85,8 @@ namespace Mazandasht.Core.Domain
                 throw new ArgumentOutOfRangeException("Amounts cannot be negative.");
             ValidatePercent(commissionPercent, nameof(commissionPercent));
             long commission = checked((long)decimal.Round(
-                declaredAmountRial * commissionPercent / 100m, 0, MidpointRounding.AwayFromZero));
-            long systemNet = checked(declaredAmountRial - commission - transportRial - miscellaneousRial);
+                systemCalculatedGrossRial * commissionPercent / 100m, 0, MidpointRounding.AwayFromZero));
+            long systemNet = checked(systemCalculatedGrossRial - commission - transportRial - miscellaneousRial);
             long variance = declaredNetRial - systemNet;
             decimal variancePercent = systemNet == 0 ? 0m : variance * 100m / Math.Abs((decimal)systemNet);
             return new SaleSettlementAnalysis {

@@ -25,6 +25,7 @@ namespace Mazandasht.Desktop.Services
         public int StableSamples { get; set; }
         public decimal StableToleranceKg { get; set; }
         public string DeviceCode { get; set; }
+        public string ProtocolName { get; set; }
 
         public WeighbridgeProtocolProfile CreateProfile()
         {
@@ -50,19 +51,20 @@ namespace Mazandasht.Desktop.Services
                 return new WeighbridgeSettings {
                     Enabled = GetBool(c, "Weighbridge.Enabled", false),
                     PortName = Get(c, "Weighbridge.PortName", "COM1"),
-                    BaudRate = GetInt(c, "Weighbridge.BaudRate", 9600),
+                    BaudRate = GetInt(c, "Weighbridge.BaudRate", 2400),
                     DataBits = GetInt(c, "Weighbridge.DataBits", 8),
                     ParityName = Get(c, "Weighbridge.Parity", "None"),
                     StopBitsName = Get(c, "Weighbridge.StopBits", "One"),
                     EncodingName = Get(c, "Weighbridge.Encoding", "ASCII"),
-                    RegexPattern = Get(c, "Weighbridge.Regex", @"(?<weight>[0-9۰-۹٠-٩,\.]+)"),
+                    RegexPattern = Get(c, "Weighbridge.Regex", @"(?<weight>[+-]?[0-9۰-۹٠-٩]+(?:[.,][0-9۰-۹٠-٩]+)?)"),
                     WeightGroupName = Get(c, "Weighbridge.WeightGroup", "weight"),
                     StableToken = Get(c, "Weighbridge.StableToken", ""),
                     DecimalSeparator = Get(c, "Weighbridge.DecimalSeparator", "."),
                     UnitMultiplierToKg = GetDecimal(c, "Weighbridge.UnitMultiplierToKg", 1m),
                     StableSamples = GetInt(c, "Weighbridge.StableSamples", 3),
                     StableToleranceKg = GetDecimal(c, "Weighbridge.StableToleranceKg", 0.1m),
-                    DeviceCode = Get(c, "Weighbridge.DeviceCode", "SCALE-01")
+                    DeviceCode = Get(c, "Weighbridge.DeviceCode", "KTE-TETA10A"),
+                    ProtocolName = Get(c, "Weighbridge.ProtocolName", "Yaohua")
                 };
             }
         }
@@ -106,6 +108,7 @@ namespace Mazandasht.Desktop.Services
                 Put(c, tx, "Weighbridge.StableSamples", settings.StableSamples.ToString(CultureInfo.InvariantCulture));
                 Put(c, tx, "Weighbridge.StableToleranceKg", settings.StableToleranceKg.ToString(CultureInfo.InvariantCulture));
                 Put(c, tx, "Weighbridge.DeviceCode", settings.DeviceCode.Trim());
+                Put(c, tx, "Weighbridge.ProtocolName", (settings.ProtocolName ?? "Yaohua").Trim());
                 tx.Commit();
             }
         }
