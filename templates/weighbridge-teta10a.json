@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "profileKey": "KTE-TETA10A-YAOHUA-2400-N-8-1",
+  "displayName": "K.T.E.Co TETA 10-A",
+  "enabled": false,
+  "connection": {
+    "transport": "serial",
+    "portName": null,
+    "baudRate": 2400,
+    "parity": "None",
+    "dataBits": 8,
+    "stopBits": "One",
+    "encoding": "ASCII"
+  },
+  "protocol": {
+    "outputFormat": "Yaohua",
+    "parserStatus": "awaiting-raw-capture",
+    "regexPattern": null,
+    "weightGroupName": "weight",
+    "stableToken": null,
+    "decimalSeparator": ".",
+    "unitMultiplierToKg": 1
+  },
+  "stability": {
+    "method": "consecutive-samples",
+    "stableSamples": 3,
+    "toleranceKg": 0.1
+  },
+  "safety": {
+    "readOnly": true,
+    "sendZeroCommand": false,
+    "sendTareCommand": false,
+    "createTicketOnRead": false
+  },
+  "unknowns": [
+    "physical-interface",
+    "connector-pinout",
+    "windows-com-port",
+    "raw-frame-format",
+    "stable-flag",
+    "gross-or-net",
+    "line-terminator",
+    "transmission-mode"
+  ],
+  "notes": "Values for serial framing and Yaohua format are transcribed from the owner's front-panel photo. Parser and physical connection remain unverified."
+}
