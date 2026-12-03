@@ -50,6 +50,26 @@ namespace Mazandasht.Core.Tests
         }
 
         [Test]
+        public void RollbackRestoresPreviousSchemaAndCreatesVerifiedSafetyBackup()
+        {
+            MigrationRunner.ApplyPending(_databasePath,
+                version => BackupService.CreateMigrationBackup(_databasePath, version).FilePath);
+            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(4));
+
+            string migrationBackupFolder = Path.Combine(_folder, "MigrationBackups");
+            string safetyBackup = MigrationRunner.RollbackLastMigrationForTests(
+                _databasePath,
+                migrationBackupFolder,
+                () => BackupService.CreateMigrationBackup(_databasePath, 99).FilePath);
+
+            Assert.That(File.Exists(safetyBackup), Is.True);
+            Assert.That(BackupService.VerifyDatabase(safetyBackup), Is.True);
+            Assert.That(BackupService.VerifyDatabase(_databasePath), Is.True);
+            Assert.That(MigrationRunner.GetCurrentVersion(_databasePath), Is.EqualTo(3));
+            Assert.That(File.Exists(_databasePath + ".rollback-required"), Is.True);
+        }
+
+        [Test]
         public void ExistingLegacyDatabaseIsBackedUpBeforeBaselineMigration()
         {
             using (var connection = new System.Data.SQLite.SQLiteConnection("Data Source=" + _databasePath + ";Version=3;"))

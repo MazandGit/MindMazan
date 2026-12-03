@@ -60,7 +60,10 @@ namespace Mazandasht.Desktop.Services
             using (var connection = Open(fullPath))
             {
                 ValidateAppliedScripts(connection);
+                ValidateMigrationSequence(connection);
                 result.PreviousVersion = GetCurrentVersion(connection);
+                if (result.PreviousVersion > Definitions.Max(x => x.Version))
+                    throw new InvalidOperationException("نسخه دیتابیس از این نسخه نرم‌افزار جدیدتر است؛ اجرای نسخه قدیمی‌تر متوقف شد.");
                 foreach (var migration in Definitions)
                 {
                     int current = GetCurrentVersion(connection);
@@ -163,10 +166,23 @@ VALUES(@v,@n,@t,@h)", connection, transaction))
             if (!string.Equals(fullPath, Path.GetFullPath(Database.DatabasePath), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Rollback فقط برای دیتابیس فعال برنامه مجاز است.");
 
+            string backupFolder = Path.Combine(Path.GetDirectoryName(fullPath), "MigrationBackups");
+            return RollbackLastMigrationCore(fullPath, backupFolder, () => BackupService.CreateBackup().FilePath);
+        }
+
+        internal static string RollbackLastMigrationForTests(string databasePath, string backupFolder, Func<string> createSafetyBackup)
+        {
+            if (string.IsNullOrWhiteSpace(databasePath)) throw new ArgumentException("Database path is required.");
+            if (string.IsNullOrWhiteSpace(backupFolder)) throw new ArgumentException("Migration backup folder is required.");
+            if (createSafetyBackup == null) throw new ArgumentNullException(nameof(createSafetyBackup));
+            return RollbackLastMigrationCore(Path.GetFullPath(databasePath), Path.GetFullPath(backupFolder), createSafetyBackup);
+        }
+
+        private static string RollbackLastMigrationCore(string fullPath, string backupFolder, Func<string> createSafetyBackup)
+        {
             int current = GetCurrentVersion(fullPath);
             if (current <= 1) throw new InvalidOperationException("برای نسخه فعلی، Migration قبلی قابل Rollback وجود ندارد.");
 
-            string backupFolder = Path.Combine(Path.GetDirectoryName(fullPath), "MigrationBackups");
             string pattern = "pre_migration_v" + current.ToString("D4") + "_*.db";
             string candidate = Directory.Exists(backupFolder)
                 ? Directory.GetFiles(backupFolder, pattern).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()
@@ -179,8 +195,13 @@ VALUES(@v,@n,@t,@h)", connection, transaction))
             if (!string.Equals(expectedHash, BackupService.ComputeSha256(candidate), StringComparison.OrdinalIgnoreCase) ||
                 !BackupService.VerifyDatabase(candidate))
                 throw new InvalidDataException("پشتیبان پیش از Migration از نظر Hash یا SQLite integrity معتبر نیست.");
+            if (GetCurrentVersion(candidate) != current - 1)
+                throw new InvalidDataException("نسخه Schema پشتیبان با یک مرحله قبل از Migration جاری مطابقت ندارد.");
 
-            var safetyBackup = BackupService.CreateBackup();
+            string safetyBackup = createSafetyBackup();
+            if (string.IsNullOrWhiteSpace(safetyBackup) || !File.Exists(safetyBackup) || !BackupService.VerifyDatabase(safetyBackup))
+                throw new InvalidOperationException("پیش از Rollback، Backup ایمنی معتبر ساخته نشد.");
+
             string temp = fullPath + ".rollback.tmp";
             try
             {
@@ -195,12 +216,24 @@ VALUES(@v,@n,@t,@h)", connection, transaction))
                     "Database rolled back from schema " + current + " to " + (current - 1) +
                     ". Run the matching previous application build. Remove this marker only after compatibility review.",
                     Encoding.UTF8);
-                return safetyBackup.FilePath;
+                return safetyBackup;
             }
             finally
             {
                 if (File.Exists(temp)) try { File.Delete(temp); } catch { }
             }
+        }
+
+        private static void ValidateMigrationSequence(SQLiteConnection connection)
+        {
+            if (!TableExists(connection, null, "SchemaMigrations")) return;
+            var versions = new List<int>();
+            using (var command = new SQLiteCommand("SELECT Version FROM SchemaMigrations ORDER BY Version", connection))
+            using (var reader = command.ExecuteReader())
+                while (reader.Read()) versions.Add(reader.GetInt32(0));
+            for (int i = 0; i < versions.Count; i++)
+                if (versions[i] != i + 1)
+                    throw new InvalidDataException("تاریخچه Migration پیوسته نیست؛ نسخه " + (i + 1) + " مورد انتظار بود.");
         }
 
         private static void ValidateAppliedScripts(SQLiteConnection connection)
