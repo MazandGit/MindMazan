@@ -104,15 +104,16 @@ VALUES(@no,@bank,@direction,@party,@amount,@issue,@due,'ISSUED',@payment,@accoun
             string[] methods={"UNPAID","CASH","BANK_TRANSFER"};
             if(categoryId<=0||amountRial<0||Array.IndexOf(methods,paymentMethod)<0) throw new ArgumentException("اطلاعات هزینه نامعتبر است.");
             if(paymentMethod=="BANK_TRANSFER"&&!bankAccountId.HasValue) throw new ArgumentException("برای پرداخت بانکی حساب بانک انتخاب شود.");
-            if(paymentMethod!="UNPAID"&&!payeePartyId.HasValue) throw new ArgumentException("برای هزینه پرداخت‌شده، طرف دریافت‌کننده وجه الزامی است.");
+            if(!payeePartyId.HasValue) throw new ArgumentException("طرف حساب هزینه الزامی است؛ برای هزینه‌های خرد یک حساب عمومی تعریف کنید.");
             if(paymentMethod=="DEDUCT_FROM_PROCEEDS") throw new InvalidOperationException("هزینه کسرشده از عایدی باید در فاکتور فروش ثبت شود، نه به‌عنوان هزینه جاری شرکت.");
             using(var c=Database.Open())
             using(var tx=c.BeginTransaction())
             {
                 using(var cmd=new SQLiteCommand("SELECT COUNT(*) FROM ExpenseCategories WHERE Id=@id AND IsActive=1",c,tx))
                 {cmd.Parameters.AddWithValue("@id",categoryId);if(Convert.ToInt32(cmd.ExecuteScalar(),CultureInfo.InvariantCulture)!=1)throw new InvalidOperationException("سرفصل هزینه فعال نیست.");}
-                string no=NextDocumentNo(c,tx,"EXPENSE",new PersianCalendar().GetYear(DateTime.Today));
-                int docId=InsertDocument(c,tx,no,"EXPENSE",DateTime.Now,payeePartyId,amountRial,description);
+                string expenseType=paymentMethod=="UNPAID"?"EXPENSE_UNPAID":(paymentMethod=="CASH"?"EXPENSE_CASH":"EXPENSE_BANK_TRANSFER");
+                string no=NextDocumentNo(c,tx,expenseType,new PersianCalendar().GetYear(DateTime.Today));
+                int docId=InsertDocument(c,tx,no,expenseType,DateTime.Now,payeePartyId,amountRial,description);
                 int? paymentId=null;
                 if(paymentMethod=="CASH"||paymentMethod=="BANK_TRANSFER")
                 {

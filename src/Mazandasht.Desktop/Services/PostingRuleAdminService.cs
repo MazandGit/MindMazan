@@ -61,7 +61,7 @@ VALUES(@code,@version,@type,@title,1,@at,@user,@at,@user,'Approved by administra
                 {cmd.Parameters.AddWithValue("@code",ruleCode);cmd.Parameters.AddWithValue("@version",version);cmd.Parameters.AddWithValue("@type",sourceType.Trim().ToUpperInvariant());
                  cmd.Parameters.AddWithValue("@title",title.Trim());cmd.Parameters.AddWithValue("@at",DateTime.Now.ToString("o",CultureInfo.InvariantCulture));cmd.Parameters.AddWithValue("@user",Session.UserId);cmd.ExecuteNonQuery();}
                 int ruleId=Convert.ToInt32(new SQLiteCommand("SELECT last_insert_rowid()",c,tx).ExecuteScalar(),CultureInfo.InvariantCulture);
-                bool requiresParty=!string.Equals(sourceType,"EXPENSE",StringComparison.OrdinalIgnoreCase);
+                bool requiresParty=true;
                 InsertLine(c,tx,ruleId,1,debitAccountId,"DEBIT",amountSource,requiresParty);
                 InsertLine(c,tx,ruleId,2,creditAccountId,"CREDIT",amountSource,requiresParty);
                 tx.Commit();

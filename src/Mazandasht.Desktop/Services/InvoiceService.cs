@@ -270,7 +270,7 @@ VALUES(@i,@type,@treatment,@category,@payee,@amount,@description)",c,tx))
         {
             if(charge.ExpenseCategoryId<=0) throw new InvalidOperationException("برای هزینه پرداختی شرکت، دسته هزینه الزامی است.");
             string no=NextDocumentNo(c,tx,"EXPENSE",new PersianCalendar().GetYear(date));
-            int expenseDoc=InsertDocument(c,tx,no,"EXPENSE",date,charge.PayeePartyId??partyId,charge.AmountRial,charge.Description);
+            int expenseDoc=InsertDocument(c,tx,no,"EXPENSE_UNPAID",date,charge.PayeePartyId??partyId,charge.AmountRial,charge.Description);
             using(var cmd=new SQLiteCommand(@"INSERT INTO ExpenseDocuments
 (DocumentId,ExpenseCategoryId,PayeePartyId,AmountRial,PaymentMethod,SourceSaleInvoiceId,Treatment,Description)
 VALUES(@d,@cat,@payee,@amount,'UNPAID',@sale,'COMPANY_EXPENSE',@desc)",c,tx))

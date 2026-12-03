@@ -59,8 +59,8 @@
        </StackPanel>
       </Border>
       <Border Grid.Row="3" Background="#0F1E18" BorderBrush="#294238" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,12">
-       <TextBlock Text="قاعده محاسبات: صافی سیستمی = (وزن خالص × فی) − کمیسیون − هزینه‌های کسرشده از عایدی. صافی اعلامی جداگانه ثبت می‌شود و مبنای سند حسابداری است." TextWrapping="Wrap"/>
-       <TextBlock x:Name="SalePreviewText" Foreground="#78C82A" Margin="0,8,0,0" Text="قبض خروج را انتخاب کنید تا وزن و محاسبات نمایش داده شود."/>
+       <StackPanel><TextBlock Text="قاعده محاسبات: صافی سیستمی = (وزن خالص × فی) − کمیسیون − هزینه‌های کسرشده از عایدی. صافی اعلامی جداگانه ثبت می‌شود و مبنای سند حسابداری است." TextWrapping="Wrap"/>
+       <TextBlock x:Name="SalePreviewText" Foreground="#78C82A" Margin="0,8,0,0" Text="قبض خروج را انتخاب کنید تا وزن و محاسبات نمایش داده شود."/></StackPanel>
       </Border>
       <StackPanel Grid.Row="4">
        <TextBlock Text="توضیحات" Margin="0,0,0,5"/><TextBox x:Name="SaleNotesBox" Height="55" AcceptsReturn="True" TextWrapping="Wrap"/>
