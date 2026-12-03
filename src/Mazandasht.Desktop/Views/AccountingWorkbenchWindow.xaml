@@ -20,37 +20,86 @@
       <StackPanel Margin="0,0,8,0"><TextBlock Text="از تاریخ"/><DatePicker x:Name="FromDateBox" Width="145"/></StackPanel>
       <StackPanel Margin="0,0,8,0"><TextBlock Text="تا تاریخ"/><DatePicker x:Name="ToDateBox" Width="145"/></StackPanel>
       <StackPanel Margin="0,0,8,0"><TextBlock Text="کد حساب (اختیاری)"/><TextBox x:Name="AccountFilterBox" Width="150"/></StackPanel>
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="مرکز هزینه (اختیاری)"/><ComboBox x:Name="CostCenterFilterBox" Width="190" DisplayMemberPath="Title" SelectedValuePath="Code"/></StackPanel>
       <StackPanel VerticalAlignment="Bottom"><Button Content="نمایش دفتر کل" Click="LoadLedger_Click" Padding="16,8"/></StackPanel>
      </WrapPanel>
      <DataGrid Grid.Row="1" x:Name="LedgerGrid" IsReadOnly="True" AutoGenerateColumns="True"/>
     </Grid>
    </TabItem>
-   <TabItem Header="کدینگ و قواعد Posting">
+   <TabItem Header="کدینگ و Rule Designer چندخطی">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="14">
-      <TextBlock Text="تعریف حساب جدید" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+     <StackPanel Margin="12">
+      <TextBlock Text="تعریف حساب دفتر کل" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
       <WrapPanel>
        <StackPanel Margin="0,0,8,8"><TextBlock Text="کد حساب"/><TextBox x:Name="AccountCodeBox" Width="130"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان حساب"/><TextBox x:Name="AccountTitleBox" Width="230"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت"/><ComboBox x:Name="AccountTypeBox" Width="160"><ComboBoxItem Content="دارایی" Tag="ASSET"/><ComboBoxItem Content="بدهی" Tag="LIABILITY"/><ComboBoxItem Content="حقوق مالکانه" Tag="EQUITY"/><ComboBoxItem Content="درآمد" Tag="REVENUE"/><ComboBoxItem Content="هزینه" Tag="EXPENSE"/></ComboBox></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت مانده"/><ComboBox x:Name="NormalSideBox" Width="130"><ComboBoxItem Content="بدهکار" Tag="DEBIT"/><ComboBoxItem Content="بستانکار" Tag="CREDIT"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان حساب"/><TextBox x:Name="AccountTitleBox" Width="220"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع حساب"/><ComboBox x:Name="AccountTypeBox" Width="150"><ComboBoxItem Content="دارایی" Tag="ASSET"/><ComboBoxItem Content="بدهی" Tag="LIABILITY"/><ComboBoxItem Content="حقوق مالکانه" Tag="EQUITY"/><ComboBoxItem Content="درآمد" Tag="REVENUE"/><ComboBoxItem Content="هزینه" Tag="EXPENSE"/></ComboBox></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="ماهیت مانده"/><ComboBox x:Name="NormalSideBox" Width="130"><ComboBoxItem Content="بدهکار" Tag="DEBIT"/><ComboBoxItem Content="بستانکار" Tag="CREDIT"/></StackPanel>
        <StackPanel VerticalAlignment="Bottom"><Button Content="افزودن حساب" Click="CreateAccount_Click" Padding="16,8" Background="#087A43"/></StackPanel>
       </WrapPanel>
-      <Separator Margin="0,16"/>
-      <TextBlock Text="تعریف و تأیید قاعده دوطرفه ساده" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
-      <TextBlock Text="این ابزار برای هر نوع سند یک خط بدهکار و یک خط بستانکار با منبع مبلغ یکسان می‌سازد. قواعد پیچیده‌تر (مالیات، کمیسیون و تفکیک چندحسابی) باید به‌صورت Rule چندخطی توسعه یابند." Foreground="#91A399" TextWrapping="Wrap" Margin="0,0,0,10"/>
-      <WrapPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع سند دقیق"/><TextBox x:Name="RuleTypeBox" Width="180" Text="PURCHASE_INVOICE"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان قاعده"/><TextBox x:Name="RuleTitleBox" Width="220"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بدهکار"/><ComboBox x:Name="DebitAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب بستانکار"/><ComboBox x:Name="CreditAccountBox" Width="230" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
-       <StackPanel Margin="0,0,8,8"><TextBlock Text="منبع مبلغ"/><ComboBox x:Name="AmountSourceBox" Width="190"><ComboBoxItem Content="مبلغ سند" Tag="DOCUMENT_AMOUNT"/><ComboBoxItem Content="مبلغ هزینه" Tag="EXPENSE_AMOUNT"/></ComboBox></StackPanel>
-       <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت و تأیید قاعده" Click="CreateRule_Click" Padding="16,8" Background="#087A43"/></StackPanel>
+      <Separator Margin="0,12"/>
+      <TextBlock Text="طراح قواعد حسابداری چندخطی" FontSize="19" FontWeight="Bold"/>
+      <TextBlock Text="هر نوع سند، قاعده نسخه‌دار مستقل دارد. ابتدا پیش‌نویس خطوط را ذخیره کنید؛ سپس پس از کنترل حساب‌ها و مبالغ، آن را تأیید و فعال کنید. Posting فقط در صورت توازن کامل انجام می‌شود." Foreground="#91A399" TextWrapping="Wrap" Margin="0,5,0,12"/>
+      <WrapPanel Margin="0,0,0,8">
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع سند / سناریو"/><ComboBox x:Name="RuleTypeBox" Width="250"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان قاعده"/><TextBox x:Name="RuleTitleBox" Width="280"/></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="افزودن خط" Click="AddRuleLine_Click" Padding="14,8"/><Button Content="حذف خط انتخابی" Click="RemoveRuleLine_Click" Padding="14,8" Margin="0,5,0,0"/></StackPanel>
       </WrapPanel>
-      <TextBlock Text="قاعده تأییدشده بلافاصله فعال می‌شود؛ پیش از استفاده واقعی، کدینگ و نحوه شناسایی درآمد/هزینه را با حسابدار مجموعه تطبیق دهید." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      <DataGrid x:Name="RuleLinesGrid" AutoGenerateColumns="False" CanUserAddRows="False" MinHeight="250" MaxHeight="390" Margin="0,0,0,10">
+       <DataGrid.Columns>
+        <DataGridTextColumn Header="ردیف" Binding="{Binding LineNo}" IsReadOnly="True" Width="55"/>
+        <DataGridComboBoxColumn Header="منبع حساب" SelectedItemBinding="{Binding AccountSource, UpdateSourceTrigger=PropertyChanged}" Width="135"/>
+        <DataGridComboBoxColumn Header="حساب ثابت" SelectedValueBinding="{Binding AccountId, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Id" DisplayMemberPath="Title" Width="230"/>
+        <DataGridComboBoxColumn Header="سمت" SelectedItemBinding="{Binding Side, UpdateSourceTrigger=PropertyChanged}" Width="105"/>
+        <DataGridComboBoxColumn Header="منبع مبلغ" SelectedItemBinding="{Binding AmountSource, UpdateSourceTrigger=PropertyChanged}" Width="205"/>
+        <DataGridTextColumn Header="ضریب" Binding="{Binding Multiplier, UpdateSourceTrigger=PropertyChanged}" Width="85"/>
+        <DataGridCheckBoxColumn Header="نیاز به طرف حساب" Binding="{Binding RequiresParty}" Width="115"/>
+        <DataGridTextColumn Header="مرکز هزینه ثابت" Binding="{Binding CostCenterCode}" Width="140"/>
+        <DataGridTextColumn Header="شرح خط" Binding="{Binding MemoTemplate}" Width="180"/>
+       </DataGrid.Columns>
+      </DataGrid>
+      <WrapPanel Margin="0,0,0,8">
+       <Button Content="ذخیره پیش‌نویس Rule" Click="SaveRuleDraft_Click" Background="#1B4935" Padding="18,9"/>
+       <Button Content="تأیید و فعال‌سازی Rule" Click="ApproveRule_Click" Background="#087A43" Padding="18,9" Margin="8,0,0,0"/>
+      </WrapPanel>
+      <TextBlock x:Name="RuleStatusText" Foreground="#F0B94B" TextWrapping="Wrap"/>
+      <TextBlock Text="منبع حساب EXPENSE_CATEGORY فقط برای EXPENSE_LINES قابل انتخاب است؛ در این حالت هر ردیف هزینه از حساب دفتر کل متصل به دسته هزینه استفاده می‌کند. هیچ کد حساب پیش‌فرضی ساخته نمی‌شود." Foreground="#91A399" TextWrapping="Wrap" Margin="0,8,0,0"/>
      </StackPanel>
     </ScrollViewer>
    </TabItem>
+   <TabItem Header="مراکز هزینه و نگاشت‌ها">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="12">
+      <TextBlock Text="مراکز هزینه" FontSize="19" FontWeight="Bold"/>
+      <TextBlock Text="هر گروه کاری به یک مرکز هزینه متصل می‌شود. در تسهیم سربار، مرکز هزینه به‌صورت Snapshot روی هر ردیف هزینه ثبت و به دفتر کل منتقل می‌شود." Foreground="#91A399" TextWrapping="Wrap" Margin="0,5,0,12"/>
+      <WrapPanel Margin="0,0,0,8">
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="کد مرکز"/><TextBox x:Name="CostCenterCodeBox" Width="140"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="عنوان مرکز"/><TextBox x:Name="CostCenterTitleBox" Width="220"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="نوع"/><ComboBox x:Name="CostCenterTypeBox" Width="150"><ComboBoxItem Content="عملیات" Tag="OPERATIONS"/><ComboBoxItem Content="سورتینگ" Tag="SORTING"/><ComboBoxItem Content="بسته‌بندی" Tag="PACKING"/><ComboBoxItem Content="اداری" Tag="ADMIN"/><ComboBoxItem Content="حمل" Tag="LOGISTICS"/><ComboBoxItem Content="سایر" Tag="OTHER"/></ComboBox></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="ایجاد مرکز هزینه" Click="CreateCostCenter_Click" Background="#087A43" Padding="16,8"/></StackPanel>
+      </WrapPanel>
+      <DataGrid x:Name="CostCentersGrid" AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" MaxHeight="180"/>
+      <Separator Margin="0,14"/>
+      <TextBlock Text="تخصیص گروه کاری به مرکز هزینه" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+      <WrapPanel Margin="0,0,0,8">
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="گروه کاری"/><ComboBox x:Name="WorkGroupBox" Width="250" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="مرکز هزینه"/><ComboBox x:Name="WorkGroupCostCenterBox" Width="250" DisplayMemberPath="Title" SelectedValuePath="Code"/></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت تخصیص" Click="AssignWorkGroupCostCenter_Click" Padding="16,8"/></StackPanel>
+      </WrapPanel>
+      <DataGrid x:Name="WorkGroupMappingGrid" AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" MaxHeight="180"/>
+      <Separator Margin="0,14"/>
+      <TextBlock Text="نگاشت سرفصل هزینه به حساب دفتر کل" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+      <TextBlock Text="برای فعال‌کردن Ruleهای EXPENSE_CATEGORY، تمام سرفصل‌های هزینه فعال باید به حساب فعال و قابل ثبت متصل شوند." Foreground="#F0B94B" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <WrapPanel Margin="0,0,0,8">
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="سرفصل هزینه"/><ComboBox x:Name="ExpenseCategoryMapBox" Width="260" DisplayMemberPath="Title" SelectedValuePath="Id"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="حساب دفتر کل"/><ComboBox x:Name="ExpenseCategoryAccountBox" Width="280" DisplayMemberPath="Title" SelectedValuePath="Code"/></StackPanel>
+       <StackPanel VerticalAlignment="Bottom"><Button Content="ثبت نگاشت حساب" Click="AssignExpenseCategoryAccount_Click" Padding="16,8"/></StackPanel>
+      </WrapPanel>
+      <DataGrid x:Name="ExpenseCategoryMappingGrid" AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" MaxHeight="220"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+
   </TabControl>
   <DockPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="StatusText" Foreground="#F0B94B" VerticalAlignment="Center"/><Button DockPanel.Dock="Left" Content="بازگشت به میزکار" Click="Close_Click" Padding="18,9"/></DockPanel>
  </Grid>
