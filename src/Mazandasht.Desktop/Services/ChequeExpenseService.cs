@@ -121,6 +121,10 @@ VALUES(@no,@bank,@direction,@party,@amount,@issue,@due,'ISSUED',@payment,@accoun
                     if(bankAccountId.HasValue)
                     using(var bankCmd=new SQLiteCommand("SELECT b.Code FROM BankAccounts a JOIN Banks b ON b.Id=a.BankId WHERE a.Id=@id AND a.IsActive=1",c,tx))
                     {bankCmd.Parameters.AddWithValue("@id",bankAccountId.Value);bankCode=Convert.ToString(bankCmd.ExecuteScalar());if(string.IsNullOrWhiteSpace(bankCode))throw new InvalidOperationException("حساب بانکی فعال پیدا نشد.");}
+                    string paymentDocType = paymentMethod == "CASH" ? "PAYMENT_CASH" : "PAYMENT_BANK_TRANSFER";
+                    string paymentDocNo = NextDocumentNo(c,tx,paymentDocType,new PersianCalendar().GetYear(DateTime.Today));
+                    int paymentDocId = InsertDocument(c,tx,paymentDocNo,paymentDocType,DateTime.Now,payeePartyId,amountRial,
+                        "پرداخت مرتبط با هزینه؛ " + (description ?? ""));
                     using(var payCmd=new SQLiteCommand(@"INSERT INTO PaymentTransactions
 (DocumentId,PartyId,PaymentDirection,Method,AmountRial,BankCode,Description)
 VALUES(@d,@party,'PAYMENT',@method,@amount,@bank,@desc)",c,tx))
@@ -132,7 +136,7 @@ VALUES(@d,@party,'PAYMENT',@method,@amount,@bank,@desc)",c,tx))
                     using(var bankTxn=new SQLiteCommand(@"INSERT INTO BankTransactions
 (DocumentId,BankAccountId,PartyId,Direction,AmountRial,TransactionAt,PaymentTransactionId,Description)
 VALUES(@d,@account,@party,'OUT',@amount,@at,@payment,@desc)",c,tx))
-                    {bankTxn.Parameters.AddWithValue("@d",docId);bankTxn.Parameters.AddWithValue("@account",bankAccountId.Value);
+                    {bankTxn.Parameters.AddWithValue("@d",paymentDocId);bankTxn.Parameters.AddWithValue("@account",bankAccountId.Value);
                      bankTxn.Parameters.AddWithValue("@party",payeePartyId.Value);bankTxn.Parameters.AddWithValue("@amount",amountRial);
                      bankTxn.Parameters.AddWithValue("@at",DateTime.Now.ToString("o",CultureInfo.InvariantCulture));bankTxn.Parameters.AddWithValue("@payment",paymentId.Value);
                      bankTxn.Parameters.AddWithValue("@desc",description??"");bankTxn.ExecuteNonQuery();}
