@@ -12,6 +12,7 @@ namespace Mazandasht.Desktop.Services
         public string Code { get; set; }
         public string Title { get; set; }
         public string Type { get; set; }
+        public string CostCenterCode { get; set; }
     }
 
     public sealed class WeighbridgeSourceOption
@@ -31,6 +32,8 @@ namespace Mazandasht.Desktop.Services
         public long AmountRial { get; set; }
         public string Driver { get; set; }
         public long DistributedRial { get; set; }
+        public string DocumentNo { get; set; }
+        public string DocumentStatus { get; set; }
     }
 
     public sealed class WorkforceDailySummary
@@ -88,9 +91,9 @@ WHERE w.Status='APPROVED' ORDER BY d.DocumentDate DESC LIMIT 300",c))
             EnsureDefaultGroups();
             var rows = new List<WorkGroupRow>();
             using (var c = Database.Open())
-            using (var cmd = new SQLiteCommand("SELECT Id,Code,Title,WorkGroupType FROM WorkGroups WHERE IsActive=1 ORDER BY Code", c))
+            using (var cmd = new SQLiteCommand("SELECT Id,Code,Title,WorkGroupType,COALESCE(CostCenterCode,'') FROM WorkGroups WHERE IsActive=1 ORDER BY Code", c))
             using (var r = cmd.ExecuteReader())
-                while (r.Read()) rows.Add(new WorkGroupRow { Id=r.GetInt32(0), Code=r.GetString(1), Title=r.GetString(2), Type=r.GetString(3) });
+                while (r.Read()) rows.Add(new WorkGroupRow { Id=r.GetInt32(0), Code=r.GetString(1), Title=r.GetString(2), Type=r.GetString(3), CostCenterCode=r.GetString(4) });
             return rows;
         }
 
@@ -208,7 +211,7 @@ VALUES(@s,@source,@group,@stage,@kg,@duration,@ot,@male,@female,@notes,@at,@user
         public static void AddOverheadPool(int sheetId, string expenseCode, long amountRial, string driver)
         {
             ValidateOverheadDriver(driver);
-            if (sheetId <= 0 || string.IsNullOrWhiteSpace(expenseCode) || amountRial < 0)
+            if (sheetId <= 0 || string.IsNullOrWhiteSpace(expenseCode) || amountRial <= 0)
                 throw new ArgumentException("اطلاعات سربار نامعتبر است.");
             using (var c = Database.Open())
             using (var tx = c.BeginTransaction())
@@ -222,6 +225,7 @@ VALUES(@s,@code,@amount,@driver,'')", c, tx))
                 }
                 int poolId = Convert.ToInt32(new SQLiteCommand("SELECT last_insert_rowid()", c, tx).ExecuteScalar(), CultureInfo.InvariantCulture);
                 DistributePool(c, tx, poolId, sheetId, amountRial, driver);
+                WorkforceOverheadAccountingService.CreateExpenseDocumentForPool(c, tx, poolId, sheetId, expenseCode, amountRial);
                 Audit(c, tx, "WORKFORCE_OVERHEAD_ADD", "DailyOverheadPools", poolId, driver);
                 tx.Commit();
             }
@@ -286,13 +290,26 @@ WHERE g.IsActive=1 AND (
             long remainder = amount - shares.Sum(x => x.Floor);
             var bonus = new HashSet<int>(shares.OrderByDescending(x => x.Fraction).ThenBy(x => x.Id).Take((int)remainder).Select(x => x.Id));
             foreach (var s in shares)
-                using (var cmd = new SQLiteCommand(@"INSERT INTO DailyOverheadDistributions(OverheadPoolId,WorkGroupId,DriverValue,AmountRial)
-VALUES(@p,@g,@d,@a)", c, tx))
+            {
+                string costCenterCode;
+                using (var group = new SQLiteCommand("SELECT COALESCE(CostCenterCode,'') FROM WorkGroups WHERE Id=@id AND IsActive=1", c, tx))
+                {
+                    group.Parameters.AddWithValue("@id", s.Id);
+                    costCenterCode = Convert.ToString(group.ExecuteScalar(), CultureInfo.InvariantCulture);
+                }
+                if (string.IsNullOrWhiteSpace(costCenterCode))
+                    throw new InvalidOperationException("برای گروه کاری " + s.Id + " مرکز هزینه فعال تعیین نشده است؛ تسهیم سربار متوقف شد.");
+                CostCenterService.EnsureActiveCostCenter(c, tx, costCenterCode);
+                using (var cmd = new SQLiteCommand(@"INSERT INTO DailyOverheadDistributions(OverheadPoolId,WorkGroupId,DriverValue,AmountRial,CostCenterCode)
+VALUES(@p,@g,@d,@a,@cost)", c, tx))
                 {
                     cmd.Parameters.AddWithValue("@p", poolId); cmd.Parameters.AddWithValue("@g", s.Id);
                     cmd.Parameters.AddWithValue("@d", groups.First(x => x.Item1 == s.Id).Item2.ToString(CultureInfo.InvariantCulture));
-                    cmd.Parameters.AddWithValue("@a", s.Floor + (bonus.Contains(s.Id) ? 1L : 0L)); cmd.ExecuteNonQuery();
+                    cmd.Parameters.AddWithValue("@a", s.Floor + (bonus.Contains(s.Id) ? 1L : 0L));
+                    cmd.Parameters.AddWithValue("@cost", costCenterCode);
+                    cmd.ExecuteNonQuery();
                 }
+            }
         }
 
         public static IList<WorkforceAttendanceRow> GetAttendance(int sheetId)
@@ -332,10 +349,11 @@ WHERE a.DailySheetId=@s ORDER BY a.Id", c))
         public static IList<WorkforceOverheadRow> GetOverheads(int sheetId)
         {
             var rows=new List<WorkforceOverheadRow>();
-            using(var c=Database.Open())using(var cmd=new SQLiteCommand(@"SELECT p.Id,p.ExpenseCode,p.AmountRial,p.AllocationDriver,COALESCE(SUM(d.AmountRial),0)
+            using(var c=Database.Open())using(var cmd=new SQLiteCommand(@"SELECT p.Id,p.ExpenseCode,p.AmountRial,p.AllocationDriver,COALESCE(SUM(d.AmountRial),0),COALESCE(doc.DocumentNo,''),COALESCE(doc.Status,'')
 FROM DailyOverheadPools p LEFT JOIN DailyOverheadDistributions d ON d.OverheadPoolId=p.Id
+LEFT JOIN Documents doc ON doc.Id=p.ExpenseDocumentId
 WHERE p.DailySheetId=@s GROUP BY p.Id ORDER BY p.Id",c))
-            {cmd.Parameters.AddWithValue("@s",sheetId);using(var r=cmd.ExecuteReader())while(r.Read())rows.Add(new WorkforceOverheadRow{Id=r.GetInt32(0),ExpenseCode=r.GetString(1),AmountRial=r.GetInt64(2),Driver=r.GetString(3),DistributedRial=r.GetInt64(4)});}
+            {cmd.Parameters.AddWithValue("@s",sheetId);using(var r=cmd.ExecuteReader())while(r.Read())rows.Add(new WorkforceOverheadRow{Id=r.GetInt32(0),ExpenseCode=r.GetString(1),AmountRial=r.GetInt64(2),Driver=r.GetString(3),DistributedRial=r.GetInt64(4),DocumentNo=r.GetString(5),DocumentStatus=r.GetString(6)});}
             return rows;
         }
 
