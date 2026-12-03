@@ -102,7 +102,9 @@ VALUES(@no,@bank,@direction,@party,@amount,@issue,@due,'ISSUED',@payment,@accoun
             int? bankAccountId,string costCenter,string description)
         {
             string[] methods={"UNPAID","CASH","BANK_TRANSFER"};
-            if(categoryId<=0||amountRial<0||Array.IndexOf(methods,paymentMethod)<0) throw new ArgumentException("اطلاعات هزینه نامعتبر است.");
+            if(categoryId<=0||amountRial<=0||Array.IndexOf(methods,paymentMethod)<0) throw new ArgumentException("اطلاعات هزینه نامعتبر است.");
+            if(string.IsNullOrWhiteSpace(costCenter)) throw new ArgumentException("مرکز هزینه برای ثبت هزینه الزامی است.");
+            CostCenterService.ValidateActiveCode(costCenter);
             if(paymentMethod=="BANK_TRANSFER"&&!bankAccountId.HasValue) throw new ArgumentException("برای پرداخت بانکی حساب بانک انتخاب شود.");
             if(!payeePartyId.HasValue) throw new ArgumentException("طرف حساب هزینه الزامی است؛ برای هزینه‌های خرد یک حساب عمومی تعریف کنید.");
             if(paymentMethod=="DEDUCT_FROM_PROCEEDS") throw new InvalidOperationException("هزینه کسرشده از عایدی باید در فاکتور فروش ثبت شود، نه به‌عنوان هزینه جاری شرکت.");
