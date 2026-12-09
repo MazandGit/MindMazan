@@ -17,6 +17,8 @@ namespace Mazandasht.Desktop
             Thread.CurrentThread.CurrentUICulture = fa;
             try
             {
+                // Startup dialogs close before the dashboard becomes the main window.
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 Database.Initialize();
                 if (!Database.HasAdministrator())
                 {
@@ -29,6 +31,7 @@ namespace Mazandasht.Desktop
 
                 var main = new MainWindow();
                 MainWindow = main;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
                 main.Show();
             }
             catch (Exception ex)
