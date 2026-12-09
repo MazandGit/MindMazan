@@ -4,7 +4,7 @@ on:
     branches: [release/mindmazand-windows81]
     paths: ['src/**','tests/**','installer/**','scripts/**','assets/brand/**','docs/MINDMAZAND_WINDOWS81_RELEASE.md','Mazandasht.sln','.github/workflows/package-mindmazand-windows81.yml']
   pull_request:
-    branches: [feature/executive-command-center]
+    branches: [feature/executive-command-center, release/mindmazand-windows81]
   workflow_dispatch:
 permissions:
   contents: read
