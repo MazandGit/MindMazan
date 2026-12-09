@@ -16,12 +16,18 @@ namespace Mazandasht.Desktop
             try
             {
                 const double mm = 96.0 / 25.4;
-                var dialog = new PrintDialog();
-                dialog.PrintTicket.PageMediaSize = new PageMediaSize(210 * mm, 99 * mm);
-                if (dialog.ShowDialog() != true) return;
+                var sheet = new Canvas { Width = 210 * mm, Height = 297 * mm,
+                    FlowDirection = FlowDirection.LeftToRight, Background = System.Windows.Media.Brushes.White };
+                foreach (int boundary in new[] { 99, 198 })
+                {
+                    var cut = new System.Windows.Shapes.Line { X1 = 6 * mm, X2 = 204 * mm,
+                        Y1 = boundary * mm, Y2 = boundary * mm, Stroke = System.Windows.Media.Brushes.Gray,
+                        StrokeThickness = 0.6, StrokeDashArray = new System.Windows.Media.DoubleCollection { 4, 4 } };
+                    sheet.Children.Add(cut);
+                }
                 var page = new StackPanel
                 {
-                    Width = Math.Min(210 * mm, dialog.PrintableAreaWidth),
+                    Width = 198 * mm,
                     FlowDirection = FlowDirection.RightToLeft,
                     Background = System.Windows.Media.Brushes.White
                 };
@@ -37,10 +43,42 @@ namespace Mazandasht.Desktop
                         Margin = new Thickness(18, 5, 18, 5), TextWrapping = TextWrapping.Wrap,
                         Foreground = System.Windows.Media.Brushes.Black });
                 page.Measure(new Size(page.Width, double.PositiveInfinity));
-                if (page.DesiredSize.Height > Math.Min(99 * mm, dialog.PrintableAreaHeight))
+                if (page.DesiredSize.Height > 87 * mm)
                     throw new InvalidOperationException("اطلاعات قبض در محدوده چاپ جا نمی‌شود.");
-                page.Arrange(new Rect(page.DesiredSize));
-                dialog.PrintVisual(page, row.DocumentNo);
+                sheet.Children.Add(page);
+                Canvas.SetLeft(page, 6 * mm);
+                Canvas.SetTop(page, 6 * mm);
+                sheet.Measure(new Size(sheet.Width, sheet.Height));
+                sheet.Arrange(new Rect(0, 0, sheet.Width, sheet.Height));
+                var preview = new Window { Owner = this, Title = "پیش‌نمایش قبض " + row.DocumentNo,
+                    Width = 550, Height = 700, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+                var layout = new DockPanel();
+                var print = new Button { Content = "انتخاب چاپگر و چاپ", Margin = new Thickness(6) };
+                DockPanel.SetDock(print, Dock.Bottom);
+                layout.Children.Add(print);
+                var viewer = new Viewbox { Child = sheet, Margin = new Thickness(8) };
+                layout.Children.Add(viewer);
+                preview.Content = layout;
+                print.Click += (button, args) => preview.DialogResult = true;
+                if (preview.ShowDialog() != true) return;
+                var dialog = new PrintDialog();
+                dialog.PrintTicket.PageMediaSize = new PageMediaSize(PageMediaSizeName.ISOA4);
+                dialog.PrintTicket.PageOrientation = PageOrientation.Portrait;
+                if (dialog.ShowDialog() != true) return;
+                var media = dialog.PrintTicket.PageMediaSize;
+                if (media == null || media.PageMediaSizeName != PageMediaSizeName.ISOA4 ||
+                    dialog.PrintTicket.PageOrientation == PageOrientation.Landscape ||
+                    dialog.PrintTicket.PageOrientation == PageOrientation.ReverseLandscape)
+                    throw new InvalidOperationException("برای حفظ ابعاد قبض، کاغذ A4 عمودی را انتخاب کنید.");
+                var printedPage = new System.Windows.Documents.FixedPage { Width = sheet.Width, Height = sheet.Height };
+                viewer.Child = null;
+                printedPage.Children.Add(sheet);
+                var content = new System.Windows.Documents.PageContent();
+                ((System.Windows.Markup.IAddChild)content).AddChild(printedPage);
+                var document = new System.Windows.Documents.FixedDocument();
+                document.DocumentPaginator.PageSize = new Size(sheet.Width, sheet.Height);
+                document.Pages.Add(content);
+                dialog.PrintDocument(document.DocumentPaginator, row.DocumentNo);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "چاپ قبض"); }
         }
