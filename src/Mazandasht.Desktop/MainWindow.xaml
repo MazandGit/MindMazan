@@ -192,6 +192,7 @@
       <StackPanel><TextBlock Text="دفتر باسکول" FontSize="23" FontWeight="Bold"/><TextBlock Text="ثبت قبض، کنترل ناخالص/تار/خالص و صف تأیید مدیر" Foreground="#91A399" Margin="0,5,0,0"/></StackPanel>
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
        <Button Content="↻ تازه‌سازی" Margin="0,0,8,0" Click="RefreshWeigh_Click"/>
+       <Button Content="درآمد و انعام" Margin="0,0,8,0" Click="WeighMoney_Click"/>
        <Button Content="+ قبض جدید" Background="#087A43" Click="NewWeighTicket_Click"/>
       </StackPanel>
      </DockPanel>
