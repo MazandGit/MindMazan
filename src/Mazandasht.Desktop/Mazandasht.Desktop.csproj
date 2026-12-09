@@ -11,6 +11,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Printing" />
+    <Reference Include="ReachFramework" />
     <ProjectReference Include="..\Mazandasht.Core\Mazandasht.Core.csproj" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119.0" />
   </ItemGroup>
