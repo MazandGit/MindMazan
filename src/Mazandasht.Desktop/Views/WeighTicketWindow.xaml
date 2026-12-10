@@ -18,24 +18,24 @@
      </ComboBox>
      <TextBlock x:Name="DirectionWarning" Text="تا زمان تأیید مهاجرت ساختار توسط مدیر، جهت قبض ذخیره نمی‌شود و قبض برای صدور فاکتور قابل انتخاب نخواهد بود."
       Foreground="#D8B36C" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
-<UniformGrid Rows="1" Columns="5"><StackPanel>     <TextBlock Text="طرف حساب *"/>
+<UniformGrid Rows="1" Columns="6"><StackPanel>     <TextBlock Text="طرف حساب *"/>
      <DockPanel Margin="0,5,0,13">
-      <Button DockPanel.Dock="Left" Content="+ شخص" Padding="12,8" Margin="8,0,0,0" Click="AddParty_Click"/>
+      <Button DockPanel.Dock="Left" Content="+" ToolTip="تعریف طرف حساب" Padding="12,8" Margin="8,0,0,0" Click="AddParty_Click"/>
       <ComboBox x:Name="PartyBox" DisplayMemberPath="Name" SelectedValuePath="Id" Padding="9" Background="#0F1E18" Foreground="#E8F0EA"/>
      </DockPanel>
 </StackPanel><StackPanel><TextBlock Text="محصول *"/>
      <DockPanel Margin="0,5,0,13">
-      <Button DockPanel.Dock="Left" Content="+ محصول" Padding="12,8" Margin="8,0,0,0" Click="AddProduct_Click"/>
+      <Button DockPanel.Dock="Left" Content="+" ToolTip="تعریف محصول" Padding="12,8" Margin="8,0,0,0" Click="AddProduct_Click"/>
       <ComboBox x:Name="ProductBox" DisplayMemberPath="Name" SelectedValuePath="Id" Padding="9" Background="#0F1E18" Foreground="#E8F0EA"/>
      </DockPanel>
 </StackPanel><StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="وزن ناخالص (kg) *"/><TextBox x:Name="GrossBox" Margin="0,5,0,0"/></StackPanel><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="وزن تار (kg) *"/><TextBox x:Name="TareBox" Margin="0,5,0,0"/></StackPanel><StackPanel>     <TextBlock Text="توضیحات"/>
-     <TextBox x:Name="NotesBox" Height="40" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,5,0,18"/></StackPanel></UniformGrid>     <Grid Margin="0,0,0,13">
+     <TextBox x:Name="NotesBox" Height="40" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,5,0,18"/></StackPanel><StackPanel VerticalAlignment="Center"><Button Content="✓ ثبت قبض" Background="#146F67" ToolTip="ثبت یا ذخیرهٔ اصلاح قبض" Click="Save_Click"/></StackPanel></UniformGrid>     <Grid Margin="0,0,0,13">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="شماره خودرو *"/><TextBox x:Name="VehicleBox" Margin="0,5,0,0"/></StackPanel>
       <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="نام راننده"/><TextBox x:Name="DriverBox" Margin="0,5,0,0"/></StackPanel>
      </Grid>
 
-     <TextBlock Text="سیاست گردکردن وزن نهایی" Margin="0,0,0,5"/>
+<Expander Header="تنظیمات وزن، تاریخ و ساعت قبض" Foreground="#CDE3DD"><StackPanel>     <TextBlock Text="سیاست گردکردن وزن نهایی" Margin="0,0,0,5"/>
      <Grid Margin="0,0,0,13">
       <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <StackPanel Grid.Column="0" Margin="0,0,8,0">
@@ -79,7 +79,7 @@
       <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="ساعت (HH:mm)"/><TextBox x:Name="TimeBox" Margin="0,5,0,0"/></StackPanel>
      </Grid>
 
-     <Button Content="ثبت قبض و ارسال به بررسی مدیر" Background="#087A43" Height="48" Click="Save_Click"/>
+</StackPanel></Expander>
      <TextBlock x:Name="ErrorText" Foreground="#FF8B83" Margin="0,10,0,0" TextWrapping="Wrap"/>
     </StackPanel>
    </ScrollViewer>
