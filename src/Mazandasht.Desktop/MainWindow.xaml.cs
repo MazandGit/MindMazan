@@ -100,6 +100,8 @@ namespace Mazandasht.Desktop
 
         private void ShowPage(string title, UIElement panel)
         {
+            Workspace.SelectedItem = HomeTab;
+            HomeTab.Header = title;
             HidePanels();
             PageTitle.Text = title;
             panel.Visibility = Visibility.Visible;
@@ -202,8 +204,7 @@ namespace Mazandasht.Desktop
                     "کنترل دسترسی", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            var window = new Views.SellerPerformanceWindow { Owner = this };
-            window.ShowDialog();
+            OpenTab("عملکرد فروشندگان", () => new Views.SellerPerformanceWindow());
         }
 
         private void NavWidgetDesigner_Click(object sender, RoutedEventArgs e)
@@ -225,34 +226,43 @@ namespace Mazandasht.Desktop
             else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
         }
 
+        private void OpenTab(string title, Func<Views.DeskPage> create)
+        {
+            foreach (TabItem item in Workspace.Items)
+                if (Equals(item.Tag, title)) { Workspace.SelectedItem = item; return; }
+            var page = create();
+            var tab = new TabItem { Tag = title, Content = page };
+            var header = new StackPanel { Orientation = Orientation.Horizontal };
+            header.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center });
+            var close = new Button { Content = "×", ToolTip = "بستن سربرگ", Padding = new Thickness(5, 0, 5, 0), Margin = new Thickness(6,0,0,0) };
+            header.Children.Add(close);
+            tab.Header = header;
+            Action finish = () => { Workspace.Items.Remove(tab); LoadWeighTickets(); LoadDashboard(); };
+            page.CloseRequested += (s,e) => finish();
+            close.Click += (s,e) => finish();
+            Workspace.Items.Add(tab);
+            Workspace.SelectedItem = tab;
+        }
+        private void OpenMoney_Click(object sender, RoutedEventArgs e)
+        {
+            OpenTab("درآمد و انعام باسکول", () => new Views.WeighMoneyWindow());
+        }
+
         private void OpenWeighTicket()
         {
-            var dialog = new Views.WeighTicketWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadWeighTickets();
-                LoadDashboard();
-                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "MindMazand",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            OpenTab("ثبت قبض باسکول", () => new Views.WeighTicketWindow());
         }
 
         private void OpenPurchaseInvoice()
         {
             if (!RequireInvoiceSchema()) return;
-            var dialog = new Views.PurchaseInvoiceWindow { Owner = this };
-            dialog.ShowDialog();
-            LoadWeighTickets();
-            LoadDashboard();
+            OpenTab("فاکتور خرید", () => new Views.PurchaseInvoiceWindow());
         }
 
         private void OpenSalesInvoice()
         {
             if (!RequireInvoiceSchema()) return;
-            var dialog = new Views.SalesInvoiceWindow { Owner = this };
-            dialog.ShowDialog();
-            LoadWeighTickets();
-            LoadDashboard();
+            OpenTab("فاکتور فروش", () => new Views.SalesInvoiceWindow());
         }
 
         private void OpenChequeRegister()
@@ -263,8 +273,7 @@ namespace Mazandasht.Desktop
                 MessageBox.Show("دسترسی به دفتر چک‌ها فقط برای مدیر مجاز است.", "دسترسی محدود", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            var dialog = new Views.ChequeRegisterWindow { Owner = this };
-            dialog.ShowDialog();
+            OpenTab("دفتر چک‌ها", () => new Views.ChequeRegisterWindow());
         }
 
         private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }
@@ -296,13 +305,7 @@ namespace Mazandasht.Desktop
 
         private void OpenQuickDocument()
         {
-            var dialog = new Views.QuickDocumentWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadDashboard();
-                MessageBox.Show("سند با شناسه داخلی " + dialog.CreatedDocumentId + " در صف بررسی مدیر ثبت شد. هیچ اثر قطعی مالی/انباری هنوز ایجاد نشده است.",
-                    "مازندشت", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            OpenTab("ثبت سند", () => new Views.QuickDocumentWindow());
         }
 
         private void ApproveSelected_Click(object sender, RoutedEventArgs e)
