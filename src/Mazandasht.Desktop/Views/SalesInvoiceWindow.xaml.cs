@@ -11,7 +11,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class SalesInvoiceWindow : Window
+    public partial class SalesInvoiceWindow : DeskPage
     {
         private readonly ObservableCollection<SalesLineEditorRow> _lineRows = new ObservableCollection<SalesLineEditorRow>();
         private InvoiceWeighTicketRow _sourceTicket;
@@ -49,7 +49,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new PartyQuickAddWindow { Owner = this };
+            var dialog = new PartyQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 PartyBox.ItemsSource = Database.GetParties().Where(x => x.Status == "فعال").ToList();
@@ -291,7 +291,7 @@ namespace Mazandasht.Desktop.Views
                 _approved = InvoiceService.IsInvoiceApproved(_invoiceDocumentId, "SALES");
                 var balance = PaymentReceiptService.GetInvoiceBalance(_invoiceDocumentId);
                 long allocatable = Math.Max(0L, balance.OutstandingRial - balance.PendingReceiptRial);
-                var dialog = new PaymentReceiptWindow(_partyId, _invoiceDocumentId, _invoiceNo, allocatable) { Owner = this };
+                var dialog = new PaymentReceiptWindow(_partyId, _invoiceDocumentId, _invoiceNo, allocatable) { Owner = Window.GetWindow(this) };
                 if (dialog.ShowDialog() == true)
                 {
                     CalculationErrorText.Text = "رسید " + dialog.CreatedReceiptNo + " ثبت شد؛ تأیید نهایی آن پس از تأیید فاکتور امکان‌پذیر است.";
@@ -344,7 +344,7 @@ namespace Mazandasht.Desktop.Views
                 if (!_approved || _invoiceDocumentId <= 0)
                     throw new InvalidOperationException("ابتدا فاکتور را تأیید و تسویه کامل آن را ثبت کنید.");
                 var snapshot = SettlementReceiptService.CreateOrLoadFullReceipt(_invoiceDocumentId, "SALES");
-                var window = new SettlementReceiptWindow(snapshot) { Owner = this };
+                var window = new SettlementReceiptWindow(snapshot) { Owner = Window.GetWindow(this) };
                 window.ShowDialog();
             }
             catch (Exception ex) { CalculationErrorText.Text = ex.Message; }
@@ -355,7 +355,7 @@ namespace Mazandasht.Desktop.Views
             try
             {
                 if (_partyId <= 0) throw new InvalidOperationException("طرف‌حساب فاکتور مشخص نیست.");
-                var window = new PartyAccountWindow(_partyId) { Owner = this };
+                var window = new PartyAccountWindow(_partyId) { Owner = Window.GetWindow(this) };
                 window.ShowDialog();
                 UpdatePaymentSummary();
             }
