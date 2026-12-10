@@ -6,7 +6,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class WeighTicketWindow : Window
+    public partial class WeighTicketWindow : DeskPage
     {
         public string CreatedTicketNo { get; private set; }
 
@@ -119,7 +119,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new PartyQuickAddWindow { Owner = this };
+            var dialog = new PartyQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 PartyBox.ItemsSource = Database.GetParties();
@@ -130,7 +130,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddProduct_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ProductQuickAddWindow { Owner = this };
+            var dialog = new ProductQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 ProductBox.ItemsSource = MasterDataService.GetProducts();
@@ -166,7 +166,7 @@ namespace Mazandasht.Desktop.Views
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),
                     Convert.ToInt32(ProductBox.SelectedValue, CultureInfo.InvariantCulture),
                     VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy, direction);
-                DialogResult = true;
+                Close();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }
