@@ -1,4 +1,4 @@
-!pragma codepage 65001
+﻿!pragma codepage 65001
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -33,19 +33,23 @@ VIAddVersionKey "CompanyName" "MindMazand"
 !define MUI_UNICON "..\assets\brand\mindmazand.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "..\assets\brand\mindmazand-wizard.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "..\assets\brand\mindmazand-wizard.bmp"
+!define MUI_FONT "Tahoma"
+!define MUI_FONTSIZE 9
 !define MUI_ABORTWARNING
 !define MUI_LANGDLL_ALWAYSSHOW
 !define MUI_LANGDLL_REGISTRY_ROOT HKCU
 !define MUI_LANGDLL_REGISTRY_KEY "Software\MindMazand"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 !define MUI_WELCOMEPAGE_TITLE "به نصب MindMazand خوش آمدید"
-!define MUI_WELCOMEPAGE_TEXT "این راهنما MindMazand را روی Windows 8.1 x64 نصب می‌کند. برنامه پس از نصب برای عملیات اصلی به اینترنت نیاز ندارد."
+!define MUI_WELCOMEPAGE_TEXT "نرم‌افزار مدیریت عملیات بازرگانی مازند برای ویندوز ۶۴ بیتی نصب می‌شود. ثبت قبض باسکول، نگهداری اطلاعات طرف حساب‌ها و بررسی اسناد از میز کار در دسترس است. داده‌های مجموعه در حساب کاربر ویندوز نگهداری می‌شوند."
 !define MUI_COMPONENTSPAGE_TEXT_TOP "اجزای نصب را انتخاب کنید. فایل اصلی برنامه الزامی است."
 !define MUI_DIRECTORYPAGE_TEXT_TOP "محل نصب برنامه را انتخاب کنید. داده‌های کاری در مسیر مستقل کاربر باقی می‌مانند."
 !define MUI_FINISHPAGE_TITLE "نصب MindMazand کامل شد"
 !define MUI_FINISHPAGE_TEXT "MindMazand نصب شد. برای استفاده، برنامه را از منوی Start اجرا کنید. در صورت درخواست نصب .NET Framework، راه‌اندازی مجدد ویندوز را انجام دهید."
 
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_LICENSEPAGE_TEXT_TOP "این برنامه از قلم وزیرمتن و نصب‌کنندهٔ NSIS استفاده می‌کند. متن مجوز قلم در ادامه آمده است. نسخهٔ هر دو مجوز در پوشهٔ Licenses نصب می‌شود."
+!insertmacro MUI_PAGE_LICENSE "..\\assets\\brand\\OFL.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES

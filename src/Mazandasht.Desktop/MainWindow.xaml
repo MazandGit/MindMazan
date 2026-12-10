@@ -1,15 +1,15 @@
 <Window x:Class="Mazandasht.Desktop.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:views="clr-namespace:Mazandasht.Desktop.Views" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="MindMazand" WindowState="Maximized" MinWidth="1120" MinHeight="700"
  Background="{StaticResource Forest}" Foreground="{StaticResource TextMain}"
  FlowDirection="RightToLeft" FontFamily="{StaticResource AppFont}" Loaded="Window_Loaded">
  <Grid>
   <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition Width="242"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="195"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
   <!-- Fixed application header -->
-  <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#0E151C" BorderBrush="#664D606D" BorderThickness="0,0,0,1" Padding="22,10">
+  <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#102E37" BorderBrush="#664D606D" BorderThickness="0,0,0,1" Padding="22,10">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -17,7 +17,7 @@
       <TextBlock Text="M" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
      <StackPanel VerticalAlignment="Center">
-      <TextBlock Text="MindMazand" FontSize="17" FontWeight="Bold" Foreground="#B4D76D"/>
+      <TextBlock Text="MindMazand" FontSize="17" FontWeight="Bold" Foreground="#86DFCA"/>
       <TextBlock x:Name="CompanyNameText" Text="مازندشت" FontSize="10" Foreground="#94A2AC"/>
      </StackPanel>
     </StackPanel>
@@ -27,7 +27,7 @@
     </StackPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
      <Border Background="#CC121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,10,0">
-      <TextBlock x:Name="DatabaseStatusText" Text="● پایگاه داده محلی" Foreground="#B4D76D" FontSize="11"/>
+      <TextBlock x:Name="DatabaseStatusText" Text="● پایگاه داده محلی" Foreground="#86DFCA" FontSize="11"/>
      </Border>
      <ToggleButton x:Name="CurrencyToggle" Content="نمایش تومان" Foreground="#EAF0F2" Background="#1A2931" BorderBrush="#293740" Padding="12,8" Margin="0,0,10,0" Checked="CurrencyToggle_Checked" Unchecked="CurrencyToggle_Unchecked"/>
      <Button Content="◫ نمایشگر دوم" Background="#24323C" Padding="14,10" Margin="0,0,8,0" Click="OpenTvWall_Click"/>
@@ -41,8 +41,8 @@
   </Border>
 
   <!-- Fixed navigation rail -->
-  <Border Grid.Row="1" Grid.Column="0" Background="#0E151C" BorderBrush="#293740" BorderThickness="0,0,1,0" Padding="14,18">
-   <DockPanel LastChildFill="True">
+  <Border Grid.Row="1" Grid.Column="0" Background="#102E37" BorderBrush="#293740" BorderThickness="0,0,1,0" Padding="14,18">
+   <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock Text="میز کار" Foreground="#94A2AC" FontSize="11" Margin="10,0,0,12"/>
      <Button Content="▦   داشبورد" HorizontalContentAlignment="Right" Background="#183D32" Margin="0,2" Click="NavDashboard_Click"/>
@@ -57,7 +57,7 @@
      <Button Content="▣   گردش سبد" HorizontalContentAlignment="Right" Margin="0,2" Click="NavBaskets_Click"/>
      <TextBlock Text="مالی و مدیریت" Foreground="#94A2AC" FontSize="11" Margin="10,18,0,8"/>
      <Button Content="♧   اشخاص و شرکا" HorizontalContentAlignment="Right" Margin="0,2" Click="NavParties_Click"/>
-     <Button Content="▤   بانک و تراکنش‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavBanks_Click"/>
+     <Button Content="♙   دفتر کارکنان" Click="OpenEmployees_Click" Margin="0,2"/><Button Content="⇄   دفتر تراکنش" Click="OpenTransactions_Click" Margin="0,2"/><Button Content="▤   بانک‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavBanks_Click"/>
      <Button Content="▣   چک‌ها" HorizontalContentAlignment="Right" Margin="0,2" Click="NavCheques_Click"/>
      <Button Content="∑   حسابداری" HorizontalContentAlignment="Right" Margin="0,2" Click="NavAccounting_Click"/>
      <Button Content="▥   عملکرد بارفروشان" HorizontalContentAlignment="Right" Margin="0,2" Click="NavReports_Click"/>
@@ -69,11 +69,11 @@
      <Button Content="خروج از نرم‌افزار" HorizontalContentAlignment="Right" Margin="0,2" Click="Exit_Click"/>
      <TextBlock Text="نسخه توسعه اولیه · Offline" Foreground="#73818B" FontSize="10" Margin="8,14,0,0"/>
     </StackPanel>
-   </DockPanel>
+   </StackPanel></ScrollViewer>
   </Border>
 
   <!-- Only this inner content region scrolls -->
-  <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,22">
+  <TabControl x:Name="Workspace" Grid.Row="1" Grid.Column="1" Background="#122832" BorderThickness="0"><TabItem x:Name="HomeTab" Header="میز کار"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,22">
    <Grid>
     <StackPanel x:Name="DashboardPanel">
      <StackPanel Margin="0,0,0,20">
@@ -81,22 +81,22 @@
       <TextBlock Text="شاخص‌ها از پایگاه داده محلی خوانده می‌شوند؛ در نصب تازه، مقادیر عملیاتی صفر هستند." Foreground="#94A2AC" Margin="0,6,0,0"/>
      </StackPanel>
      <UniformGrid Columns="4" Rows="1" Margin="0,0,0,16">
-      <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
+      <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
        <StackPanel><TextBlock Text="اسناد در انتظار بررسی" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PendingDocsText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#D8B36C" Margin="0,8,0,3"/><TextBlock Text="نیازمند تأیید مدیر" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
-      <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
-       <StackPanel><TextBlock Text="قبض باسکول امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeighText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#B4D76D" Margin="0,8,0,3"/><TextBlock Text="بر اساس تاریخ محلی سیستم" Foreground="#73818B" FontSize="10"/></StackPanel>
+      <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
+       <StackPanel><TextBlock Text="قبض باسکول امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeighText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#86DFCA" Margin="0,8,0,3"/><TextBlock Text="بر اساس تاریخ محلی سیستم" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
-      <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
+      <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17" Margin="0,0,10,0">
        <StackPanel><TextBlock Text="وزن خالص امروز" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="TodayWeightText" Text="۰ kg" FontSize="30" FontWeight="Bold" Foreground="#D89B4A" Margin="0,8,0,3"/><TextBlock Text="جمع وزن ثبت‌شده" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
-      <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17">
+      <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="17">
        <StackPanel><TextBlock Text="طرف‌حساب‌های فعال" Foreground="#94A2AC" FontSize="11"/><TextBlock x:Name="PartyCountText" Text="۰" FontSize="30" FontWeight="Bold" Foreground="#9CB8D4" Margin="0,8,0,3"/><TextBlock Text="دفتر اطلاعات پایه" Foreground="#73818B" FontSize="10"/></StackPanel>
       </Border>
      </UniformGrid>
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Border Grid.Column="0" Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,12,0">
+      <Border Grid.Column="0" Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,12,0">
        <StackPanel>
         <TextBlock Text="شروع سریع" FontSize="17" FontWeight="SemiBold"/>
         <TextBlock Text="عملیات پرکاربرد را از اینجا آغاز کنید." Foreground="#94A2AC" FontSize="11" Margin="0,5,0,15"/>
@@ -108,17 +108,17 @@
         </UniformGrid>
        </StackPanel>
       </Border>
-      <Border Grid.Column="1" Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20">
+      <Border Grid.Column="1" Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20">
        <StackPanel>
         <TextBlock Text="وضعیت سامانه" FontSize="17" FontWeight="SemiBold"/>
-        <TextBlock Text="● پایگاه داده محلی فعال" Foreground="#B4D76D" Margin="0,14,0,8"/>
-        <TextBlock Text="● اجرای آفلاین" Foreground="#B4D76D" Margin="0,0,0,8"/>
-        <TextBlock Text="● داده عملیاتی اولیه خالی" Foreground="#D8B36C" Margin="0,0,0,8"/>
-        <TextBlock Text="نسخه: 0.1.0-foundation" Foreground="#94A2AC" FontSize="10" Margin="0,10,0,0"/>
+        <TextBlock Text="● پایگاه داده محلی فعال" Foreground="#86DFCA" Margin="0,14,0,8"/>
+        <TextBlock Text="● اجرای آفلاین" Foreground="#86DFCA" Margin="0,0,0,8"/>
+        
+        
        </StackPanel>
       </Border>
      </Grid>
-     <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,16,0,0">
+     <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,16,0,0">
       <DockPanel>
        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
         <TextBlock Text="اسناد در انتظار تأیید مدیر" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -137,9 +137,7 @@
        </DataGrid>
       </DockPanel>
      </Border>
-     <Border Background="#17232B" BorderBrush="#6B4C28" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,16,0,0">
-      <TextBlock Text="توجه: این نسخه زیرساخت اولیه، ورود مدیر و اطلاعات پایه را فراهم می‌کند. ماژول‌های باسکول، خرید/فروش، سورتینگ، بانک و حسابداری تا زمان تکمیل منطق و آزمون، در حالت توسعه هستند." Foreground="#D8B36C" TextWrapping="Wrap"/>
-     </Border>
+     
     </StackPanel>
 
     <StackPanel x:Name="PartiesPanel" Visibility="Collapsed">
@@ -180,7 +178,7 @@
 
     <StackPanel x:Name="ComingSoonPanel" Visibility="Collapsed" MaxWidth="850">
      <TextBlock x:Name="ComingSoonTitle" Text="ماژول" FontSize="23" FontWeight="Bold"/>
-     <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,18,0,0">
+     <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,18,0,0">
       <StackPanel>
        <TextBlock Text="این بخش در نقشه محصول تعریف شده است." FontSize="17" FontWeight="SemiBold"/>
        <TextBlock x:Name="ComingSoonDescription" TextWrapping="Wrap" Foreground="#94A2AC" Margin="0,10,0,0"/>
@@ -194,10 +192,10 @@
       <StackPanel><TextBlock Text="دفتر باسکول" FontSize="23" FontWeight="Bold"/><TextBlock Text="ثبت قبض، کنترل ناخالص/تار/خالص و صف تأیید مدیر" Foreground="#94A2AC" Margin="0,5,0,0"/></StackPanel>
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
        <Button Content="↻ تازه‌سازی" Margin="0,0,8,0" Click="RefreshWeigh_Click"/>
-       <Button Content="+ قبض جدید" Background="#16865A" Click="NewWeighTicket_Click"/>
+       <Button Content="درآمد و انعام" Click="OpenMoney_Click"/><Button Content="+ قبض جدید" Background="#16865A" Click="NewWeighTicket_Click"/>
       </StackPanel>
      </DockPanel>
-     <DataGrid x:Name="WeighTicketsGrid" IsReadOnly="True" MinHeight="440">
+     <ContentControl Name="TicketEditor"/><DataGrid x:Name="WeighTicketsGrid" IsReadOnly="True" MinHeight="440">
       <DataGrid.Columns>
        <DataGridTextColumn Header="شماره قبض" Binding="{Binding DocumentNo}" Width="180"/>
        <DataGridTextColumn Header="تاریخ" Binding="{Binding DocumentDate}" Width="2*"/>
@@ -213,7 +211,7 @@
        <DataGridTextColumn Header="روش گردکردن" Binding="{Binding RoundingMode}" Width="130"/>
        <DataGridTextColumn Header="جهت گردکردن" Binding="{Binding RoundingDirection}" Width="110"/>
        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
-      </DataGrid.Columns>
+      <DataGridTextColumn Header="توضیحات" Binding="{Binding Notes}" Width="150"/><DataGridTemplateColumn Header="عملیات"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Button Content="✎" ToolTip="اصلاح قبض" IsEnabled="{Binding CanEdit}" Click="EditTicket" Padding="5,2"/><Button Content="⧉" ToolTip="تکرار قبض" Click="DuplicateTicket" Padding="5,2"/><Button Content="×" ToolTip="لغو قبض در انتظار بررسی" IsEnabled="{Binding CanEdit}" Click="CancelTicket" Padding="5,2"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn></DataGrid.Columns>
      </DataGrid>
     </StackPanel>
 
@@ -245,7 +243,7 @@
     <StackPanel x:Name="SettingsPanel" Visibility="Collapsed">
      <TextBlock Text="تنظیمات و اطلاعات پایه" FontSize="23" FontWeight="Bold"/>
      <TextBlock Text="اطلاعات نصب و مسیر پایگاه داده" Foreground="#94A2AC" Margin="0,5,0,16"/>
-     <Border Background="#121B22" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20">
+     <Border Background="#18343D" BorderBrush="#293740" BorderThickness="1" CornerRadius="14" Padding="20">
       <StackPanel>
        <TextBlock Text="کاربر فعال" Foreground="#94A2AC"/>
        <TextBlock x:Name="SettingsUserText" FontSize="15" Margin="0,3,0,14"/>
@@ -270,11 +268,11 @@
         <Button Content="پشتیبان‌گیری اکنون" Background="#16865A" Click="BackupNow_Click"/>
         <Button Content="بازیابی از Backup" Margin="8,0,0,0" Background="#8A5424" Click="RestoreBackup_Click"/>
        </StackPanel>
-       <TextBlock x:Name="BackupStatusText" Foreground="#B4D76D" TextWrapping="Wrap" Margin="0,10,0,0"/>
+       <TextBlock x:Name="BackupStatusText" Foreground="#86DFCA" TextWrapping="Wrap" Margin="0,10,0,0"/>
       </StackPanel>
      </Border>
     </StackPanel>
    </Grid>
-  </ScrollViewer>
+  </ScrollViewer></TabItem></TabControl>
  </Grid>
 </Window>

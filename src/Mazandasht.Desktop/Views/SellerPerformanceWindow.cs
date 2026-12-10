@@ -12,7 +12,7 @@ using Mazandasht.Core.Domain;
 namespace Mazandasht.Desktop.Views
 {
     /// <summary>Operational analytics window for barforosh counterparties.</summary>
-    public sealed class SellerPerformanceWindow : Window
+    public sealed class SellerPerformanceWindow : DeskPage
     {
         private readonly DatePicker _fromDate;
         private readonly DatePicker _toDate;
@@ -31,12 +31,12 @@ namespace Mazandasht.Desktop.Views
         {
             if (!DashboardLayoutValidator.CanManageLayouts(Session.Role, Session.IsAdministrator))
                 throw new UnauthorizedAccessException("گزارش عملکرد بارفروشان و مانده‌های مالی فقط برای مدیر مجاز است.");
-            Title = "تحلیل عملکرد بارفروشان";
-            Width = 1480;
-            Height = 860;
-            MinWidth = 1120;
-            MinHeight = 680;
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+
+
+
+
+
             FlowDirection = FlowDirection.RightToLeft;
             Background = new SolidColorBrush(Color.FromRgb(246, 248, 251));
 
@@ -88,7 +88,7 @@ namespace Mazandasht.Desktop.Views
             account.Click += (s, e) => OpenSelectedAccount();
             filter.Children.Add(account);
             var products = new Button { Content = "تحلیل محصولات و قیمت", Padding = new Thickness(14, 7, 14, 7), Margin = new Thickness(8, 0, 0, 0) };
-            products.Click += (s, e) => { var window = new ProductPerformanceWindow { Owner = this }; window.ShowDialog(); };
+            products.Click += (s, e) => { var window = new ProductPerformanceWindow { Owner = Window.GetWindow(this) }; window.ShowDialog(); };
             filter.Children.Add(products);
             header.Children.Add(filter);
             DockPanel.SetDock(header, Dock.Top);
@@ -304,7 +304,7 @@ namespace Mazandasht.Desktop.Views
                 MessageBox.Show("ابتدا یک بارفروش را از جدول انتخاب کنید.", "مازندشت", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            var window = new PartyAccountWindow(selected.PartyId) { Owner = this };
+            var window = new PartyAccountWindow(selected.PartyId) { Owner = Window.GetWindow(this) };
             window.ShowDialog();
         }
     }

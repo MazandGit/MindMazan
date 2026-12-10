@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using Mazandasht.Desktop.Services;
 namespace Mazandasht.Desktop.Views
 {
- public partial class ChequeRegisterWindow : Window
+ public partial class ChequeRegisterWindow : DeskPage
  {
   public ChequeRegisterWindow()
   {
@@ -14,7 +14,7 @@ namespace Mazandasht.Desktop.Views
   private static string SelectedTag(ComboBox b){var i=b.SelectedItem as ComboBoxItem;return i==null?"":Convert.ToString(i.Tag);}
   private void LoadRows(){try{ChequeGrid.ItemsSource=ChequeService.GetRegister(SelectedTag(DirectionFilter),SelectedTag(StatusFilter));}catch(Exception ex){MessageBox.Show(ex.Message,"خطای دفتر چک",MessageBoxButton.OK,MessageBoxImage.Error);}}
   private ChequeRegisterRow Selected(){var r=ChequeGrid.SelectedItem as ChequeRegisterRow;if(r==null)throw new InvalidOperationException("ابتدا یک چک را انتخاب کنید.");return r;}
-  private string AskNote(string title,string hint){var d=new ChequeNoteWindow(title,hint){Owner=this};return d.ShowDialog()==true?d.Note:null;}
+  private string AskNote(string title,string hint){var d=new ChequeNoteWindow(title,hint){Owner = Window.GetWindow(this)};return d.ShowDialog()==true?d.Note:null;}
   private void Filter_Changed(object s,SelectionChangedEventArgs e){if(ChequeGrid!=null)LoadRows();}
   private void Refresh_Click(object s,RoutedEventArgs e){LoadRows();}
   private void Deposit_Click(object s,RoutedEventArgs e){try{var r=Selected();var n=AskNote("واگذاری چک به بانک","شماره پیگیری یا توضیح واگذاری را وارد کنید.");if(n==null)return;ChequeService.MarkDeposited(r.Id,n);LoadRows();}catch(Exception ex){MessageBox.Show(ex.Message,"واگذاری چک",MessageBoxButton.OK,MessageBoxImage.Warning);}}

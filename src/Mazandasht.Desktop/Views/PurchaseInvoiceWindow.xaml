@@ -1,8 +1,8 @@
-<Window x:Class="Mazandasht.Desktop.Views.PurchaseInvoiceWindow"
+<local:DeskPage xmlns:local="clr-namespace:Mazandasht.Desktop.Views" x:Class="Mazandasht.Desktop.Views.PurchaseInvoiceWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="فاکتور خرید" Width="1480" Height="960" MinWidth="1180" MinHeight="760"
- WindowStartupLocation="CenterOwner" Background="#0B1713" Foreground="#E8F0EA"
+
+ Background="#0B1713" Foreground="#E8F0EA"
  FlowDirection="RightToLeft" FontFamily="Tahoma">
  <Grid Margin="16">
   <Grid.RowDefinitions>
@@ -149,4 +149,4 @@
    <Button Content="بستن" Padding="16,9" Margin="8,0,0,0" Click="Close_Click"/>
   </StackPanel>
  </Grid>
-</Window>
+</local:DeskPage>

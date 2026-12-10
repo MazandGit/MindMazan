@@ -6,7 +6,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class QuickDocumentWindow : Window
+    public partial class QuickDocumentWindow : DeskPage
     {
         public int CreatedDocumentId { get; private set; }
 
@@ -41,7 +41,7 @@ namespace Mazandasht.Desktop.Views
                     throw new ArgumentException("مبلغ باید عدد صحیح و نامنفی به ریال باشد.");
                 int? partyId = PartyBox.SelectedValue == null ? (int?)null : Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture);
                 CreatedDocumentId = DocumentService.CreateReviewDocument(Convert.ToString(selected.Tag), DateTime.Now, partyId, amount, NotesBox.Text);
-                DialogResult = true;
+                Close();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }

@@ -50,7 +50,7 @@ if(!$makensis){throw "NSIS 3.12.0 makensis.exe not found."}
 New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot "Output") | Out-Null
 Push-Location $PSScriptRoot
 try {
-  & $makensis "/DAPP_VERSION=$AppVersion" "/V3" (Join-Path $PSScriptRoot "MindMazand.nsi")
+  & $makensis "/INPUTCHARSET" "UTF8" "/DAPP_VERSION=$AppVersion" "/V3" (Join-Path $PSScriptRoot "MindMazand.nsi")
   if($LASTEXITCODE -ne 0){throw "NSIS compilation failed: $LASTEXITCODE"}
 } finally {Pop-Location}
 

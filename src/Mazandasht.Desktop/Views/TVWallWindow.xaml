@@ -39,7 +39,7 @@
   <Border Grid.Row="1" Background="#111A22" BorderBrush="#34434E" BorderThickness="1" CornerRadius="10" Padding="8,5" Margin="0,8,0,0">
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
     <TextBlock Text="بازه گزارش" Foreground="#91A1AB" VerticalAlignment="Center" Margin="0,0,8,0"/>
-    <ComboBox x:Name="DateRangePresetBox" Width="170" SelectedIndex="2" SelectionChanged="DateRangePresetBox_SelectionChanged" Margin="0,0,8,0">
+    <ComboBox x:Name="DateRangePresetBox" Width="170" SelectionChanged="DateRangePresetBox_SelectionChanged" Margin="0,0,8,0">
      <ComboBoxItem Content="امروز" Tag="TODAY"/>
      <ComboBoxItem Content="دیروز" Tag="YESTERDAY"/>
      <ComboBoxItem Content="۷ روز اخیر" Tag="LAST_7_DAYS"/>

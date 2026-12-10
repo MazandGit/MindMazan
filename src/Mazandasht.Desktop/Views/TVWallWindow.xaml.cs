@@ -91,7 +91,7 @@ namespace Mazandasht.Desktop.Views
 
         private void DateRangePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (DateRangePresetBox == null) return;
+            if (CustomFromDateBox == null || CustomToDateBox == null) return;
             UpdateCustomDateVisibility();
         }
 

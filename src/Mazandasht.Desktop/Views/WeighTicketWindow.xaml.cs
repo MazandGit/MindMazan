@@ -6,7 +6,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class WeighTicketWindow : Window
+    public partial class WeighTicketWindow : DeskPage
     {
         public string CreatedTicketNo { get; private set; }
 
@@ -33,6 +33,22 @@ namespace Mazandasht.Desktop.Views
             LoadLookups();
         }
 
+        private WeighTicketRow editing;
+        public event EventHandler Saved;
+        public void SetRow(WeighTicketRow row, bool edit)
+        {
+            editing=edit?row:null;
+            PartyBox.SelectedValue=row.PartyId;ProductBox.SelectedValue=row.ProductId;
+            VehicleBox.Text=row.VehicleNo;DriverBox.Text=row.DriverName;NotesBox.Text=row.Notes;
+            GrossBox.Text=row.GrossKg.ToString(CultureInfo.InvariantCulture);TareBox.Text=row.TareKg.ToString(CultureInfo.InvariantCulture);
+            DateTime stamp=edit?DateTime.Parse(row.RawDate,CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind):DateTime.Now;
+            DateBox.SelectedDate=stamp.Date;TimeBox.Text=stamp.ToString("HH:mm");
+            DirectionBox.SelectedIndex=row.Direction=="ورود"?0:row.Direction=="خروج"?1:2;
+            foreach(System.Windows.Controls.ComboBoxItem item in RoundingModeBox.Items) if(Convert.ToString(item.Tag)==row.RoundingMode) RoundingModeBox.SelectedItem=item;
+            foreach(System.Windows.Controls.ComboBoxItem item in RoundingDirectionBox.Items) if(Convert.ToString(item.Tag)==row.RoundingDirection) RoundingDirectionBox.SelectedItem=item;
+            RoundingDecimalPlacesBox.Text=row.RoundingDecimalPlaces.ToString();RoundingStepBox.Text=row.RoundingStepKg.ToString(CultureInfo.InvariantCulture);
+            ErrorText.Text=edit?"اصلاح قبض "+row.DocumentNo:"تکرار قبض در ردیف جدید";
+        }
         private void LoadLookups()
         {
             PartyBox.ItemsSource = Database.GetParties();
@@ -119,7 +135,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new PartyQuickAddWindow { Owner = this };
+            var dialog = new PartyQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 PartyBox.ItemsSource = Database.GetParties();
@@ -130,7 +146,7 @@ namespace Mazandasht.Desktop.Views
 
         private void AddProduct_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ProductQuickAddWindow { Owner = this };
+            var dialog = new ProductQuickAddWindow { Owner = Window.GetWindow(this) };
             if (dialog.ShowDialog() == true)
             {
                 ProductBox.ItemsSource = MasterDataService.GetProducts();
@@ -165,8 +181,8 @@ namespace Mazandasht.Desktop.Views
                 CreatedTicketNo = WeighbridgeService.CreateTicket(
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),
                     Convert.ToInt32(ProductBox.SelectedValue, CultureInfo.InvariantCulture),
-                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy, direction);
-                DialogResult = true;
+                    VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text, roundingPolicy, direction, editing);
+                editing=null; GrossBox.Clear(); TareBox.Clear(); NotesBox.Clear(); NetPreviewText.Text="—"; ErrorText.Text="قبض "+CreatedTicketNo+" ثبت شد."; Saved?.Invoke(this,EventArgs.Empty);
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }
