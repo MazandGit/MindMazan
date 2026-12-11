@@ -207,6 +207,16 @@
        <DataGridTextColumn Header="تار kg" Binding="{Binding TareKg}" Width="100"/>
        <DataGridTextColumn Header="خالص kg" Binding="{Binding NetKg}" Width="110"/>
        <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"/>
+      <DataGridTemplateColumn Header="عملیات" Width="Auto">
+        <DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal">
+         <Button Content="چاپ" Click="PrintReceipt_Click"/>
+         <Menu><MenuItem Header="ارسال پیام">
+          <MenuItem Header="ارسال پیامک" Tag="sms" Click="SendReceipt_Click"/>
+          <MenuItem Header="ارسال ایمیل" Tag="email" Click="SendReceipt_Click"/>
+          <MenuItem Header="ارسال از طریق پیام‌رسان‌ها" Tag="messengers" Click="SendReceipt_Click"/>
+         </MenuItem></Menu>
+        </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate>
+       </DataGridTemplateColumn>
       </DataGrid.Columns>
      </DataGrid>
     </StackPanel>
