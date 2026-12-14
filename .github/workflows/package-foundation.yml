@@ -46,6 +46,35 @@ jobs:
           & $iscc "/DAppVersion=0.1.0-foundation" "installer/Mazandasht.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
           Get-FileHash "installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe" -Algorithm SHA256
+      - name: Verify silent installation, first window and removal
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'MazanSmoke'
+          $setup = (Resolve-Path 'installer/Output/MAZANDASHT-Setup-0.1.0-foundation-x64.exe').Path
+          function Invoke-Setup([string]$file, [string]$options) {
+            $p = Start-Process -FilePath $file -ArgumentList $options -PassThru
+            if (!$p.WaitForExit(90000) -or $p.ExitCode -ne 0) { throw "Setup failed $file" }
+          }
+          Invoke-Setup $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=""$dir"""
+          $exe = Join-Path $dir 'Mazandasht.exe'
+          if (!(Test-Path $exe)) { throw 'Application missing' }
+          $app = Start-Process $exe -PassThru
+          try {
+            for ($n=0; $n -lt 30; $n++) {
+              Start-Sleep 1
+              $app.Refresh()
+              if ($app.HasExited) { throw 'Early exit' }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            Write-Host "Window $($app.MainWindowTitle)"
+            if ($n -eq 30 -or $app.MainWindowTitle -ne 'راه‌اندازی اولیه مازندشت') { throw 'First run setup not visible' }
+          } finally {
+            if (!$app.HasExited) { $null = $app.CloseMainWindow(); if (!$app.WaitForExit(5000)) { $app.Kill(); $app.WaitForExit() } }
+          }
+          Invoke-Setup (Join-Path $dir 'unins000.exe') '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          if (Test-Path $exe) { throw 'Removal failed' }
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
