@@ -1,4 +1,4 @@
-#define AppName "MAZANDASHT"
+﻿#define AppName "MAZANDASHT"
 #ifndef AppVersion
   #define AppVersion "0.1.0-foundation"
 #endif
@@ -20,16 +20,21 @@ PrivilegesRequired=admin
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
+DisableWelcomePage=no
+DisableProgramGroupPage=yes
+LicenseFile=license-fa.txt
+WizardImageFile=wizard.bmp
+WizardSmallImageFile=mark.bmp
 UninstallDisplayIcon={app}\{#AppExeName}
 SetupLogging=yes
 CloseApplications=yes
 RestartApplications=no
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "persian"; MessagesFile: "compiler:Default.isl,Persian.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+Name: "desktopicon"; Description: "ایجاد میان‌بر روی میز کار"; GroupDescription: "میان‌برها"; Flags: unchecked
 
 [Files]
 Source: "..\src\Mazandasht.Desktop\bin\Release\net48\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -40,8 +45,8 @@ Name: "{group}\MAZANDASHT"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\MAZANDASHT"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{tmp}\NDP48-x86-x64-AllOS-ENU.exe"; Parameters: "/q /norestart"; StatusMsg: "Installing Microsoft .NET Framework 4.8 prerequisite..."; Flags: waituntilterminated runhidden; Check: not IsDotNet48Installed
-Filename: "{app}\{#AppExeName}"; Description: "Launch MAZANDASHT"; Flags: nowait postinstall skipifsilent
+Filename: "{tmp}\NDP48-x86-x64-AllOS-ENU.exe"; Parameters: "/q /norestart"; StatusMsg: "در حال نصب پیش‌نیاز دات‌نت ۴٫۸…"; Flags: waituntilterminated runhidden; Check: not IsDotNet48Installed
+Filename: "{app}\{#AppExeName}"; Description: "اجرای مازندشت"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function IsDotNet48Installed: Boolean;

@@ -6,7 +6,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class WeighTicketWindow : Window
+    public partial class WeighTicketWindow : WorkspaceForm
     {
         public string CreatedTicketNo { get; private set; }
 
@@ -60,24 +60,24 @@ namespace Mazandasht.Desktop.Views
 
         private void AddParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new PartyQuickAddWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            var dialog = new PartyQuickAddWindow();
+            OpenRelated("تعریف طرف حساب", dialog, () =>
             {
                 PartyBox.ItemsSource = Database.GetParties();
                 foreach (PartyRow row in PartyBox.Items)
                     if (row.Code == dialog.CreatedCode) { PartyBox.SelectedValue = row.Id; break; }
-            }
+            });
         }
 
         private void AddProduct_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ProductQuickAddWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            var dialog = new ProductQuickAddWindow();
+            OpenRelated("تعریف محصول", dialog, () =>
             {
                 ProductBox.ItemsSource = MasterDataService.GetProducts();
                 foreach (CatalogRow row in ProductBox.Items)
                     if (row.Code == dialog.CreatedCode) { ProductBox.SelectedValue = row.Id; break; }
-            }
+            });
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
@@ -97,7 +97,7 @@ namespace Mazandasht.Desktop.Views
                     Convert.ToInt32(PartyBox.SelectedValue, CultureInfo.InvariantCulture),
                     Convert.ToInt32(ProductBox.SelectedValue, CultureInfo.InvariantCulture),
                     VehicleBox.Text, DriverBox.Text, gross, tare, ticketDate, NotesBox.Text);
-                DialogResult = true;
+                Complete();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }

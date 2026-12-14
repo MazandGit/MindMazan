@@ -3,13 +3,13 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="راه‌اندازی اولیه مازندشت" Width="560" Height="610"
  WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
- Background="#0B1713" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
+ Background="#101E29" Foreground="#E8F0EA" FlowDirection="RightToLeft" FontFamily="Tahoma">
  <Grid Margin="28">
-  <Border Background="#14251E" BorderBrush="#294238" BorderThickness="1" CornerRadius="20" Padding="28">
+  <Border Background="#192E3B" BorderBrush="#375261" BorderThickness="1" CornerRadius="20" Padding="28">
    <StackPanel>
-    <TextBlock Text="MAZANDASHT" FontSize="25" FontWeight="Bold" Foreground="#78C82A"/>
+    <TextBlock Text="MAZANDASHT" FontSize="25" FontWeight="Bold" Foreground="#83D4C1"/>
     <TextBlock Text="راه‌اندازی مدیر اصلی" FontSize="21" FontWeight="SemiBold" Margin="0,18,0,4"/>
-    <TextBlock Text="این مرحله فقط در اولین اجرای نصب انجام می‌شود. هیچ رمز پیش‌فرضی وجود ندارد." Foreground="#91A399" TextWrapping="Wrap" Margin="0,0,0,20"/>
+    <TextBlock Text="این مرحله فقط در اولین اجرای نصب انجام می‌شود. هیچ رمز پیش‌فرضی وجود ندارد." Foreground="#B1C2C8" TextWrapping="Wrap" Margin="0,0,0,20"/>
     <TextBlock Text="نام نمایشی مدیر"/>
     <TextBox x:Name="DisplayNameBox" Margin="0,6,0,14"/>
     <TextBlock Text="نام کاربری"/>
@@ -18,7 +18,7 @@
     <PasswordBox x:Name="PasswordBox" Margin="0,6,0,14" Padding="10"/>
     <TextBlock Text="تکرار گذرواژه"/>
     <PasswordBox x:Name="ConfirmBox" Margin="0,6,0,18" Padding="10"/>
-    <Button Content="ایجاد مدیر و ادامه" Background="#087A43" Click="Create_Click" Height="46"/>
+    <Button ContentTemplate="{StaticResource GlyphPerson}" Content="ایجاد مدیر و ادامه" Background="#176D70" Click="Create_Click" Height="46"/>
     <TextBlock x:Name="ErrorText" Foreground="#FF8B83" Margin="0,12,0,0" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>

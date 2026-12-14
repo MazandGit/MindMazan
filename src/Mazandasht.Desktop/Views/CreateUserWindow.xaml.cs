@@ -5,7 +5,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class CreateUserWindow : Window
+    public partial class CreateUserWindow : WorkspaceForm
     {
         public NewUserResult CreatedUser { get; private set; }
         public CreateUserWindow() { InitializeComponent(); RoleBox.SelectedIndex = 1; }
@@ -18,7 +18,7 @@ namespace Mazandasht.Desktop.Views
                 var role = RoleBox.SelectedItem as ComboBoxItem;
                 if (role == null) throw new ArgumentException("نقش را انتخاب کنید.");
                 CreatedUser = UserService.CreateUser(UsernameBox.Text, DisplayNameBox.Text, Convert.ToString(role.Tag), PasswordBox.Password);
-                DialogResult = true;
+                Complete();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }

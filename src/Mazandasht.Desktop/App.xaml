@@ -3,15 +3,15 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnMainWindowClose">
  <Application.Resources>
-  <SolidColorBrush x:Key="Forest" Color="#0B1713"/>
-  <SolidColorBrush x:Key="Panel" Color="#14251E"/>
-  <SolidColorBrush x:Key="PanelLight" Color="#1B3027"/>
-  <SolidColorBrush x:Key="Emerald" Color="#087A43"/>
+  <SolidColorBrush x:Key="Forest" Color="#101E29"/>
+  <SolidColorBrush x:Key="Panel" Color="#192E3B"/>
+  <SolidColorBrush x:Key="PanelLight" Color="#254150"/>
+  <SolidColorBrush x:Key="Emerald" Color="#176D70"/>
   <SolidColorBrush x:Key="Citrus" Color="#F07818"/>
-  <SolidColorBrush x:Key="Lime" Color="#78C82A"/>
+  <SolidColorBrush x:Key="Lime" Color="#83D4C1"/>
   <SolidColorBrush x:Key="TextMain" Color="#E8F0EA"/>
-  <SolidColorBrush x:Key="TextMuted" Color="#91A399"/>
-  <SolidColorBrush x:Key="Line" Color="#294238"/>
+  <SolidColorBrush x:Key="TextMuted" Color="#B1C2C8"/>
+  <SolidColorBrush x:Key="Line" Color="#375261"/>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="Background" Value="{StaticResource PanelLight}"/>
@@ -24,20 +24,29 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Border x:Name="Surface" CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True">
+       <Grid>
+        <Border x:Name="Wash" CornerRadius="10" Background="#B9FFEC" Opacity="0" IsHitTestVisible="False"/>
+        <ContentPresenter x:Name="Caption" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+        <Border x:Name="FocusRing" CornerRadius="9" BorderThickness="2" BorderBrush="#F8D38D" Visibility="Collapsed" IsHitTestVisible="False"/>
+       </Grid>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#24533D"/></Trigger>
-       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.78"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Wash" Property="Opacity" Value="0.11"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Wash" Property="Background" Value="#071F29"/>
+        <Setter TargetName="Wash" Property="Opacity" Value="0.21"/>
+        <Setter TargetName="Caption" Property="RenderTransform"><Setter.Value><TranslateTransform Y="1"/></Setter.Value></Setter>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.49"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
   <Style TargetType="TextBox">
-   <Setter Property="Background" Value="#0F1E18"/>
+   <Setter Property="Background" Value="#122633"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="BorderThickness" Value="1"/>
@@ -45,11 +54,30 @@
    <Setter Property="FontFamily" Value="Tahoma"/>
    <Setter Property="FontSize" Value="13"/>
   </Style>
+  <Style TargetType="DataGridColumnHeader">
+   <Setter Property="Background" Value="#254150"/>
+   <Setter Property="Foreground" Value="#F2F5EF"/>
+   <Setter Property="Padding" Value="8,4"/>
+  </Style>
+  <Style TargetType="TabItem">
+   <Setter Property="Foreground" Value="#DDE9E7"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="TabItem">
+     <Border x:Name="TabBorder" Background="#213B49" BorderThickness="0,0,0,3" BorderBrush="Transparent" Padding="12,7" Margin="2">
+      <ContentPresenter ContentSource="Header"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#8EDCCA"/><Setter TargetName="TabBorder" Property="Background" Value="#265360"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#F3D494"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
   <Style TargetType="DataGrid">
-   <Setter Property="Background" Value="#14251E"/>
+   <Setter Property="Background" Value="#192E3B"/>
    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-   <Setter Property="RowBackground" Value="#14251E"/>
-   <Setter Property="AlternatingRowBackground" Value="#192D24"/>
+   <Setter Property="RowBackground" Value="#192E3B"/>
+   <Setter Property="AlternatingRowBackground" Value="#1E3542"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
    <Setter Property="HeadersVisibility" Value="Column"/>
@@ -59,5 +87,119 @@
    <Setter Property="RowHeight" Value="38"/>
    <Setter Property="ColumnHeaderHeight" Value="42"/>
   </Style>
- </Application.Resources>
+     <DataTemplate x:Key="GlyphBackup">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 6C3 1 21 1 21 6C21 11 3 11 3 6Z M3 6V18C3 23 21 23 21 18V6 M3 12C3 17 21 17 21 12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphBank">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M2 8L12 2L22 8Z M5 11V18 M12 11V18 M19 11V18 M2 21H22" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphBox">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 7L12 2L21 7V17L12 22L3 17Z M3 7L12 12L21 7 M12 12V22 M7.5 4.5L16.5 9.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphCalc">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M5 2H19V22H5Z M8 6H16 M9 11H10 M14 11H15 M9 16H10 M14 16H15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphCheck">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 12L9 18L21 5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphClose">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M5 5L19 19 M5 19L19 5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphCopy">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M8 8H21V21H8Z M4 16H3V3H16V4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphDelete">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 6H21 M9 6V3H15V6 M5 6L7 21H17L19 6 M10 10V17 M14 10V17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphEnter">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M13 3H21V21H13 M2 12H15 M10 7L15 12L10 17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphExit">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M11 3H3V21H11 M22 12H9 M14 7L9 12L14 17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphFile">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M5 21V3H15L20 8V21Z M14 3V9H20 M9 15H16 M12.5 11.5V18.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphKey">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M8 5A6 6 0 1 1 7.99 5Z M14 11H22V15 M18 11V14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphPerson">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M9 3A4 4 0 1 1 8.99 3Z M2 21Q2 14 9 14Q16 14 16 21 M16 9H22 M19 6V12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphPlus">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M4 12H20 M12 4V20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphRefresh">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M21 10A9 9 0 1 0 20 16 M21 4V10H15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphRestore">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 10A9 9 0 1 1 4 16 M3 4V10H9 M12 7V12L16 14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphSave">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M3 3H16L21 8V21H3Z M8 3V9H15V3 M8 21V14H16V21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphScale">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M2 20H22 M3 16L6 4H18L21 16Z M8 10Q12 6 16 10 M12 13L15 9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="GlyphTune">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Path FlowDirection="LeftToRight" Width="17" Height="17" Stretch="Uniform" VerticalAlignment="Center" Data="M2 6H7 M11 6H22 M2 17H14 M18 17H22 M7 3H11V9H7Z M14 14H18V20H14Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <AccessText Text="{Binding}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+    </DataTemplate>
+</Application.Resources>
 </Application>

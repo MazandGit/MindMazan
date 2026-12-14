@@ -3,7 +3,7 @@ name: Package Foundation Installer
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, "feature/windows81-persian-ui-1214" ]
     paths:
       - 'installer/**'
       - 'src/**'
@@ -33,6 +33,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force installer/prerequisites | Out-Null
           Invoke-WebRequest -Uri "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe" -OutFile "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe"
+          $sig = Get-AuthenticodeSignature "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe"
+          if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "O=Microsoft Corporation,") { throw "Invalid .NET publisher" }
           Get-FileHash "installer/prerequisites/NDP48-x86-x64-AllOS-ENU.exe" -Algorithm SHA256
       - name: Install Inno Setup
         run: choco install innosetup --no-progress --yes

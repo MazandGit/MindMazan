@@ -147,6 +147,16 @@ VALUES(@u,@d,'ADMIN',@s,@h,@i,@t)", c, tx))
             }
         }
 
+        public static List<string> GetLoginNames()
+        {
+            var names = new List<string>();
+            using (var c = Open())
+            using (var cmd = new SQLiteCommand("SELECT Username FROM AppUsers WHERE IsActive=1 ORDER BY Username COLLATE NOCASE", c))
+            using (var reader = cmd.ExecuteReader())
+                while (reader.Read()) names.Add(reader.GetString(0));
+            return names;
+        }
+
         public static UserCredential FindUser(string username)
         {
             using (var c = Open()) using (var cmd = new SQLiteCommand(@"SELECT Id,Username,DisplayName,Role,PasswordSalt,PasswordHash,Iterations

@@ -4,7 +4,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class ProductGroupQuickAddWindow : Window
+    public partial class ProductGroupQuickAddWindow : WorkspaceForm
     {
         public string CreatedCode { get; private set; }
         public ProductGroupQuickAddWindow()
@@ -19,7 +19,7 @@ namespace Mazandasht.Desktop.Views
             {
                 int? parentId = ParentBox.SelectedValue == null ? (int?)null : Convert.ToInt32(ParentBox.SelectedValue);
                 CreatedCode = MasterDataService.CreateProductGroup(NameBox.Text, parentId);
-                DialogResult = true;
+                Complete();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }

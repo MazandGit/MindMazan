@@ -1,5 +1,7 @@
+using System.Linq;
 using System;
 using System.Globalization;
+using Mazandasht.Desktop.Views;
 using System.Windows;
 using Microsoft.Win32;
 using System.Windows.Controls;
@@ -12,6 +14,7 @@ namespace Mazandasht.Desktop
         public MainWindow()
         {
             InitializeComponent();
+            SelectSection(HomeTabs);
             UserNameText.Text = Session.DisplayName + "  ·  " + Session.Role;
             SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
             DatabasePathText.Text = Database.DatabasePath;
@@ -40,26 +43,59 @@ namespace Mazandasht.Desktop
             LoadOperations();
             LoadProducts();
             LoadWeighTickets();
-            LoadPendingDocuments();
         }
 
-        private void HidePanels()
+        private TabControl activeTabs;
+        private PendingDocumentRow[] pending = new PendingDocumentRow[0];
+
+        private void SelectSection(TabControl tabs)
         {
-            DashboardPanel.Visibility = Visibility.Collapsed;
-            PartiesPanel.Visibility = Visibility.Collapsed;
-            BanksPanel.Visibility = Visibility.Collapsed;
-            OperationsPanel.Visibility = Visibility.Collapsed;
-            ComingSoonPanel.Visibility = Visibility.Collapsed;
-            SettingsPanel.Visibility = Visibility.Collapsed;
-            ProductsPanel.Visibility = Visibility.Collapsed;
-            WeighPanel.Visibility = Visibility.Collapsed;
+            if (activeTabs != null) activeTabs.Visibility = Visibility.Collapsed;
+            activeTabs = tabs;
+            tabs.Visibility = Visibility.Visible;
+            PageTitle.Text = (string)tabs.Tag;
+            foreach (Button button in SectionButtons.Children)
+                button.Background = (System.Windows.Media.Brush)FindResource(
+                    tabs.Name == (string)button.Tag + "Tabs" ? "Emerald" : "PanelLight");
+            if (tabs == ReportsTabs) LoadPendingDocuments();
         }
 
-        private void ShowPage(string title, UIElement panel)
+        private void Section_Click(object sender, RoutedEventArgs e)
         {
-            HidePanels();
-            PageTitle.Text = title;
-            panel.Visibility = Visibility.Visible;
+            var key = (string)((Button)sender).Tag;
+            SelectSection((TabControl)FindName(key + "Tabs"));
+        }
+
+        internal void OpenEditor(string title, WorkspaceForm form, Action afterSave)
+        {
+            var tabs = activeTabs;
+            var previous = tabs.SelectedItem;
+            var close = new Button { Content = "×", Padding = new Thickness(5, 0, 5, 0), ToolTip = "بستن فرم" };
+            var header = new StackPanel { Orientation = Orientation.Horizontal };
+            header.Children.Add(new TextBlock { Text = title, Margin = new Thickness(4) });
+            header.Children.Add(close);
+            var tab = new TabItem { Header = header, Content = new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+            Action remove = () =>
+            {
+                bool selected = tab.IsSelected;
+                tabs.Items.Remove(tab);
+                if (selected) tabs.SelectedItem = tabs.Items.Contains(previous) ? previous : tabs.Items[0];
+            };
+            close.Click += (sender, args) =>
+            {
+                if (MessageBox.Show(this, "فرم «" + title + "» بدون ذخیره بسته شود؟", "بستن فرم",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+                    remove();
+            };
+            form.Saved += () =>
+            {
+                remove();
+                afterSave();
+                if (form is PartyQuickAddWindow) LoadParties();
+                if (form is ProductQuickAddWindow || form is ProductGroupQuickAddWindow) LoadProducts();
+            };
+            tabs.Items.Add(tab);
+            tabs.SelectedItem = tab;
         }
 
         private void LoadDashboard()
@@ -82,127 +118,74 @@ namespace Mazandasht.Desktop
             ProductsGrid.ItemsSource = MasterDataService.GetProducts();
         }
         private void LoadWeighTickets() { WeighTicketsGrid.ItemsSource = WeighbridgeService.GetRecentTickets(200); }
-        private void LoadPendingDocuments() { PendingDocumentsGrid.ItemsSource = DocumentService.GetPending(); }
-
-        private void NavDashboard_Click(object sender, RoutedEventArgs e)
+        private void LoadPendingDocuments()
         {
-            ShowPage("داشبورد مدیریتی", DashboardPanel);
-            LoadDashboard();
+            pending = DocumentService.GetPending().ToArray();
+            PendingDocumentsGrid.ItemsSource = pending;
+            FilterReport();
         }
 
-        private void NavParties_Click(object sender, RoutedEventArgs e)
+        private static string SearchKey(string value)
         {
-            ShowPage("اشخاص و طرف‌حساب‌ها", PartiesPanel);
-            LoadParties();
+            return new string((value ?? "").Trim().Select(c =>
+                c >= '۰' && c <= '۹' ? (char)('0' + c - '۰') :
+                c >= '٠' && c <= '٩' ? (char)('0' + c - '٠') : c).ToArray())
+                .Replace('ي', 'ی').Replace('ك', 'ک');
         }
 
-        private void NavBanks_Click(object sender, RoutedEventArgs e)
+        private void SearchReport(object sender, TextChangedEventArgs e) { FilterReport(); }
+
+        private void FilterReport()
         {
-            ShowPage("بانک‌های پایه", BanksPanel);
-            LoadBanks();
+            if (ReportGrid == null) return;
+            string query = SearchKey(ReportQuery.Text);
+            var results = pending.Where(row =>
+                SearchKey(row.DocumentNo + " " + row.DocumentType + " " + row.PartyName)
+                    .IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            ReportGrid.ItemsSource = results;
+            ResultCount.Text = results.Count + " از " + pending.Length + " سند";
         }
 
-        private void NavOperations_Click(object sender, RoutedEventArgs e)
-        {
-            ShowPage("رجیستری انواع عملیات", OperationsPanel);
-            LoadOperations();
-        }
-
-        private void NavProducts_Click(object sender, RoutedEventArgs e)
-        {
-            ShowPage("محصولات و گروه‌ها", ProductsPanel);
-            LoadProducts();
-        }
-
-        private void NavSettings_Click(object sender, RoutedEventArgs e) { ShowPage("تنظیمات", SettingsPanel); }
-
-        private void ShowComingSoon(string title, string description)
-        {
-            ComingSoonTitle.Text = title;
-            ComingSoonDescription.Text = description;
-            ShowPage(title, ComingSoonPanel);
-        }
-
-        private void NavWeigh_Click(object sender, RoutedEventArgs e)
-        {
-            ShowPage("دفتر باسکول", WeighPanel);
-            LoadWeighTickets();
-        }
-        private void NavPurchase_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("خرید", "فاکتور خرید، خرید تجمیعی، تخصیص وزن و مبلغ، هزینه‌های جانبی و تسویه فروشنده."); }
-        private void NavSales_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("فروش و فاکتور", "فاکتور فروش، اقلام و گریدها، قیمت، تخفیف، کرایه، کمیسیون، صافی و تسویه مشتری."); }
-        private void NavSorting_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("سورتینگ", "Batch ورودی، درجه‌بندی، خروجی محصول، ضایعات، افت و راندمان قابل تطبیق."); }
-        private void NavInventory_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("انبار", "دفتر گردش موجودی، ورود/خروج، انتقال، تعدیل مجاز و موجودی به تفکیک محصول و Batch."); }
-        private void NavBaskets_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("گردش سبد", "تحویل، برگشت، انتقال دوطرفه، مانده نزد اشخاص و کنترل مغایرت سبد."); }
-        private void NavCheques_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("چک‌ها", "ثبت چک دریافتی/پرداختی، سررسید، واگذاری، وصول، پاس، برگشت و پیوند با تسویه."); }
-        private void NavAccounting_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
-        private void NavReports_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
-
+        private void NavBanks_Click(object sender, RoutedEventArgs e) { SelectSection(CatalogTabs); CatalogTabs.SelectedIndex = 2; }
+        private void NavOperations_Click(object sender, RoutedEventArgs e) { SelectSection(CatalogTabs); CatalogTabs.SelectedIndex = 3; }
         private void QuickAdd_Click(object sender, RoutedEventArgs e)
         {
-            var actions = new Views.QuickActionsWindow { Owner = this };
-            if (actions.ShowDialog() != true) return;
-            if (actions.SelectedAction == "PARTY") OpenPartyQuickAdd();
-            else if (actions.SelectedAction == "PRODUCT") OpenProductQuickAdd();
-            else if (actions.SelectedAction == "WEIGH") OpenWeighTicket();
-            else if (actions.SelectedAction == "DOCUMENT") OpenQuickDocument();
-        }
-
-        private void OpenWeighTicket()
-        {
-            var dialog = new Views.WeighTicketWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            var menu = new ContextMenu { PlacementTarget = (Button)sender, FlowDirection = FlowDirection.RightToLeft };
+            AddAction(menu, "طرف حساب جدید", NewParty_Click);
+            AddAction(menu, "محصول جدید", NewProduct_Click);
+            AddAction(menu, "قبض باسکول", NewWeighTicket_Click);
+            AddAction(menu, "سند برای بررسی", (s, args) =>
             {
-                LoadWeighTickets();
-                LoadDashboard();
-                MessageBox.Show("قبض باسکول " + dialog.CreatedTicketNo + " با وضعیت REVIEW ثبت شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+                SelectSection(HomeTabs);
+                OpenEditor("ثبت سند", new QuickDocumentWindow(), LoadDashboard);
+            });
+            menu.IsOpen = true;
         }
 
-        private void NewWeighTicket_Click(object sender, RoutedEventArgs e) { OpenWeighTicket(); }
+        private static void AddAction(ContextMenu menu, string title, RoutedEventHandler handler)
+        {
+            var item = new MenuItem { Header = title };
+            item.Click += handler;
+            menu.Items.Add(item);
+        }
+
+        private void NewWeighTicket_Click(object sender, RoutedEventArgs e)
+        {
+            SelectSection(ScaleTabs);
+            OpenEditor("ثبت قبض", new WeighTicketWindow(), () => { LoadWeighTickets(); LoadDashboard(); });
+        }
+
         private void RefreshWeigh_Click(object sender, RoutedEventArgs e) { LoadWeighTickets(); }
-
-        private void OpenProductQuickAdd()
+        private void NewProduct_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Views.ProductQuickAddWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadProducts();
-                MessageBox.Show("محصول با کد " + dialog.CreatedCode + " تعریف شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            SelectSection(CatalogTabs);
+            OpenEditor("تعریف محصول", new ProductQuickAddWindow(), () => { });
         }
-
-        private void NewProduct_Click(object sender, RoutedEventArgs e) { OpenProductQuickAdd(); }
 
         private void NewProductGroup_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Views.ProductGroupQuickAddWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadProducts();
-                MessageBox.Show("گروه محصول با کد " + dialog.CreatedCode + " تعریف شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-        }
-
-        private void OpenQuickDocument()
-        {
-            var dialog = new Views.QuickDocumentWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadDashboard();
-                MessageBox.Show("سند با شناسه داخلی " + dialog.CreatedDocumentId + " در صف بررسی مدیر ثبت شد. هیچ اثر قطعی مالی/انباری هنوز ایجاد نشده است.",
-                    "مازندشت", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            SelectSection(CatalogTabs);
+            OpenEditor("تعریف گروه", new ProductGroupQuickAddWindow(), () => { });
         }
 
         private void ApproveSelected_Click(object sender, RoutedEventArgs e)
@@ -221,18 +204,10 @@ namespace Mazandasht.Desktop
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "خطا", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
-        private void NewParty_Click(object sender, RoutedEventArgs e) { OpenPartyQuickAdd(); }
-
-        private void OpenPartyQuickAdd()
+        private void NewParty_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Views.PartyQuickAddWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
-            {
-                LoadParties();
-                LoadDashboard();
-                MessageBox.Show("طرف حساب با کد " + dialog.CreatedCode + " ثبت شد.", "مازندشت",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            SelectSection(CatalogTabs);
+            OpenEditor("تعریف طرف حساب", new PartyQuickAddWindow(), LoadDashboard);
         }
 
         private void RefreshParties_Click(object sender, RoutedEventArgs e) { LoadParties(); }
@@ -251,9 +226,11 @@ namespace Mazandasht.Desktop
         private void ResetDatabase_Click(object sender, RoutedEventArgs e)
         {
             if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
-            var dialog = new Views.ResetPreviewWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            OpenEditor("پاکسازی داده‌ها", new ResetPreviewWindow(), () =>
             {
+                foreach (var section in new[] { HomeTabs, CatalogTabs, ScaleTabs, SettingsTabs })
+                    for (int i = section.Items.Count - 1; i >= 0; i--)
+                        if (((TabItem)section.Items[i]).Header is StackPanel) section.Items.RemoveAt(i);
                 LoadDashboard();
                 LoadParties();
                 LoadProducts();
@@ -262,14 +239,13 @@ namespace Mazandasht.Desktop
                 LoadOperations();
                 MessageBox.Show("پاکسازی با موفقیت انجام شد؛ Backup قبل از عملیات ذخیره شده است.", "مازندشت",
                     MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            });
         }
 
         private void UserManagement_Click(object sender, RoutedEventArgs e)
         {
             if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); return; }
-            var dialog = new Views.UserManagementWindow { Owner = this };
-            dialog.ShowDialog();
+            OpenEditor("مدیریت کاربران", new UserManagementWindow(), () => { });
         }
 
         private void SaveBackupSettings_Click(object sender, RoutedEventArgs e)
@@ -316,8 +292,20 @@ namespace Mazandasht.Desktop
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("از نرم‌افزار خارج می‌شوید؟", "خروج", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                Application.Current.Shutdown();
+            Close();
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel) return;
+            int openForms = new[] { HomeTabs, CatalogTabs, ScaleTabs, ReportsTabs, SettingsTabs }
+                .Sum(section => section.Items.OfType<TabItem>().Count(tab => tab.Header is StackPanel));
+            string question = openForms > 0
+                ? openForms + " فرم باز است. با خروج، تغییرات ذخیره‌نشده از دست می‌رود. خارج می‌شوید؟"
+                : "از نرم‌افزار خارج می‌شوید؟";
+            e.Cancel = MessageBox.Show(this, question, "خروج", MessageBoxButton.YesNo,
+                MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes;
         }
     }
 }

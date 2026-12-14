@@ -5,13 +5,13 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class ResetPreviewWindow : Window
+    public partial class ResetPreviewWindow : WorkspaceForm
     {
         private readonly ResetPreview _preview;
         public ResetPreviewWindow()
         {
             InitializeComponent();
-            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); Close(); return; }
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی مجاز است."); IsEnabled = false; return; }
             _preview = ResetService.GetPreview();
             var c = CultureInfo.GetCultureInfo("fa-IR");
             DocumentsCountText.Text = "اسناد: " + _preview.Documents.ToString("N0", c);
@@ -38,7 +38,7 @@ namespace Mazandasht.Desktop.Views
             {
                 var backup = ResetService.Execute(IsFactory, ConfirmationBox.Text, _preview);
                 StatusText.Text = "پاکسازی انجام شد. Backup قبل از عملیات: " + backup.FilePath + " | SHA-256: " + backup.Sha256;
-                DialogResult = true;
+                Complete();
             }
             catch (Exception ex) { StatusText.Text = "پاکسازی انجام نشد: " + ex.Message; }
         }

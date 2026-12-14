@@ -17,6 +17,7 @@ namespace Mazandasht.Desktop
             Thread.CurrentThread.CurrentUICulture = fa;
             try
             {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 Database.Initialize();
                 if (!Database.HasAdministrator())
                 {
@@ -29,6 +30,7 @@ namespace Mazandasht.Desktop
 
                 var main = new MainWindow();
                 MainWindow = main;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
                 main.Show();
             }
             catch (Exception ex)

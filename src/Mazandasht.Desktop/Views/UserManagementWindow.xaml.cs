@@ -5,12 +5,12 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class UserManagementWindow : Window
+    public partial class UserManagementWindow : WorkspaceForm
     {
         public UserManagementWindow()
         {
             InitializeComponent();
-            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی به مدیریت کاربران دسترسی دارد."); Close(); return; }
+            if (!Session.IsAdministrator) { MessageBox.Show("فقط مدیر اصلی به مدیریت کاربران دسترسی دارد."); IsEnabled = false; return; }
             LoadUsers();
         }
 
@@ -19,13 +19,13 @@ namespace Mazandasht.Desktop.Views
 
         private void NewUser_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new CreateUserWindow { Owner = this };
-            if (dialog.ShowDialog() == true)
+            var dialog = new CreateUserWindow();
+            OpenRelated("کاربر جدید", dialog, () =>
             {
                 LoadUsers();
-                var key = new KeyDisplayWindow(dialog.CreatedUser.Username, dialog.CreatedUser.PrivateKey) { Owner = this };
+                var key = new KeyDisplayWindow(dialog.CreatedUser.Username, dialog.CreatedUser.PrivateKey) { Owner = Window.GetWindow(this) };
                 key.ShowDialog();
-            }
+            });
         }
 
         private void Rotate_Click(object sender, RoutedEventArgs e)
@@ -38,7 +38,7 @@ namespace Mazandasht.Desktop.Views
             {
                 var result = UserService.RotatePrivateKey(row.Id);
                 LoadUsers();
-                var key = new KeyDisplayWindow(result.Username, result.PrivateKey) { Owner = this };
+                var key = new KeyDisplayWindow(result.Username, result.PrivateKey) { Owner = Window.GetWindow(this) };
                 key.ShowDialog();
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "خطا", MessageBoxButton.OK, MessageBoxImage.Error); }

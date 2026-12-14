@@ -4,7 +4,7 @@ using Mazandasht.Desktop.Services;
 
 namespace Mazandasht.Desktop.Views
 {
-    public partial class PartyQuickAddWindow : Window
+    public partial class PartyQuickAddWindow : WorkspaceForm
     {
         public string CreatedCode { get; private set; }
         public PartyQuickAddWindow() { InitializeComponent(); NameBox.Focus(); }
@@ -14,7 +14,7 @@ namespace Mazandasht.Desktop.Views
             try
             {
                 CreatedCode = Database.CreateParty(NameBox.Text, NationalIdBox.Text, PhoneBox.Text, AddressBox.Text);
-                DialogResult = true;
+                Complete();
             }
             catch (Exception ex) { ErrorText.Text = ex.Message; }
         }
