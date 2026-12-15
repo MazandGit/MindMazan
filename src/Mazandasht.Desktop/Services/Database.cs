@@ -79,6 +79,35 @@ CREATE TABLE IF NOT EXISTS AuditEvents(
  Id INTEGER PRIMARY KEY AUTOINCREMENT, ActorUserId INTEGER NULL, Action TEXT NOT NULL,
  EntityType TEXT NOT NULL, EntityId TEXT, EventAt TEXT NOT NULL, Details TEXT,
  FOREIGN KEY(ActorUserId) REFERENCES AppUsers(Id));
+CREATE VIEW IF NOT EXISTS WeighMoneyRows AS
+SELECT d.Id,d.DocumentNo,d.DocumentDate,d.DocumentType,d.Status,d.PartyId,
+       COALESCE(p.Name,'حساب کل درآمد باسکول') AS AccountName,d.AmountRial,d.Notes,
+       CASE d.DocumentType WHEN 'WT_TIP' THEN 'انعام' WHEN 'WT_PAY' THEN 'پرداخت انعام'
+         WHEN 'WT_CASH' THEN 'درآمد تسویه‌شده' WHEN 'WT_DUE' THEN 'درآمد به حساب طرف'
+         WHEN 'WT_COLLECT' THEN 'وصول درآمد' END AS Operation
+FROM Documents d LEFT JOIN Parties p ON p.Id=d.PartyId
+WHERE d.DocumentType IN ('WT_TIP','WT_PAY','WT_CASH','WT_DUE','WT_COLLECT');
+CREATE VIEW IF NOT EXISTS WeighMoneyBalances AS
+SELECT PartyId,AccountName,
+ SUM(CASE WHEN DocumentType='WT_TIP' THEN 1 ELSE 0 END) AS TipCount,
+ SUM(CASE WHEN DocumentType='WT_TIP' THEN AmountRial ELSE 0 END) AS Tips,
+ SUM(CASE WHEN DocumentType='WT_PAY' THEN AmountRial ELSE 0 END) AS Paid,
+ SUM(CASE DocumentType WHEN 'WT_TIP' THEN AmountRial WHEN 'WT_PAY' THEN -AmountRial ELSE 0 END) AS Payable,
+ SUM(CASE WHEN DocumentType='WT_CASH' THEN AmountRial ELSE 0 END) AS DirectIncome,
+ SUM(CASE WHEN DocumentType='WT_DUE' THEN AmountRial ELSE 0 END) AS BilledIncome,
+ SUM(CASE WHEN DocumentType='WT_COLLECT' THEN AmountRial ELSE 0 END) AS Collected,
+ SUM(CASE DocumentType WHEN 'WT_DUE' THEN AmountRial WHEN 'WT_COLLECT' THEN -AmountRial ELSE 0 END) AS Receivable
+FROM WeighMoneyRows WHERE Status='APPROVED' GROUP BY PartyId,AccountName;
+CREATE TRIGGER IF NOT EXISTS GuardWeighMoneyInput BEFORE INSERT ON Documents
+WHEN NEW.DocumentType IN ('WT_TIP','WT_PAY','WT_CASH','WT_DUE','WT_COLLECT')
+ AND (NEW.AmountRial<=0 OR typeof(NEW.AmountRial)<>'integer' OR NEW.Status<>'REVIEW'
+ OR ((NEW.DocumentType='WT_CASH') <> (NEW.PartyId IS NULL)))
+BEGIN SELECT RAISE(ABORT,'مبلغ، طرف حساب یا وضعیت سند نامعتبر است'); END;
+CREATE TRIGGER IF NOT EXISTS GuardWeighSettlement BEFORE UPDATE OF Status ON Documents
+WHEN NEW.Status='APPROVED' AND OLD.Status='REVIEW' AND NEW.DocumentType IN ('WT_PAY','WT_COLLECT')
+ AND NEW.AmountRial>COALESCE((SELECT CASE NEW.DocumentType WHEN 'WT_PAY' THEN Payable ELSE Receivable END
+ FROM WeighMoneyBalances WHERE PartyId=NEW.PartyId),0)
+BEGIN SELECT RAISE(ABORT,'مبلغ تسویه از مانده قطعی طرف حساب بیشتر است'); END;
 CREATE INDEX IF NOT EXISTS IX_Documents_Status_Date ON Documents(Status, DocumentDate);
 CREATE INDEX IF NOT EXISTS IX_Parties_Name ON Parties(Name);
 ";

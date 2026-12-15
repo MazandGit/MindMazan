@@ -30,11 +30,11 @@ jobs:
         run: dotnet test tests/Mazandasht.Core.Tests/Mazandasht.Core.Tests.csproj --configuration Release --no-restore
       - name: Build desktop x64
         run: dotnet build src/Mazandasht.Desktop/Mazandasht.Desktop.csproj --configuration Release --no-restore -p:PlatformTarget=x64
-      - name: Upload desktop build
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mazandasht-foundation-win-x64
-          path: src/Mazandasht.Desktop/bin/Release/net48/**
-          if-no-files-found: error
-          retention-days: 14
+      - name: Verify desktop build output
+        shell: pwsh
+        run: |
+          $output = "src/Mazandasht.Desktop/bin/Release/net48"
+          $exe = Join-Path $output "Mazandasht.exe"
+          if (!(Test-Path $exe)) { throw "Desktop executable not found: $exe" }
+          Get-ChildItem $output -File | Select-Object Name, Length
+          Get-FileHash $exe -Algorithm SHA256

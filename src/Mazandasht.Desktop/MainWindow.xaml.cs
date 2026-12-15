@@ -143,7 +143,13 @@ namespace Mazandasht.Desktop
         private void NavAccounting_Click(object sender, RoutedEventArgs e)
         { ShowComingSoon("حسابداری دوطرفه", "دفتر روزنامه، کل و معین، Posting Rules، تراز آزمایشی، ترازنامه و سود و زیان."); }
         private void NavReports_Click(object sender, RoutedEventArgs e)
-        { ShowComingSoon("گزارش‌ها", "گزارش‌های عملیاتی و مالی فقط از داده قطعی پایگاه داده ساخته خواهند شد؛ در این نسخه نمودار نمایشی وجود ندارد."); }
+        { new Views.WeighMoneyWindow(true) { Owner = this }.ShowDialog(); }
+
+        private void WeighMoney_Click(object sender, RoutedEventArgs e)
+        {
+            new Views.WeighMoneyWindow(false) { Owner = this }.ShowDialog();
+            LoadDashboard();
+        }
 
         private void QuickAdd_Click(object sender, RoutedEventArgs e)
         {
