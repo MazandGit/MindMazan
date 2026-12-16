@@ -1,0 +1,69 @@
+<Window x:Class="Mazandasht.Desktop.Views.StaffWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="MindMazan | کارکنان" FlowDirection="RightToLeft" FontFamily="Tahoma"
+ Background="#101D19" Foreground="#F4F7F6" WindowState="Maximized" MinWidth="860" MinHeight="480"
+ Loaded="Start" Closing="CheckClose">
+ <Window.Resources>
+  <Style TargetType="DataGridColumnHeader">
+   <Setter Property="Background" Value="#205442"/>
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Padding" Value="9"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel x:Name="Surface" Margin="18">
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock Text="مازن   /   کارکنان" FontSize="21" FontWeight="Bold" Foreground="#82DDB4"/>
+   <WrapPanel Margin="0,12">
+    <TextBox x:Name="Query" Width="220" ToolTip="کد، نام، واحد یا سمت" KeyDown="SearchKey"/>
+    <CheckBox x:Name="OnlyActive" Foreground="White" VerticalAlignment="Center" Margin="12,0" Content="فقط فعال‌ها"/>
+    <Button Content="جست‌وجو" Click="Search" Margin="3"/>
+    <Button Content="همه" Click="ClearFilter" Margin="3"/>
+    <Button Content="＋ ردیف جدید" Click="Add" Margin="3"/>
+    <Button Content="ذخیره تغییرات" Click="Save" Background="#087A53" Margin="3"/>
+    <Button Content="چاپ خلاصه" Click="Print" Margin="3"/>
+   </WrapPanel>
+   <TextBlock x:Name="Totals" FontSize="15" TextWrapping="Wrap" Foreground="#F2D28C" Margin="0,0,0,8"/>
+  </StackPanel>
+  <StackPanel DockPanel.Dock="Bottom">
+   <TextBlock x:Name="Note" TextWrapping="Wrap" Margin="0,6" Foreground="#F2D28C"/>
+   <TextBlock Text="برآورد یک روز برای کارکنان فعال دارای نرخ است. این مبلغ سند حقوق یا مانده پرداختنی نیست." TextWrapping="Wrap"/>
+  </StackPanel>
+  <TabControl x:Name="Tabs" Background="#14251E" BorderThickness="0">
+   <TabItem Header="پرونده کارکنان" Padding="16,8">
+    <DockPanel>
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom" Margin="0,6">
+      <Button x:Name="Prev" Content="قبلی" Click="Previous"/>
+      <TextBlock x:Name="Position" Foreground="White" VerticalAlignment="Center" Margin="12,0"/>
+      <Button x:Name="Next" Content="بعدی" Click="Following"/>
+      <TextBlock Text="مرتب‌سازی در صفحه جاری • افزودن ردیف با Enter در آخرین ردیف" Foreground="White" Margin="14,0" VerticalAlignment="Center"/>
+     </StackPanel>
+     <DataGrid x:Name="Roster" CanUserAddRows="True" CanUserDeleteRows="False" EnableRowVirtualization="True"
+      EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" FrozenColumnCount="2"
+      PreviewKeyDown="GridKey" ClipboardCopyMode="IncludeHeader">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="کد پرسنلی" Binding="{Binding Code}" Width="115"/>
+       <DataGridTextColumn Header="نام و نام خانوادگی" Binding="{Binding FullName}" Width="2*" MinWidth="170"/>
+       <DataGridTextColumn Header="واحد" Binding="{Binding Unit}" Width="*" MinWidth="110"/>
+       <DataGridTextColumn Header="سمت" Binding="{Binding Job}" Width="*" MinWidth="110"/>
+       <DataGridTextColumn Header="نرخ روزانه (ریال)" Binding="{Binding DailyRate}" Width="170" CanUserSort="False"/>
+       <DataGridCheckBoxColumn Header="فعال" Binding="{Binding Active}" Width="80"/>
+      </DataGrid.Columns>
+     </DataGrid>
+    </DockPanel>
+   </TabItem>
+   <TabItem Header="تحلیل واحدها" Padding="16,8">
+    <DataGrid x:Name="Summary" IsReadOnly="True">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="واحد" Binding="{Binding Unit}" Width="*"/>
+      <DataGridTextColumn Header="کل" Binding="{Binding Count}" Width="80"/>
+      <DataGridTextColumn Header="فعال" Binding="{Binding Active}" Width="80"/>
+      <DataGridTextColumn Header="فعال بدون نرخ" Binding="{Binding Missing}" Width="130"/>
+      <DataGridTextColumn Header="میانگین روزانه (ریال)" Binding="{Binding Average,StringFormat=N0,TargetNullValue=—}" Width="185"/>
+      <DataGridTextColumn Header="جمع روزانه (ریال)" Binding="{Binding Total,StringFormat=N0}" Width="185"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
+</Window>

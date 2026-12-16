@@ -12,6 +12,7 @@ namespace Mazandasht.Desktop
         public MainWindow()
         {
             InitializeComponent();
+            StaffButton.Visibility = StaffStore.Allowed ? Visibility.Visible : Visibility.Collapsed;
             UserNameText.Text = Session.DisplayName + "  ·  " + Session.Role;
             SettingsUserText.Text = Session.DisplayName + " (" + Session.Username + ")";
             DatabasePathText.Text = Database.DatabasePath;
@@ -83,6 +84,21 @@ namespace Mazandasht.Desktop
         }
         private void LoadWeighTickets() { WeighTicketsGrid.ItemsSource = WeighbridgeService.GetRecentTickets(200); }
         private void LoadPendingDocuments() { PendingDocumentsGrid.ItemsSource = DocumentService.GetPending(); }
+
+        private void ToggleNav(object sender, RoutedEventArgs e)
+        {
+            NavigationRail.Visibility = NavigationRail.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void ToggleTools(object sender, RoutedEventArgs e)
+        {
+            ToolRail.Visibility = ToolRail.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void OpenStaff(object sender, RoutedEventArgs e)
+        {
+            new Views.StaffWindow { Owner = this }.ShowDialog();
+        }
 
         private void NavDashboard_Click(object sender, RoutedEventArgs e)
         {
