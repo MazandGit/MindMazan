@@ -22,6 +22,7 @@
     <Button Content="＋ ردیف جدید" Click="Add" Margin="3"/>
     <Button Content="ذخیره تغییرات" Click="Save" Background="#087A53" Margin="3"/>
     <Button Content="چاپ خلاصه" Click="Print" Margin="3"/>
+    <Button Content="کارکرد و حقوق ماهانه" Click="Payroll" Margin="3"/>
    </WrapPanel>
    <TextBlock x:Name="Totals" FontSize="15" TextWrapping="Wrap" Foreground="#F2D28C" Margin="0,0,0,8"/>
   </StackPanel>

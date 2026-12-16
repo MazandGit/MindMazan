@@ -1,0 +1,32 @@
+<Window x:Class="Mazandasht.Desktop.Views.PayrollWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="MindMazan | پیش‌نویس کارکرد" FlowDirection="RightToLeft" FontFamily="Tahoma"
+ Background="#101D19" Foreground="White" Width="820" Height="610" MinWidth="670" MinHeight="450"
+ WindowStartupLocation="CenterOwner" Closing="ClosingForm">
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="24">
+   <TextBlock Text="مازن   /   پیش‌نویس حقوق روزمزد" FontSize="20" Foreground="#82DDB4"/>
+   <TextBlock x:Name="Person" Margin="0,10" FontSize="16"/>
+   <WrapPanel>
+    <TextBlock Text="ماه شمسی" VerticalAlignment="Center"/>
+    <TextBox x:Name="Period" Width="108" FlowDirection="LeftToRight" Margin="8,0" TextChanged="Changed"/>
+    <Button Content="بارگذاری ماه" Click="Reload"/>
+    <Button Content="تحلیل کل ماه" Click="Analyze" Margin="8,0"/>
+    <Button Content="خروجی CSV کل ماه" Click="Export" Margin="8,0"/>
+   </WrapPanel>
+   <TextBlock Text="مبالغ به ریال و بدون جداکننده • مانده اول دوره را دستی وارد کنید." Margin="0,16,0,6"/>
+   <UniformGrid x:Name="Inputs" Columns="3"/>
+   <TextBlock Text="مساعده را در کسورات یا پرداخت عادی تکرار نکنید. اضافه‌کاری را به مبلغ وارد کنید." TextWrapping="Wrap" Margin="0,8"/>
+   <Border Padding="14" Background="#205442" CornerRadius="8">
+    <TextBlock x:Name="Result" Foreground="White" FontSize="15" TextWrapping="Wrap"/>
+   </Border>
+   <WrapPanel Margin="0,16,0,8">
+    <Button Content="ذخیره پیش‌نویس" Background="#087A53" Click="Save"/>
+    <Button Content="چاپ فیش ذخیره‌شده" Click="Print" Margin="8,0"/>
+   </WrapPanel>
+   <TextBlock x:Name="Message" TextWrapping="Wrap" Foreground="#F2D28C"/>
+   <TextBlock Text="بدون اثر حسابداری • مبلغ منفی نشان‌دهنده مانده به نفع مجموعه است." Margin="0,8"/>
+  </StackPanel>
+ </ScrollViewer>
+</Window>

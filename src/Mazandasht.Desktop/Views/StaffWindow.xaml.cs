@@ -114,6 +114,16 @@ namespace Mazandasht.Desktop.Views
             Add(s,e);
         }
 
+        private void Payroll(object sender, RoutedEventArgs e)
+        {
+            if (!Commit() || rows.Any(r => r.Changed))
+            { Note.Text = "ابتدا تغییرات کارکنان را ذخیره کنید."; return; }
+            var row = Roster.SelectedItem as StaffRow;
+            if (row == null || row.Id == 0 || Roster.SelectedItems.Count != 1 || Tabs.SelectedIndex != 0)
+            { Note.Text = "در پرونده کارکنان یک نفر را انتخاب کنید."; return; }
+            new PayrollWindow(row) { Owner = this }.ShowDialog();
+        }
+
         private void Print(object s, RoutedEventArgs e)
         {
             if (page == null || !Commit()) return;
